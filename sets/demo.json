@@ -1,0 +1,121 @@
+{
+  "id": "demo",
+  "name": "Demo Game",
+  "dev": true,
+  "notes": "Fake game for trying live tracking: python -m prism tracker launch demo -- python tools/demo_game.py. Real games use \"module\" (e.g. \"Game.exe\") instead of address_file.",
+  "process": {
+    "names": [
+      "demo_game.py"
+    ],
+    "pointer_size": 8,
+    "use_launched_process": true
+  },
+  "fields": {
+    "kills": {
+      "src": "memory",
+      "address_file": "{tmp}/achievement_demo_address.txt",
+      "offsets": [
+        "0x0",
+        "0x0"
+      ],
+      "type": "u32",
+      "verified": true
+    },
+    "hp": {
+      "src": "memory",
+      "address_file": "{tmp}/achievement_demo_address.txt",
+      "offsets": [
+        "0x0",
+        "0x4"
+      ],
+      "type": "i32",
+      "verified": true
+    },
+    "level": {
+      "src": "memory",
+      "address_file": "{tmp}/achievement_demo_address.txt",
+      "offsets": [
+        "0x0",
+        "0x8"
+      ],
+      "type": "u32",
+      "verified": true
+    },
+    "boss_defeated": {
+      "src": "memory",
+      "address_file": "{tmp}/achievement_demo_address.txt",
+      "offsets": [
+        "0x0",
+        "0xC"
+      ],
+      "type": "u8",
+      "verified": true
+    }
+  },
+  "achievements": [
+    {
+      "id": "first_blood",
+      "title": "First Blood",
+      "description": "Defeat your first enemy.",
+      "points": 5,
+      "condition": {
+        "field": "kills",
+        "op": ">=",
+        "value": 1
+      }
+    },
+    {
+      "id": "ten_down",
+      "title": "Ten Down",
+      "description": "Defeat 10 enemies.",
+      "points": 10,
+      "condition": {
+        "field": "kills",
+        "op": ">=",
+        "value": 10
+      }
+    },
+    {
+      "id": "level_four",
+      "title": "Getting Stronger",
+      "description": "Reach level 4.",
+      "points": 10,
+      "condition": {
+        "field": "level",
+        "op": ">=",
+        "value": 4
+      }
+    },
+    {
+      "id": "close_call",
+      "title": "Close Call",
+      "description": "Survive with 10 HP or less.",
+      "points": 15,
+      "condition": {
+        "all": [
+          {
+            "field": "hp",
+            "op": "<=",
+            "value": 10
+          },
+          {
+            "field": "hp",
+            "op": ">",
+            "value": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "boss",
+      "title": "Castle Cleared",
+      "description": "Defeat the boss.",
+      "points": 25,
+      "condition": {
+        "field": "boss_defeated",
+        "from": 0,
+        "to": 1
+      }
+    }
+  ]
+}

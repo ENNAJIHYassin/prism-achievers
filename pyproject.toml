@@ -1,0 +1,16 @@
+# Tool settings. The app isn't installed as a package: it runs from this folder (`python -m prism`), or as
+# the packaged Windows app built by packaging/build_app.bat.
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+
+# Lint for the GitHub check (.github/workflows/checks.yml): only what's almost always a real bug, so a red
+# check means something to fix. Syntax errors, undefined names, comparisons that are always true or false,
+# a name defined twice, mutable default arguments, and unused variables.
+[tool.ruff]
+target-version = "py311"
+extend-exclude = ["build", "dist", "build_assets"]
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82", "F811", "F841", "B006", "B012", "B018"]

@@ -1,0 +1,1517 @@
+{
+ "id": "undertale",
+ "name": "Undertale",
+ "site_name": "Undertale (2015)",
+ "set_origin": {
+  "kind": "ported",
+  "platform": "PS4"
+ },
+ "steam_appid": 391540,
+ "trail": {"_how": "Proof of play: what the app records every minute while the game runs, and sends with its check-ins; the website checks each unlock against it (trail.py, server/src/proof.ts).", "every_seconds": 60, "fields": ["plot", "room_id", "room_name", "gold_live", "gold_spent", "ini_bc", "ini_won", "ini_endf", "item_count", "love", "playtime"], "monotone": ["plot", "gold_spent", "ini_bc", "ini_won", "ini_endf", "playtime"], "clock": {"field": "playtime", "per_second": 30}},
+ "integrity": {
+  "file_paths": {
+   "data": [
+    "{steam_app:Undertale}/data.win",
+    "{steam_app:Undertale}/assets/game.unx"
+   ]
+  }
+ },
+ "notes": "Base set: the 30 PS4/Vita trophies (PSNProfiles list), plus one Prism Achievers original (The End, the win condition: any ending, so Beaten means the game was finished). 15 exist on PC and are ported as is; the 15 Dog Shrine trophies are console-only and adapted for PC (marked 'PC edition'). Live values come from the GameMaker reader (src 'gamemaker'); the plain-text save files stay as backup/confirmation. Use our own badge art, not Sony's trophy icons. Challenges: 11 Prism Achievers originals for the routes (mercy, dates, Hard Mode, True Pacifist, Genocide), read from undertale.ini (kept across normal resets; blanked by a True Reset, deleted by a Genocide ending) and the Genocide files. Each has a 'where': the rooms where the game changes that value; changed anywhere else (the ini edited by hand) it's Casual. The base set too: The End only in the ending rooms, and the four item trophies only 'with' an item appearing in the bag (item_count from memory going up). Quiet Ruins and Undying wait for the kill counters to be read from memory (file0 only changes on SAVE).",
+ "min_app": "0.2.8",
+ "groups": [
+  {"id": "base", "name": "Base game", "kind": "base"},
+  {"id": "challenges", "name": "Challenges", "kind": "challenge", "origin": {"kind": "original"}}
+ ],
+ "save_dirs": {
+  "windows": [
+   "%LOCALAPPDATA%/UNDERTALE"
+  ],
+  "macos": [
+   "~/Library/Application Support/com.tobyfox.undertale"
+  ],
+  "linux": [
+   "~/.config/UNDERTALE"
+  ],
+  "proton_relative": "pfx/drive_c/users/steamuser/AppData/Local/UNDERTALE"
+ },
+ "sources": {
+  "file0": {
+   "file": "file0",
+   "format": "lines"
+  },
+  "ini": {
+   "file": "undertale.ini",
+   "format": "ini"
+  },
+  "genocide": {
+   "file": "system_information_962",
+   "format": "lines"
+  },
+  "soulless": {
+   "file": "system_information_963",
+   "format": "lines"
+  }
+ },
+ "fields": {
+  "name": {
+   "src": "file0",
+   "key": 1,
+   "verified": true,
+   "label": "Player name"
+  },
+  "love": {
+   "src": "file0",
+   "key": 2,
+   "verified": true,
+   "label": "LV"
+  },
+  "hp": {
+   "src": "file0",
+   "key": 3,
+   "verified": true,
+   "label": "Current HP"
+  },
+  "max_hp": {
+   "src": "file0",
+   "key": 4,
+   "verified": true,
+   "label": "Max HP"
+  },
+  "gold": {
+   "src": "file0",
+   "key": 11,
+   "verified": true,
+   "label": "Gold"
+  },
+  "fun": {
+   "src": "file0",
+   "key": 36,
+   "verified": true,
+   "label": "FUN value"
+  },
+  "room": {
+   "src": "file0",
+   "key": 548,
+   "verified": true,
+   "label": "Room saved in"
+  },
+  "playtime": {
+   "src": "file0",
+   "key": 549,
+   "verified": false,
+   "label": "Time played (assumed frames at 30 per second)"
+  },
+  "ini_won": {
+   "src": "ini",
+   "key": "General.Won",
+   "verified": true,
+   "label": "Neutral endings seen (the short credits add 1 each time; never reset)"
+  },
+  "ini_endf": {
+   "src": "ini",
+   "key": "EndF.EndF",
+   "verified": true,
+   "label": "True Pacifist ending seen (THE END screen sets 1; never reset)"
+  },
+  "ini_kills": {
+   "src": "ini",
+   "key": "General.Kills",
+   "verified": false,
+   "label": "Kills at the last SAVE"
+  },
+  "ini_bc": {
+   "src": "ini",
+   "key": "General.BC",
+   "verified": true,
+   "label": "Items ever picked up, counted to 4 (the console trophies' own counter; PC writes it too)"
+  },
+  "item_count": {
+   "src": "memory",
+   "derive": {
+    "count_nonzero": [
+     "item_0",
+     "item_1",
+     "item_2",
+     "item_3",
+     "item_4",
+     "item_5",
+     "item_6",
+     "item_7"
+    ]
+   },
+   "verified": false,
+   "label": "Items in inventory"
+  },
+  "room_name": {
+   "src": "memory",
+   "derive": {
+    "room_name_of": "room_id"
+   },
+   "verified": false,
+   "label": "Current room (name from data.win)"
+  },
+  "gold_live": {
+   "src": "memory",
+   "module": "UNDERTALE.exe",
+   "offsets": [
+    "0x40894c",
+    "0x44",
+    "0x10",
+    "0x8ec",
+    "0x10"
+   ],
+   "type": "f64",
+   "only_versions": [
+    "v1.08",
+    "v1.08 GOG",
+    "v1.05"
+   ],
+   "verified": false,
+   "label": "Gold (live)"
+  },
+  "gold_spent": {
+   "src": "counter",
+   "from": "gold_live",
+   "sum": "decreases",
+   "same": "room_id",
+   "verified": false,
+   "label": "Gold spent in total (kept by the tracker; drops while changing rooms, e.g. loading a save, don't count)"
+  },
+  "room_id": {
+   "src": "memory",
+   "type": "i32",
+   "verified": false,
+   "label": "Current room number",
+   "sigscan": {
+    "module": "UNDERTALE.exe",
+    "pattern": "E8 ?? ?? ?? ?? 8B 0D ?? ?? ?? ?? 3B C8 75 1A 6A 01 68 ?? ?? ?? ?? E8",
+    "offset": 7
+   }
+  },
+  "item_0": {
+   "src": "memory",
+   "module": "UNDERTALE.exe",
+   "offsets": [
+    "0x4099b4",
+    "0x1ac",
+    "0x8",
+    "0x50",
+    "0x14",
+    "0x3fc",
+    "0x0"
+   ],
+   "type": "f64",
+   "only_versions": [
+    "v1.08",
+    "v1.08 GOG",
+    "v1.05"
+   ],
+   "verified": false,
+   "label": "Inventory slot 1 (item id, 0 = empty)"
+  },
+  "item_1": {
+   "src": "memory",
+   "module": "UNDERTALE.exe",
+   "offsets": [
+    "0x4099b4",
+    "0x1ac",
+    "0x8",
+    "0x50",
+    "0x14",
+    "0x3fc",
+    "0x10"
+   ],
+   "type": "f64",
+   "only_versions": [
+    "v1.08",
+    "v1.08 GOG",
+    "v1.05"
+   ],
+   "verified": false,
+   "label": "Inventory slot 2 (item id, 0 = empty)"
+  },
+  "item_2": {
+   "src": "memory",
+   "module": "UNDERTALE.exe",
+   "offsets": [
+    "0x4099b4",
+    "0x1ac",
+    "0x8",
+    "0x50",
+    "0x14",
+    "0x3fc",
+    "0x20"
+   ],
+   "type": "f64",
+   "only_versions": [
+    "v1.08",
+    "v1.08 GOG",
+    "v1.05"
+   ],
+   "verified": false,
+   "label": "Inventory slot 3 (item id, 0 = empty)"
+  },
+  "item_3": {
+   "src": "memory",
+   "module": "UNDERTALE.exe",
+   "offsets": [
+    "0x4099b4",
+    "0x1ac",
+    "0x8",
+    "0x50",
+    "0x14",
+    "0x3fc",
+    "0x30"
+   ],
+   "type": "f64",
+   "only_versions": [
+    "v1.08",
+    "v1.08 GOG",
+    "v1.05"
+   ],
+   "verified": false,
+   "label": "Inventory slot 4 (item id, 0 = empty)"
+  },
+  "item_4": {
+   "src": "memory",
+   "module": "UNDERTALE.exe",
+   "offsets": [
+    "0x4099b4",
+    "0x1ac",
+    "0x8",
+    "0x50",
+    "0x14",
+    "0x3fc",
+    "0x40"
+   ],
+   "type": "f64",
+   "only_versions": [
+    "v1.08",
+    "v1.08 GOG",
+    "v1.05"
+   ],
+   "verified": false,
+   "label": "Inventory slot 5 (item id, 0 = empty)"
+  },
+  "item_5": {
+   "src": "memory",
+   "module": "UNDERTALE.exe",
+   "offsets": [
+    "0x4099b4",
+    "0x1ac",
+    "0x8",
+    "0x50",
+    "0x14",
+    "0x3fc",
+    "0x50"
+   ],
+   "type": "f64",
+   "only_versions": [
+    "v1.08",
+    "v1.08 GOG",
+    "v1.05"
+   ],
+   "verified": false,
+   "label": "Inventory slot 6 (item id, 0 = empty)"
+  },
+  "item_6": {
+   "src": "memory",
+   "module": "UNDERTALE.exe",
+   "offsets": [
+    "0x4099b4",
+    "0x1ac",
+    "0x8",
+    "0x50",
+    "0x14",
+    "0x3fc",
+    "0x60"
+   ],
+   "type": "f64",
+   "only_versions": [
+    "v1.08",
+    "v1.08 GOG",
+    "v1.05"
+   ],
+   "verified": false,
+   "label": "Inventory slot 7 (item id, 0 = empty)"
+  },
+  "item_7": {
+   "src": "memory",
+   "module": "UNDERTALE.exe",
+   "offsets": [
+    "0x4099b4",
+    "0x1ac",
+    "0x8",
+    "0x50",
+    "0x14",
+    "0x3fc",
+    "0x70"
+   ],
+   "type": "f64",
+   "only_versions": [
+    "v1.08",
+    "v1.08 GOG",
+    "v1.05"
+   ],
+   "verified": false,
+   "label": "Inventory slot 8 (item id, 0 = empty)"
+  },
+  "plot": {
+   "src": "memory",
+   "module": "UNDERTALE.exe",
+   "offsets": [
+    "0x40894c",
+    "0x44",
+    "0x10",
+    "0x478",
+    "0x10"
+   ],
+   "type": "f64",
+   "only_versions": [
+    "v1.08"
+   ],
+   "verified": false,
+   "label": "Story progress (plot)"
+  },
+  "ini_ts": {
+   "src": "ini",
+   "key": "Toriel.TS",
+   "verified": false,
+   "label": "Times Toriel was spared"
+  },
+  "ini_ps": {
+   "src": "ini",
+   "key": "Papyrus.PS",
+   "verified": false,
+   "label": "Times Papyrus was spared"
+  },
+  "ini_pd": {
+   "src": "ini",
+   "key": "Papyrus.PD",
+   "verified": false,
+   "label": "Times you dated Papyrus"
+  },
+  "ini_ud": {
+   "src": "ini",
+   "key": "Undyne.UD",
+   "verified": false,
+   "label": "Times you befriended Undyne"
+  },
+  "ini_ad": {
+   "src": "ini",
+   "key": "Alphys.AD",
+   "verified": false,
+   "label": "Times you dated Alphys"
+  },
+  "ini_ch": {
+   "src": "ini",
+   "key": "General.CH",
+   "verified": false,
+   "label": "Hard Mode completed"
+  },
+  "ini_reset": {
+   "src": "ini",
+   "key": "reset.reset",
+   "verified": false,
+   "label": "A True Reset was used (survives the reset)"
+  },
+  "place": {
+   "src": "memory",
+   "derive": {"place_of": "room_name", "skip": ["room_battle", "room_fastbattle", "room_storybattle", "room_floweybattle", "room_gameover", "room_shop1", "room_shop2", "room_shop3", "room_shop4", "room_shop5", "room_riverman_transition"]},
+   "verified": false,
+   "label": "Where you are: the room, ignoring battle, shop and game over screens (from memory, so editing a save file can't change it)"
+  },
+  "ini_sk": {
+   "src": "ini",
+   "key": "Sans.SK",
+   "verified": false,
+   "label": "Times Sans was killed (Genocide)"
+  }
+ },
+ "achievements": [
+  {
+   "id": "lots_of_ideas",
+   "title": "Don't Worry, I Have Lots of Ideas for Trophies",
+   "grade": "bronze",
+   "tier": "silver",
+   "points": 5,
+   "description": "Get an item.",
+   "origin": "PS4",
+   "condition": {
+    "field": "ini_bc",
+    "op": ">=",
+    "value": 1
+   },
+   "needs": [
+    "ini_bc"
+   ],
+   "note": "data.win (v1.08): scr_itemget adds 1 to undertale.ini General.BC (up to 4) for every item picked up and awards item_1 at 1. Counts across all playthroughs, like the console.",
+   "icon": "icons/undertale/lots_of_ideas.png",
+   "with": {"field": "item_count", "rose_within": 20}
+  },
+  {
+   "id": "like_getting_items",
+   "title": "Like Getting Items",
+   "grade": "bronze",
+   "tier": "silver",
+   "points": 5,
+   "description": "Get two items.",
+   "origin": "PS4",
+   "condition": {
+    "field": "ini_bc",
+    "op": ">=",
+    "value": 2
+   },
+   "needs": [
+    "ini_bc"
+   ],
+   "note": "data.win (v1.08): scr_itemget adds 1 to undertale.ini General.BC (up to 4) for every item picked up and awards item_2 at 2. Counts across all playthroughs, like the console.",
+   "icon": "icons/undertale/like_getting_items.png",
+   "with": {"field": "item_count", "rose_within": 20}
+  },
+  {
+   "id": "or_getting_more_items",
+   "title": "Or Getting More Items",
+   "grade": "bronze",
+   "tier": "silver",
+   "points": 5,
+   "description": "Get three items.",
+   "origin": "PS4",
+   "condition": {
+    "field": "ini_bc",
+    "op": ">=",
+    "value": 3
+   },
+   "needs": [
+    "ini_bc"
+   ],
+   "note": "data.win (v1.08): scr_itemget adds 1 to undertale.ini General.BC (up to 4) for every item picked up and awards item_3 at 3. Counts across all playthroughs, like the console.",
+   "icon": "icons/undertale/or_getting_more_items.png",
+   "with": {"field": "item_count", "rose_within": 20}
+  },
+  {
+   "id": "out_of_ideas",
+   "title": "Help Me, I'm Out of Ideas",
+   "grade": "silver",
+   "tier": "gold",
+   "points": 15,
+   "description": "Get four items.",
+   "origin": "PS4",
+   "condition": {
+    "field": "ini_bc",
+    "op": ">=",
+    "value": 4
+   },
+   "needs": [
+    "ini_bc"
+   ],
+   "note": "data.win (v1.08): scr_itemget adds 1 to undertale.ini General.BC (up to 4) for every item picked up and awards item_4 at 4. Counts across all playthroughs, like the console.",
+   "icon": "icons/undertale/out_of_ideas.png",
+   "with": {"field": "item_count", "rose_within": 20}
+  },
+  {
+   "id": "ruins",
+   "after": [],
+   "type": "progression",
+   "title": "Ruins",
+   "grade": "bronze",
+   "tier": "silver",
+   "points": 5,
+   "description": "Enter the Ruins.",
+   "origin": "PS4",
+   "condition": {
+    "field": "room_name",
+    "op": "in",
+    "value": [
+     "room_ruins2",
+     "room_ruins3",
+     "room_ruins4",
+     "room_ruins5",
+     "room_ruins6",
+     "room_ruins7",
+     "room_ruins7A",
+     "room_ruins8",
+     "room_ruins9",
+     "room_ruins10",
+     "room_ruins11",
+     "room_ruins12A",
+     "room_ruins12",
+     "room_ruins12B",
+     "room_ruins13",
+     "room_ruins14",
+     "room_ruins15A",
+     "room_ruins15B",
+     "room_ruins15C",
+     "room_ruins15D",
+     "room_ruins15E",
+     "room_ruins16",
+     "room_ruins17",
+     "room_ruins18OLD",
+     "room_ruins19",
+     "room_ruinsexit",
+     "room_ruins12B_old"
+    ]
+   },
+   "needs": [
+    "room_name"
+   ],
+   "note": "data.win (v1.08): obj_trophy_awarder in room_ruins2 awards 'ruins' (the flower room before it doesn't count).",
+   "icon": "icons/undertale/ruins.png"
+  },
+  {
+   "id": "mouse",
+   "after": ["ruins"],
+   "title": "Mouse",
+   "grade": "bronze",
+   "tier": "silver",
+   "points": 5,
+   "description": "Reach the mouse hole in the Ruins.",
+   "origin": "PS4",
+   "condition": {
+    "field": "room_name",
+    "op": "in",
+    "value": [
+     "room_ruins12A"
+    ]
+   },
+   "needs": [
+    "room_name"
+   ],
+   "note": "data.win (v1.08): obj_trophy_awarder in room_ruins12A awards 'mouse'.",
+   "icon": "icons/undertale/mouse.png"
+  },
+  {
+   "id": "exodus",
+   "after": ["ruins"],
+   "type": "progression",
+   "title": "Exodus",
+   "grade": "bronze",
+   "tier": "silver",
+   "points": 5,
+   "description": "Arrive at Snowdin.",
+   "origin": "PS4",
+   "condition": {
+    "field": "room_name",
+    "op": "in",
+    "value": [
+     "room_tundra2"
+    ]
+   },
+   "needs": [
+    "room_name"
+   ],
+   "note": "data.win (v1.08): obj_darksans1 (Sans at the gate, started by obj_darksanstrigger in room_tundra2) awards 'tundra'.",
+   "icon": "icons/undertale/exodus.png"
+  },
+  {
+   "id": "manna",
+   "after": ["exodus"],
+   "title": "Manna",
+   "grade": "silver",
+   "tier": "gold",
+   "points": 15,
+   "description": "Reach the Spaghetti save point in Snowdin.",
+   "origin": "PS4",
+   "condition": {
+    "field": "room_name",
+    "op": "in",
+    "value": [
+     "room_tundra_spaghetti"
+    ]
+   },
+   "needs": [
+    "room_name"
+   ],
+   "note": "data.win (v1.08): obj_trophy_awarder in room_tundra_spaghetti awards 'spaghetti'.",
+   "icon": "icons/undertale/manna.png"
+  },
+  {
+   "id": "midpoint",
+   "after": ["exodus"],
+   "type": "progression",
+   "title": "Midpoint",
+   "grade": "silver",
+   "tier": "gold",
+   "points": 15,
+   "description": "Arrive at Waterfall.",
+   "origin": "PS4",
+   "condition": {
+    "field": "room_name",
+    "op": "in",
+    "value": [
+     "room_water1"
+    ]
+   },
+   "needs": [
+    "room_name"
+   ],
+   "note": "data.win (v1.08): obj_trophy_awarder in room_water1 awards 'water'.",
+   "icon": "icons/undertale/midpoint.png"
+  },
+  {
+   "id": "rain",
+   "after": ["midpoint"],
+   "title": "Rain",
+   "grade": "silver",
+   "tier": "gold",
+   "points": 15,
+   "description": "Reach the rainy area.",
+   "origin": "PS4",
+   "condition": {
+    "field": "room_name",
+    "op": "in",
+    "value": [
+     "room_water_waterfall",
+     "room_water_waterfall2",
+     "room_water_waterfall3",
+     "room_water_waterfall4"
+    ]
+   },
+   "needs": [
+    "room_name"
+   ],
+   "note": "data.win (v1.08): obj_monsterkidtrigger3 in room_water_waterfall awards 'rain'; later rainy rooms kept in case the app starts late.",
+   "icon": "icons/undertale/rain.png"
+  },
+  {
+   "id": "final_stretch",
+   "after": ["midpoint"],
+   "type": "progression",
+   "title": "Final Stretch",
+   "grade": "silver",
+   "tier": "gold",
+   "points": 15,
+   "description": "Enter Hotland.",
+   "origin": "PS4",
+   "condition": {
+    "field": "room_name",
+    "op": "in",
+    "value": [
+     "room_fire5"
+    ]
+   },
+   "needs": [
+    "room_name"
+   ],
+   "note": "data.win (v1.08): obj_trophy_awarder in room_fire5 (past Alphys's lab) awards 'fire', not the first Hotland room.",
+   "icon": "icons/undertale/final_stretch.png"
+  },
+  {
+   "id": "final_stretch_2",
+   "after": ["final_stretch"],
+   "title": "Final Stretch II",
+   "grade": "silver",
+   "tier": "gold",
+   "points": 15,
+   "description": "Reach Hotland 2F.",
+   "origin": "PS4",
+   "condition": {
+    "field": "room_name",
+    "op": "in",
+    "value": [
+     "room_fire_elevator_r2",
+     "room_fire_elevator_l2"
+    ]
+   },
+   "needs": [
+    "room_name"
+   ],
+   "note": "data.win (v1.08): obj_trophy_awarder in room_fire_elevator_r2 and _l2 awards 'fire_2'.",
+   "icon": "icons/undertale/final_stretch_2.png"
+  },
+  {
+   "id": "final_stretch_3",
+   "after": ["final_stretch"],
+   "title": "Final Stretch III",
+   "grade": "gold",
+   "tier": "diamond",
+   "points": 45,
+   "description": "Reach Hotland 3F.",
+   "origin": "PS4",
+   "condition": {
+    "field": "room_name",
+    "op": "in",
+    "value": [
+     "room_fire_elevator_r3",
+     "room_fire_elevator_l3"
+    ]
+   },
+   "needs": [
+    "room_name"
+   ],
+   "note": "data.win (v1.08): obj_trophy_awarder in room_fire_elevator_r3 and _l3 awards 'fire_3'.",
+   "icon": "icons/undertale/final_stretch_3.png"
+  },
+  {
+   "id": "good_luck",
+   "after": ["final_stretch"],
+   "type": "progression",
+   "title": "Good Luck",
+   "grade": "gold",
+   "tier": "diamond",
+   "points": 45,
+   "description": "Reach the second save point in the CORE.",
+   "origin": "PS4",
+   "condition": {
+    "field": "room_name",
+    "op": "in",
+    "value": [
+     "room_fire_core_premett"
+    ]
+   },
+   "needs": [
+    "room_name"
+   ],
+   "note": "data.win (v1.08): obj_trophy_awarder in room_fire_core_premett (the CORE's second save point) awards 'core'.",
+   "icon": "icons/undertale/good_luck.png"
+  },
+  {
+   "id": "finale",
+   "after": ["good_luck"],
+   "type": "win_condition",
+   "title": "The End",
+   "tier": "diamond",
+   "points": 45,
+   "description": "Reach an ending: Neutral, True Pacifist or Genocide.",
+   "origin": "Prism Achievers original",
+   "condition": {
+    "any": [
+     {
+      "field": "room_name",
+      "op": "in",
+      "value": [
+       "room_undertale_end",
+       "room_end_theend"
+      ]
+     },
+     {
+      "field": "ini_won",
+      "op": ">=",
+      "value": 1
+     },
+     {
+      "field": "ini_endf",
+      "op": ">=",
+      "value": 1
+     },
+     {
+      "exists": "genocide"
+     }
+    ]
+   },
+   "needs": [
+    "room_name",
+    "ini_won",
+    "ini_endf"
+   ],
+   "note": "data.win (v1.08): obj_credits_short (room_undertale_end, after a Neutral ending's credits) adds 1 to undertale.ini General.Won; obj_the_end_really (room_end_theend, the True Pacifist 'THE END') sets EndF.EndF=1; obj_gameshake (the Genocide ending, no credits) writes system_information_962 next to the saves. Live by room, with the files as backup. The win condition: Beaten needs the CORE and one of these.",
+   "icon": "icons/undertale/finale.png",
+   "where": {"field": "place", "in": ["room_castle_throneroom", "room_castle_prebarrier", "room_castle_barrier", "room_castle_exit", "room_undertale_end", "room_castle_trueexit", "room_outsideworld", "room_floweyx", "room_f_start", "room_f_intro", "room_f_menu", "room_f_room", "room_f_phrase", "room_flowey_endchoice", "room_flowey_regret", "room_creditsdodger", "room_end_castroll", "room_end_highway", "room_end_beach", "room_end_metta", "room_end_school", "room_end_mtebott", "room_end_myroom", "room_end_theend", "room_nothingness", "room_empty", "room_emptywhite", "room_emptyblack", "room_undertale"]}
+  },
+  {
+   "id": "dognation_1",
+   "title": "Dognation Level 1",
+   "grade": "bronze",
+   "tier": "silver",
+   "points": 5,
+   "description": "PC edition: spend 2G in total. (No Dog Shrine on PC, so the dog's cut goes to the shopkeepers.)",
+   "origin": "PC edition (adapted from PS4 'Donate 2G to the Dog Shrine')",
+   "condition": {
+    "field": "gold_spent",
+    "op": ">=",
+    "value": 2
+   },
+   "needs": [
+    "gold_spent"
+   ],
+   "icon": "icons/undertale/dognation_1.png"
+  },
+  {
+   "id": "dognation_2",
+   "title": "Dognation Level 2",
+   "grade": "bronze",
+   "tier": "silver",
+   "points": 5,
+   "description": "PC edition: spend 6G in total. (No Dog Shrine on PC, so the dog's cut goes to the shopkeepers.)",
+   "origin": "PC edition (adapted from PS4 'Donate 6G to the Dog Shrine')",
+   "condition": {
+    "field": "gold_spent",
+    "op": ">=",
+    "value": 6
+   },
+   "needs": [
+    "gold_spent"
+   ],
+   "icon": "icons/undertale/dognation_2.png"
+  },
+  {
+   "id": "dognation_3",
+   "title": "Dognation Level 3",
+   "grade": "bronze",
+   "tier": "silver",
+   "points": 5,
+   "description": "PC edition: spend 12G in total. (No Dog Shrine on PC, so the dog's cut goes to the shopkeepers.)",
+   "origin": "PC edition (adapted from PS4 'Donate 12G to the Dog Shrine')",
+   "condition": {
+    "field": "gold_spent",
+    "op": ">=",
+    "value": 12
+   },
+   "needs": [
+    "gold_spent"
+   ],
+   "icon": "icons/undertale/dognation_3.png"
+  },
+  {
+   "id": "dognation_4",
+   "title": "Dognation Level 4",
+   "grade": "bronze",
+   "tier": "silver",
+   "points": 5,
+   "description": "PC edition: spend 20G in total. (No Dog Shrine on PC, so the dog's cut goes to the shopkeepers.)",
+   "origin": "PC edition (adapted from PS4 'Donate 20G to the Dog Shrine')",
+   "condition": {
+    "field": "gold_spent",
+    "op": ">=",
+    "value": 20
+   },
+   "needs": [
+    "gold_spent"
+   ],
+   "icon": "icons/undertale/dognation_4.png"
+  },
+  {
+   "id": "dognation_5",
+   "title": "Dognation Level 5",
+   "grade": "bronze",
+   "tier": "silver",
+   "points": 5,
+   "description": "PC edition: spend 30G in total. (No Dog Shrine on PC, so the dog's cut goes to the shopkeepers.)",
+   "origin": "PC edition (adapted from PS4 'Donate 30G to the Dog Shrine')",
+   "condition": {
+    "field": "gold_spent",
+    "op": ">=",
+    "value": 30
+   },
+   "needs": [
+    "gold_spent"
+   ],
+   "icon": "icons/undertale/dognation_5.png"
+  },
+  {
+   "id": "dognation_6",
+   "title": "Dognation Level 6",
+   "grade": "bronze",
+   "tier": "silver",
+   "points": 5,
+   "description": "PC edition: spend 43G in total. (No Dog Shrine on PC, so the dog's cut goes to the shopkeepers.)",
+   "origin": "PC edition (adapted from PS4 'Donate 43G to the Dog Shrine')",
+   "condition": {
+    "field": "gold_spent",
+    "op": ">=",
+    "value": 43
+   },
+   "needs": [
+    "gold_spent"
+   ],
+   "icon": "icons/undertale/dognation_6.png"
+  },
+  {
+   "id": "dognation_7",
+   "title": "Dognation Level 7",
+   "grade": "bronze",
+   "tier": "silver",
+   "points": 5,
+   "description": "PC edition: spend 59G in total. (No Dog Shrine on PC, so the dog's cut goes to the shopkeepers.)",
+   "origin": "PC edition (adapted from PS4 'Donate 59G to the Dog Shrine')",
+   "condition": {
+    "field": "gold_spent",
+    "op": ">=",
+    "value": 59
+   },
+   "needs": [
+    "gold_spent"
+   ],
+   "icon": "icons/undertale/dognation_7.png"
+  },
+  {
+   "id": "dognation_8",
+   "title": "Dognation Level 8",
+   "grade": "bronze",
+   "tier": "silver",
+   "points": 5,
+   "description": "PC edition: spend 78G in total. (No Dog Shrine on PC, so the dog's cut goes to the shopkeepers.)",
+   "origin": "PC edition (adapted from PS4 'Donate 78G to the Dog Shrine')",
+   "condition": {
+    "field": "gold_spent",
+    "op": ">=",
+    "value": 78
+   },
+   "needs": [
+    "gold_spent"
+   ],
+   "icon": "icons/undertale/dognation_8.png"
+  },
+  {
+   "id": "dognation_9",
+   "title": "Dognation Level 9",
+   "grade": "silver",
+   "tier": "gold",
+   "points": 15,
+   "description": "PC edition: spend 100G in total. (No Dog Shrine on PC, so the dog's cut goes to the shopkeepers.)",
+   "origin": "PC edition (adapted from PS4 'Donate 100G to the Dog Shrine')",
+   "condition": {
+    "field": "gold_spent",
+    "op": ">=",
+    "value": 100
+   },
+   "needs": [
+    "gold_spent"
+   ],
+   "icon": "icons/undertale/dognation_9.png"
+  },
+  {
+   "id": "dognation_10",
+   "title": "Dognation Level 10",
+   "grade": "silver",
+   "tier": "gold",
+   "points": 15,
+   "description": "PC edition: spend 125G in total. (No Dog Shrine on PC, so the dog's cut goes to the shopkeepers.)",
+   "origin": "PC edition (adapted from PS4 'Donate 125G to the Dog Shrine')",
+   "condition": {
+    "field": "gold_spent",
+    "op": ">=",
+    "value": 125
+   },
+   "needs": [
+    "gold_spent"
+   ],
+   "icon": "icons/undertale/dognation_10.png"
+  },
+  {
+   "id": "dognation_11",
+   "title": "Dognation Level 11",
+   "grade": "silver",
+   "tier": "gold",
+   "points": 15,
+   "description": "PC edition: spend 155G in total. (No Dog Shrine on PC, so the dog's cut goes to the shopkeepers.)",
+   "origin": "PC edition (adapted from PS4 'Donate 155G to the Dog Shrine')",
+   "condition": {
+    "field": "gold_spent",
+    "op": ">=",
+    "value": 155
+   },
+   "needs": [
+    "gold_spent"
+   ],
+   "icon": "icons/undertale/dognation_11.png"
+  },
+  {
+   "id": "dognation_12",
+   "title": "Dognation Level 12",
+   "grade": "silver",
+   "tier": "gold",
+   "points": 15,
+   "description": "PC edition: spend 190G in total. (No Dog Shrine on PC, so the dog's cut goes to the shopkeepers.)",
+   "origin": "PC edition (adapted from PS4 'Donate 190G to the Dog Shrine')",
+   "condition": {
+    "field": "gold_spent",
+    "op": ">=",
+    "value": 190
+   },
+   "needs": [
+    "gold_spent"
+   ],
+   "icon": "icons/undertale/dognation_12.png"
+  },
+  {
+   "id": "dognation_13",
+   "title": "Dognation Level 13",
+   "grade": "gold",
+   "tier": "diamond",
+   "points": 45,
+   "description": "PC edition: spend 230G in total. (No Dog Shrine on PC, so the dog's cut goes to the shopkeepers.)",
+   "origin": "PC edition (adapted from PS4 'Donate 230G to the Dog Shrine')",
+   "condition": {
+    "field": "gold_spent",
+    "op": ">=",
+    "value": 230
+   },
+   "needs": [
+    "gold_spent"
+   ],
+   "icon": "icons/undertale/dognation_13.png"
+  },
+  {
+   "id": "dognation_14",
+   "title": "Dognation Level 14",
+   "grade": "gold",
+   "tier": "diamond",
+   "points": 45,
+   "description": "PC edition: spend 280G in total. (No Dog Shrine on PC, so the dog's cut goes to the shopkeepers.)",
+   "origin": "PC edition (adapted from PS4 'Donate 280G to the Dog Shrine')",
+   "condition": {
+    "field": "gold_spent",
+    "op": ">=",
+    "value": 280
+   },
+   "needs": [
+    "gold_spent"
+   ],
+   "icon": "icons/undertale/dognation_14.png"
+  },
+  {
+   "id": "dognation_15",
+   "title": "Dognation Level 15",
+   "grade": "gold",
+   "tier": "diamond",
+   "points": 45,
+   "description": "PC edition: spend 350G in total. (No Dog Shrine on PC, so the dog's cut goes to the shopkeepers.)",
+   "origin": "PC edition (adapted from PS4 'Donate 350G to the Dog Shrine')",
+   "condition": {
+    "field": "gold_spent",
+    "op": ">=",
+    "value": 350
+   },
+   "needs": [
+    "gold_spent"
+   ],
+   "icon": "icons/undertale/dognation_15.png"
+  },
+  {
+   "id": "platinum",
+   "title": "Don't You Have Anything Better to Do?",
+   "grade": "platinum",
+   "tier": "master",
+   "points": 100,
+   "description": "Obtain all other Undertale achievements.",
+   "origin": "PS4",
+   "condition": {
+    "all_achievements": true
+   },
+   "needs": [],
+   "note": "Unlocks when every other base-set achievement is unlocked.",
+   "icon": "icons/undertale/platinum.png"
+  },
+  {
+   "id": "spare_toriel",
+   "title": "Not a Fight",
+   "tier": "silver",
+   "description": "Spare Toriel.",
+   "origin": "Prism Achievers original",
+   "condition": {
+    "field": "ini_ts",
+    "op": ">=",
+    "value": 1
+   },
+   "needs": [
+    "ini_ts"
+   ],
+   "tags": [
+    "choice"
+   ],
+   "emblem": "heart",
+   "icon": "icons/undertale/spare_toriel.png",
+   "group": "challenges",
+   "where": {"field": "place", "in": ["room_basement1", "room_basement2", "room_basement3", "room_basement4", "room_basement5", "room_ruinsexit"]}
+  },
+  {
+   "id": "spare_papyrus",
+   "title": "Spaghetti Diplomacy",
+   "tier": "silver",
+   "description": "Spare Papyrus.",
+   "origin": "Prism Achievers original",
+   "condition": {
+    "field": "ini_ps",
+    "op": ">=",
+    "value": 1
+   },
+   "needs": [
+    "ini_ps"
+   ],
+   "tags": [
+    "choice"
+   ],
+   "emblem": "fork",
+   "icon": "icons/undertale/spare_papyrus.png",
+   "group": "challenges",
+   "where": {"field": "place", "in": ["room_fogroom", "room_tundra_town", "room_tundra_town2"]}
+  },
+  {
+   "id": "date_papyrus",
+   "title": "Dressed to Impress",
+   "tier": "silver",
+   "description": "Go on a date with Papyrus.",
+   "origin": "Prism Achievers original",
+   "condition": {
+    "field": "ini_pd",
+    "op": ">=",
+    "value": 1
+   },
+   "needs": [
+    "ini_pd"
+   ],
+   "tags": [
+    "side"
+   ],
+   "emblem": "heart",
+   "icon": "icons/undertale/date_papyrus.png",
+   "group": "challenges",
+   "where": {"field": "place", "in": ["room_papdate", "room_tundra_paproom", "room_tundra_sanshouse"]}
+  },
+  {
+   "id": "befriend_undyne",
+   "title": "Cooking Lesson",
+   "tier": "gold",
+   "description": "Befriend Undyne.",
+   "origin": "Prism Achievers original",
+   "condition": {
+    "field": "ini_ud",
+    "op": ">=",
+    "value": 1
+   },
+   "needs": [
+    "ini_ud"
+   ],
+   "tags": [
+    "side"
+   ],
+   "emblem": "flame",
+   "icon": "icons/undertale/befriend_undyne.png",
+   "group": "challenges",
+   "where": {"field": "place", "in": ["room_water_undynehouse", "room_water_undyneyard"]}
+  },
+  {
+   "id": "date_alphys",
+   "title": "Anime Night",
+   "tier": "gold",
+   "description": "Go on a date with Alphys.",
+   "origin": "Prism Achievers original",
+   "condition": {
+    "field": "ini_ad",
+    "op": ">=",
+    "value": 1
+   },
+   "needs": [
+    "ini_ad"
+   ],
+   "tags": [
+    "side"
+   ],
+   "emblem": "star",
+   "icon": "icons/undertale/date_alphys.png",
+   "group": "challenges",
+   "where": {"field": "place", "in": ["room_adate", "room_water_trashzone1", "room_water_trashsavepoint", "room_water_trashzone2", "room_fire_lab1", "room_fire_lab2"]}
+  },
+  {
+   "id": "hard_mode",
+   "title": "Harder Than Hard",
+   "tier": "gold",
+   "description": "Finish Hard Mode (start a new game named Frisk).",
+   "origin": "Prism Achievers original",
+   "condition": {
+    "field": "ini_ch",
+    "op": ">=",
+    "value": 1
+   },
+   "needs": [
+    "ini_ch"
+   ],
+   "tags": [
+    "difficulty",
+    "secret"
+   ],
+   "emblem": "flame",
+   "icon": "icons/undertale/hard_mode.png",
+   "group": "challenges",
+   "where": {"field": "place", "in": ["room_ruins1", "room_ruins2", "room_ruins3", "room_ruins4", "room_ruins5", "room_ruins6", "room_ruins7", "room_ruins8", "room_ruins9", "room_ruins10", "room_ruins11", "room_ruins12", "room_ruins13", "room_ruins14", "room_ruins16", "room_ruins17", "room_ruins19", "room_ruins7A", "room_ruins12A", "room_ruins12B", "room_ruins15A", "room_ruins15B", "room_ruins15C", "room_ruins15D", "room_ruins15E", "room_torhouse1", "room_torhouse2", "room_torhouse3", "room_torielroom", "room_asrielroom", "room_kitchen", "room_basement1", "room_basement2", "room_basement3", "room_basement4", "room_basement5", "room_ruinsexit", "room_area1", "room_area1_2", "room_tundra1"]}
+  },
+  {
+   "id": "true_pacifist",
+   "title": "Nobody Had to Die",
+   "tier": "diamond",
+   "description": "Reach the True Pacifist ending.",
+   "origin": "Prism Achievers original",
+   "condition": {
+    "field": "ini_endf",
+    "op": ">=",
+    "value": 1
+   },
+   "needs": [
+    "ini_endf"
+   ],
+   "tags": [
+    "restriction",
+    "playthrough"
+   ],
+   "emblem": "heart",
+   "icon": "icons/undertale/true_pacifist.png",
+   "group": "challenges",
+   "where": {"field": "place", "in": ["room_undertale_end", "room_castle_trueexit", "room_outsideworld", "room_end_castroll", "room_end_highway", "room_end_beach", "room_end_metta", "room_end_school", "room_end_mtebott", "room_creditsdodger", "room_end_myroom", "room_end_theend"]}
+  },
+  {
+   "id": "true_reset",
+   "after": [
+    "true_pacifist"
+   ],
+   "title": "A Clean Slate",
+   "tier": "gold",
+   "description": "Do a True Reset after the True Pacifist ending.",
+   "origin": "Prism Achievers original",
+   "condition": {
+    "field": "ini_reset",
+    "op": ">=",
+    "value": 1
+   },
+   "needs": [
+    "ini_reset"
+   ],
+   "tags": [
+    "playthrough"
+   ],
+   "emblem": "gear",
+   "icon": "icons/undertale/true_reset.png",
+   "group": "challenges",
+   "where": {"field": "place", "in": ["room_start", "room_introstory", "room_introimage", "room_intromenu", "room_f_start", "room_f_intro", "room_f_menu", "room_f_room", "room_f_phrase", "room_end_theend", "room_flowey_endchoice", "room_flowey_regret"]}
+  },
+  {
+   "id": "judgment",
+   "title": "Judgment Passed",
+   "tier": "diamond",
+   "description": "Defeat Sans in the Last Corridor.",
+   "origin": "Prism Achievers original",
+   "condition": {
+    "field": "ini_sk",
+    "op": ">=",
+    "value": 1
+   },
+   "needs": [
+    "ini_sk"
+   ],
+   "tags": [
+    "skill",
+    "choice"
+   ],
+   "emblem": "star",
+   "icon": "icons/undertale/judgment.png",
+   "group": "challenges",
+   "where": {"field": "place", "in": ["room_sanscorridor"]}
+  },
+  {
+   "id": "genocide",
+   "title": "No Mercy",
+   "tier": "diamond",
+   "description": "Finish the Genocide route.",
+   "origin": "Prism Achievers original",
+   "condition": {
+    "any": [
+     {
+      "exists": "genocide"
+     },
+     {
+      "exists": "soulless"
+     }
+    ]
+   },
+   "needs": [],
+   "tags": [
+    "playthrough",
+    "choice"
+   ],
+   "emblem": "flame",
+   "icon": "icons/undertale/genocide.png",
+   "group": "challenges",
+   "where": {"field": "place", "in": ["room_castle_throneroom", "room_castle_prebarrier", "room_castle_barrier", "room_nothingness", "room_empty", "room_emptywhite", "room_emptyblack", "room_undertale", "room_f_start", "room_f_intro", "room_f_menu", "room_f_room", "room_f_phrase", "room_flowey_endchoice", "room_flowey_regret", "room_floweyx"]}
+  },
+  {
+   "id": "soulless",
+   "after": [
+    "genocide"
+   ],
+   "title": "Something Missing",
+   "tier": "diamond",
+   "description": "Reach the True Pacifist ending after a Genocide route.",
+   "origin": "Prism Achievers original",
+   "condition": {
+    "all": [
+     {
+      "exists": "soulless"
+     },
+     {
+      "field": "ini_endf",
+      "op": ">=",
+      "value": 1
+     }
+    ]
+   },
+   "needs": [
+    "ini_endf"
+   ],
+   "tags": [
+    "playthrough"
+   ],
+   "emblem": "heart",
+   "icon": "icons/undertale/soulless.png",
+   "group": "challenges",
+   "where": {"field": "place", "in": ["room_undertale_end", "room_castle_trueexit", "room_outsideworld", "room_end_castroll", "room_end_highway", "room_end_beach", "room_end_metta", "room_end_school", "room_end_mtebott", "room_creditsdodger", "room_end_myroom", "room_end_theend"]}
+  }
+ ],
+ "challenge_drafts": {
+  "note": "Earlier ideas, kept for a future community challenge set; not loaded by the tracker.",
+  "achievements": [
+   {
+    "id": "first_save",
+    "title": "Filled With Determination",
+    "description": "Create your first SAVE.",
+    "points": 5,
+    "condition": {
+     "exists": "file0"
+    }
+   },
+   {
+    "id": "pocket_change",
+    "title": "Pocket Change",
+    "description": "Have 100 G or more when you SAVE.",
+    "points": 5,
+    "condition": {
+     "field": "gold",
+     "op": ">=",
+     "value": 100
+    }
+   },
+   {
+    "id": "treasure_hoard",
+    "title": "Treasure Hoard",
+    "description": "Have 1,000 G or more when you SAVE.",
+    "points": 10,
+    "condition": {
+     "field": "gold",
+     "op": ">=",
+     "value": 1000
+    }
+   },
+   {
+    "id": "not_so_innocent",
+    "title": "Not So Innocent",
+    "description": "Reach LV 2.",
+    "points": 5,
+    "condition": {
+     "field": "love",
+     "op": ">=",
+     "value": 2
+    }
+   },
+   {
+    "id": "hardened_soul",
+    "title": "Hardened Soul",
+    "description": "SAVE with 50 or more max HP.",
+    "points": 10,
+    "condition": {
+     "field": "max_hp",
+     "op": ">=",
+     "value": 50
+    }
+   },
+   {
+    "id": "max_love",
+    "title": "LV 20",
+    "description": "Reach the maximum LV.",
+    "points": 50,
+    "condition": {
+     "field": "love",
+     "op": ">=",
+     "value": 20
+    }
+   },
+   {
+    "id": "gentle_hour",
+    "title": "Gentle Hour",
+    "description": "SAVE after an hour of play while still at LV 1.",
+    "points": 10,
+    "condition": {
+     "all": [
+      {
+       "field": "love",
+       "op": "==",
+       "value": 1
+      },
+      {
+       "field": "playtime",
+       "op": ">=",
+       "value": 108000
+      }
+     ]
+    }
+   },
+   {
+    "id": "long_haul",
+    "title": "Long Haul",
+    "description": "Play for 10 hours on one SAVE.",
+    "points": 10,
+    "condition": {
+     "field": "playtime",
+     "op": ">=",
+     "value": 1080000
+    }
+   },
+   {
+    "id": "the_end",
+    "title": "The End?",
+    "description": "Reach any ending.",
+    "points": 25,
+    "condition": {
+     "field": "ini_won",
+     "op": ">=",
+     "value": 1
+    }
+   },
+   {
+    "id": "no_one_died",
+    "title": "Nobody Had to Die",
+    "description": "Reach an ending without killing anyone.",
+    "points": 50,
+    "condition": {
+     "all": [
+      {
+       "field": "ini_won",
+       "op": ">=",
+       "value": 1
+      },
+      {
+       "field": "ini_kills",
+       "op": "==",
+       "value": 0
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "process": {
+  "names": [
+   "UNDERTALE.exe"
+  ],
+  "pointer_size": 4
+ },
+ "gamemaker": {
+  "module": "UNDERTALE.exe",
+  "data_file": "data.win",
+  "versions": {
+   "5903FC5CB042A728D4AD8EE9E949C6EB": "v1.08",
+   "627DA8A0368392204D2AF4B5B15F4F7F": "v1.08 GOG",
+   "856219E69DD39E76DECA0586A7F44307": "v1.05"
+  },
+  "credit": "Memory routes, room signature and version hashes from the UNDERTALE LiveSplit autosplitter (github.com/antimYT/Undertale-Autosplitter) by spaceglace, antimYT, Xargot, LukeSaward, deesoff, HFK, NERS, Jujstme and Ero.",
+  "menu_rooms": [
+   "room_start",
+   "room_introstory",
+   "room_introimage",
+   "room_intromenu",
+   "room_settings",
+   "room_controltest",
+   "room_f_intro",
+   "room_f_menu",
+   "room_gameover"
+  ]
+ }
+}

@@ -1,0 +1,981 @@
+{
+  "id": "trackmania",
+  "name": "TrackMania Nations Forever",
+  "site_name": "TrackMania Nations Forever (2008)",
+  "set_origin": {
+    "kind": "original"
+  },
+  "steam_appid": 11020,
+  "trail": {"_how": "Proof of play: what the app records every minute while the game runs, and sends with its check-ins; the website checks each unlock against it (trail.py, server/src/proof.ts). TrackMania has no memory reader: points are recorded while its process runs, with the replay counts.", "every_seconds": 60, "fields": ["a01_finished", "a04_best", "a12_noleft_gold", "air_total", "author_all", "author_speed", "author_white", "bronze_all", "clean_all", "clean_endurance", "d12_full_gas", "d14_nobrake_gold", "d15_clean", "e05_best", "e05_clean", "e05_finished", "finished_black", "finished_blue", "finished_green", "finished_red", "finished_white", "gold_acrobatic", "gold_black", "gold_blue", "gold_green", "gold_obstacle", "gold_red", "gold_white", "longest_air", "purist_white", "silver_all", "so_close", "top_kmh"], "monotone": ["a01_finished", "author_all", "author_speed", "author_white", "bronze_all", "clean_all", "clean_endurance", "e05_finished", "finished_black", "finished_blue", "finished_green", "finished_red", "finished_white", "gold_acrobatic", "gold_black", "gold_blue", "gold_green", "gold_obstacle", "gold_red", "gold_white", "purist_white", "silver_all"]},
+  "process": {
+    "names": [
+      "TmForever.exe"
+    ],
+    "pointer_size": 4
+  },
+  "groups": [
+    {
+      "id": "base",
+      "name": "Base game",
+      "kind": "base"
+    },
+    {
+      "id": "challenges",
+      "name": "Challenges",
+      "kind": "challenge"
+    }
+  ],
+  "notes": "Prism Achievers' own set for TrackMania Nations Forever's 65-track solo campaign, which never had achievements. Read from the replays the game writes at the finish line (trackmania.py, tm_gbx.py): only valid replays driven by a profile on the player's PC count. Medal times come from the game's own track files (trackmania_campaign.json). Built by tools/make_trackmania_set.py.",
+  "guide_notes": [
+    "The game keeps only your best run on each track: for a respawn-free, no-brake, full-gas or no-left run that isn't also your fastest, press 'Save replay' on the results screen.",
+    "Windows may ask to install DirectPlay the first time the game starts: that's a Windows feature old games use, safe to install.",
+    "No online account is needed: an offline profile works."
+  ],
+  "save_dirs": {
+    "windows": [
+      "%DOCUMENTS%/TrackMania"
+    ],
+    "proton_relative": "pfx/drive_c/users/steamuser/Documents/TrackMania"
+  },
+  "sources": {
+    "replays": {
+      "file": ".",
+      "format": "trackmania"
+    }
+  },
+  "fields": {
+    "a01_finished": {
+      "src": "replays",
+      "key": "a01_finished",
+      "verified": true,
+      "label": "A01 finished"
+    },
+    "a04_best": {
+      "src": "replays",
+      "key": "a04_best",
+      "verified": true,
+      "label": "A04 best time (ms)"
+    },
+    "a12_noleft_gold": {
+      "src": "replays",
+      "key": "a12_noleft_gold",
+      "verified": true,
+      "label": "A12 gold without steering left"
+    },
+    "air_total": {
+      "src": "replays",
+      "key": "air_total",
+      "verified": true,
+      "label": "Most air in one run (s, jumps of 1 s+)"
+    },
+    "author_all": {
+      "src": "replays",
+      "key": "author_all",
+      "verified": true,
+      "label": "author all"
+    },
+    "author_speed": {
+      "src": "replays",
+      "key": "author_speed",
+      "verified": true,
+      "label": "author speed"
+    },
+    "author_white": {
+      "src": "replays",
+      "key": "author_white",
+      "verified": true,
+      "label": "author white"
+    },
+    "bronze_all": {
+      "src": "replays",
+      "key": "bronze_all",
+      "verified": true,
+      "label": "bronze all"
+    },
+    "clean_all": {
+      "src": "replays",
+      "key": "clean_all",
+      "verified": true,
+      "label": "Tracks finished without respawning"
+    },
+    "clean_endurance": {
+      "src": "replays",
+      "key": "clean_endurance",
+      "verified": true,
+      "label": "Endurance tracks finished without respawning"
+    },
+    "d12_full_gas": {
+      "src": "replays",
+      "key": "d12_full_gas",
+      "verified": true,
+      "label": "D12 finished on full gas"
+    },
+    "d14_nobrake_gold": {
+      "src": "replays",
+      "key": "d14_nobrake_gold",
+      "verified": true,
+      "label": "D14 gold without braking"
+    },
+    "d15_clean": {
+      "src": "replays",
+      "key": "d15_clean",
+      "verified": true,
+      "label": "D15 finished without respawning"
+    },
+    "e05_best": {
+      "src": "replays",
+      "key": "e05_best",
+      "verified": true,
+      "label": "E05 best time (ms)"
+    },
+    "e05_clean": {
+      "src": "replays",
+      "key": "e05_clean",
+      "verified": true,
+      "label": "E05 finished without respawning"
+    },
+    "e05_finished": {
+      "src": "replays",
+      "key": "e05_finished",
+      "verified": true,
+      "label": "E05 finished"
+    },
+    "finished_black": {
+      "src": "replays",
+      "key": "finished_black",
+      "verified": true,
+      "label": "finished black"
+    },
+    "finished_blue": {
+      "src": "replays",
+      "key": "finished_blue",
+      "verified": true,
+      "label": "finished blue"
+    },
+    "finished_green": {
+      "src": "replays",
+      "key": "finished_green",
+      "verified": true,
+      "label": "finished green"
+    },
+    "finished_red": {
+      "src": "replays",
+      "key": "finished_red",
+      "verified": true,
+      "label": "finished red"
+    },
+    "finished_white": {
+      "src": "replays",
+      "key": "finished_white",
+      "verified": true,
+      "label": "finished white"
+    },
+    "gold_acrobatic": {
+      "src": "replays",
+      "key": "gold_acrobatic",
+      "verified": true,
+      "label": "gold acrobatic"
+    },
+    "gold_black": {
+      "src": "replays",
+      "key": "gold_black",
+      "verified": true,
+      "label": "gold black"
+    },
+    "gold_blue": {
+      "src": "replays",
+      "key": "gold_blue",
+      "verified": true,
+      "label": "gold blue"
+    },
+    "gold_green": {
+      "src": "replays",
+      "key": "gold_green",
+      "verified": true,
+      "label": "gold green"
+    },
+    "gold_obstacle": {
+      "src": "replays",
+      "key": "gold_obstacle",
+      "verified": true,
+      "label": "gold obstacle"
+    },
+    "gold_red": {
+      "src": "replays",
+      "key": "gold_red",
+      "verified": true,
+      "label": "gold red"
+    },
+    "gold_white": {
+      "src": "replays",
+      "key": "gold_white",
+      "verified": true,
+      "label": "gold white"
+    },
+    "longest_air": {
+      "src": "replays",
+      "key": "longest_air",
+      "verified": true,
+      "label": "Longest single jump (s)"
+    },
+    "purist_white": {
+      "src": "replays",
+      "key": "purist_white",
+      "verified": true,
+      "label": "White tracks with a gold, respawn-free run"
+    },
+    "silver_all": {
+      "src": "replays",
+      "key": "silver_all",
+      "verified": true,
+      "label": "silver all"
+    },
+    "so_close": {
+      "src": "replays",
+      "key": "so_close",
+      "verified": true,
+      "label": "Tracks within 0.10 s of the author time"
+    },
+    "top_kmh": {
+      "src": "replays",
+      "key": "top_kmh",
+      "verified": true,
+      "label": "Top speed (km/h)"
+    }
+  },
+  "achievements": [
+    {
+      "id": "green_flag",
+      "title": "Green Flag",
+      "tier": "silver",
+      "description": "Finish A01.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "a01_finished",
+        "op": "==",
+        "value": 1
+      },
+      "needs": [
+        "a01_finished"
+      ],
+      "icon": "icons/trackmania/green_flag.png",
+      "tags": []
+    },
+    {
+      "id": "white_out",
+      "after": [],
+      "title": "White Out",
+      "tier": "silver",
+      "description": "Finish all 15 White tracks.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "finished_white",
+        "op": ">=",
+        "value": 15
+      },
+      "needs": [
+        "finished_white"
+      ],
+      "icon": "icons/trackmania/white_out.png",
+      "tags": [],
+      "type": "progression"
+    },
+    {
+      "id": "going_green",
+      "after": [],
+      "title": "Going Green",
+      "tier": "silver",
+      "description": "Finish all 15 Green tracks.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "finished_green",
+        "op": ">=",
+        "value": 15
+      },
+      "needs": [
+        "finished_green"
+      ],
+      "icon": "icons/trackmania/going_green.png",
+      "tags": [],
+      "type": "progression"
+    },
+    {
+      "id": "feeling_blue",
+      "after": [],
+      "title": "Feeling Blue",
+      "tier": "gold",
+      "description": "Finish all 15 Blue tracks.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "finished_blue",
+        "op": ">=",
+        "value": 15
+      },
+      "needs": [
+        "finished_blue"
+      ],
+      "icon": "icons/trackmania/feeling_blue.png",
+      "tags": [],
+      "type": "progression"
+    },
+    {
+      "id": "seeing_red",
+      "after": [],
+      "title": "Seeing Red",
+      "tier": "gold",
+      "description": "Finish all 15 Red tracks.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "finished_red",
+        "op": ">=",
+        "value": 15
+      },
+      "needs": [
+        "finished_red"
+      ],
+      "icon": "icons/trackmania/seeing_red.png",
+      "tags": [],
+      "type": "progression"
+    },
+    {
+      "id": "back_in_black",
+      "after": [],
+      "title": "Back in Black",
+      "tier": "diamond",
+      "description": "Finish all 5 Black tracks, E05's 60 laps included.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "finished_black",
+        "op": ">=",
+        "value": 5
+      },
+      "needs": [
+        "finished_black"
+      ],
+      "icon": "icons/trackmania/back_in_black.png",
+      "tags": [],
+      "type": "win_condition"
+    },
+    {
+      "id": "bronze_age",
+      "title": "Bronze Age",
+      "tier": "gold",
+      "description": "Get a bronze medal or better on all 65 tracks.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "bronze_all",
+        "op": ">=",
+        "value": 65
+      },
+      "needs": [
+        "bronze_all"
+      ],
+      "icon": "icons/trackmania/bronze_age.png",
+      "tags": [
+        "grind"
+      ]
+    },
+    {
+      "id": "silver_lining",
+      "title": "Silver Lining",
+      "tier": "diamond",
+      "description": "Get a silver medal or better on all 65 tracks.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "silver_all",
+        "op": ">=",
+        "value": 65
+      },
+      "needs": [
+        "silver_all"
+      ],
+      "icon": "icons/trackmania/silver_lining.png",
+      "tags": [
+        "grind",
+        "skill"
+      ]
+    },
+    {
+      "id": "white_gold",
+      "title": "White Gold",
+      "tier": "silver",
+      "description": "Get a gold medal on every White track.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "gold_white",
+        "op": ">=",
+        "value": 15
+      },
+      "needs": [
+        "gold_white"
+      ],
+      "icon": "icons/trackmania/white_gold.png",
+      "tags": [
+        "skill"
+      ]
+    },
+    {
+      "id": "emerald_city",
+      "title": "Emerald City",
+      "tier": "gold",
+      "description": "Get a gold medal on every Green track.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "gold_green",
+        "op": ">=",
+        "value": 15
+      },
+      "needs": [
+        "gold_green"
+      ],
+      "icon": "icons/trackmania/emerald_city.png",
+      "tags": [
+        "skill"
+      ]
+    },
+    {
+      "id": "blue_ribbon",
+      "title": "Blue Ribbon",
+      "tier": "gold",
+      "description": "Get a gold medal on every Blue track.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "gold_blue",
+        "op": ">=",
+        "value": 15
+      },
+      "needs": [
+        "gold_blue"
+      ],
+      "icon": "icons/trackmania/blue_ribbon.png",
+      "tags": [
+        "skill"
+      ]
+    },
+    {
+      "id": "red_carpet",
+      "title": "Red Carpet",
+      "tier": "diamond",
+      "description": "Get a gold medal on every Red track.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "gold_red",
+        "op": ">=",
+        "value": 15
+      },
+      "needs": [
+        "gold_red"
+      ],
+      "icon": "icons/trackmania/red_carpet.png",
+      "tags": [
+        "skill"
+      ]
+    },
+    {
+      "id": "black_gold",
+      "title": "Black Gold",
+      "tier": "diamond",
+      "description": "Get a gold medal on every Black track, E05 under 1:05:00.00 included.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "gold_black",
+        "op": ">=",
+        "value": 5
+      },
+      "needs": [
+        "gold_black"
+      ],
+      "icon": "icons/trackmania/black_gold.png",
+      "tags": [
+        "skill"
+      ]
+    },
+    {
+      "id": "signed_by_the_author",
+      "title": "Signed by the Author",
+      "tier": "silver",
+      "description": "Beat the author time on any track.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "author_all",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "author_all"
+      ],
+      "icon": "icons/trackmania/signed_by_the_author.png",
+      "tags": [
+        "skill"
+      ]
+    },
+    {
+      "id": "ghostwriter",
+      "title": "Ghostwriter",
+      "tier": "gold",
+      "description": "Beat the author time on 10 tracks.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "author_all",
+        "op": ">=",
+        "value": 10
+      },
+      "needs": [
+        "author_all"
+      ],
+      "icon": "icons/trackmania/ghostwriter.png",
+      "tags": [
+        "skill"
+      ]
+    },
+    {
+      "id": "bestseller",
+      "title": "Bestseller",
+      "tier": "diamond",
+      "description": "Beat the author time on 30 tracks.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "author_all",
+        "op": ">=",
+        "value": 30
+      },
+      "needs": [
+        "author_all"
+      ],
+      "icon": "icons/trackmania/bestseller.png",
+      "tags": [
+        "skill"
+      ]
+    },
+    {
+      "id": "air_time",
+      "title": "Air Time",
+      "tier": "gold",
+      "description": "Get a gold medal on all 8 Acrobatic tracks.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "gold_acrobatic",
+        "op": ">=",
+        "value": 8
+      },
+      "needs": [
+        "gold_acrobatic"
+      ],
+      "icon": "icons/trackmania/air_time.png",
+      "tags": [
+        "skill"
+      ]
+    },
+    {
+      "id": "parkour",
+      "title": "Parkour",
+      "tier": "gold",
+      "description": "Get a gold medal on all 9 Obstacle tracks.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "gold_obstacle",
+        "op": ">=",
+        "value": 9
+      },
+      "needs": [
+        "gold_obstacle"
+      ],
+      "icon": "icons/trackmania/parkour.png",
+      "tags": [
+        "skill"
+      ]
+    },
+    {
+      "id": "ludicrous_speed",
+      "title": "Ludicrous Speed",
+      "tier": "diamond",
+      "description": "Beat the author time on all 8 Speed tracks.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "author_speed",
+        "op": ">=",
+        "value": 8
+      },
+      "needs": [
+        "author_speed"
+      ],
+      "icon": "icons/trackmania/ludicrous_speed.png",
+      "tags": [
+        "skill"
+      ]
+    },
+    {
+      "id": "blink",
+      "title": "Blink and You'll Miss It",
+      "tier": "gold",
+      "description": "Finish A04 in under 6.00 seconds.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "a04_best",
+        "op": "<",
+        "value": 6000
+      },
+      "needs": [
+        "a04_best"
+      ],
+      "icon": "icons/trackmania/blink.png",
+      "tags": [
+        "skill"
+      ]
+    },
+    {
+      "id": "no_second_chances",
+      "title": "No Second Chances",
+      "tier": "gold",
+      "description": "Finish D15's 10 laps without respawning.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "d15_clean",
+        "op": "==",
+        "value": 1
+      },
+      "needs": [
+        "d15_clean"
+      ],
+      "icon": "icons/trackmania/no_second_chances.png",
+      "tags": [
+        "no_hit"
+      ]
+    },
+    {
+      "id": "marathon",
+      "title": "Marathon",
+      "tier": "diamond",
+      "description": "Finish E05: 60 laps, over an hour of driving.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "e05_finished",
+        "op": "==",
+        "value": 1
+      },
+      "needs": [
+        "e05_finished"
+      ],
+      "icon": "icons/trackmania/marathon.png",
+      "tags": []
+    },
+    {
+      "id": "hang_time",
+      "title": "Hang Time",
+      "tier": "silver",
+      "description": "Stay in the air for 3 seconds in one jump.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "longest_air",
+        "op": ">=",
+        "value": 3.0
+      },
+      "needs": [
+        "longest_air"
+      ],
+      "icon": "icons/trackmania/hang_time.png",
+      "tags": []
+    },
+    {
+      "id": "frequent_flyer",
+      "title": "Frequent Flyer",
+      "tier": "gold",
+      "description": "Stay in the air for 4.5 seconds in one jump.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "longest_air",
+        "op": ">=",
+        "value": 4.5
+      },
+      "needs": [
+        "longest_air"
+      ],
+      "icon": "icons/trackmania/frequent_flyer.png",
+      "tags": [
+        "skill"
+      ]
+    },
+    {
+      "id": "airline_miles",
+      "title": "Airline Miles",
+      "tier": "gold",
+      "description": "Spend 30 seconds in the air in a single run (jumps of a second or more).",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "air_total",
+        "op": ">=",
+        "value": 30.0
+      },
+      "needs": [
+        "air_total"
+      ],
+      "icon": "icons/trackmania/airline_miles.png",
+      "tags": []
+    },
+    {
+      "id": "five_hundred_club",
+      "title": "Five Hundred Club",
+      "tier": "gold",
+      "description": "Reach 500 km/h.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "top_kmh",
+        "op": ">=",
+        "value": 500.0
+      },
+      "needs": [
+        "top_kmh"
+      ],
+      "icon": "icons/trackmania/five_hundred_club.png",
+      "tags": [
+        "skill"
+      ]
+    },
+    {
+      "id": "so_close",
+      "title": "So Close",
+      "tier": "silver",
+      "description": "Finish a track no more than 0.10 s slower than its author time.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "so_close",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "so_close"
+      ],
+      "icon": "icons/trackmania/so_close.png",
+      "tags": [
+        "skill"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "purist",
+      "title": "Purist",
+      "tier": "gold",
+      "description": "Get a gold medal on every White track, each run without respawning.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "purist_white",
+        "op": ">=",
+        "value": 15
+      },
+      "needs": [
+        "purist_white"
+      ],
+      "icon": "icons/trackmania/purist.png",
+      "tags": [
+        "no_hit",
+        "skill"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "white_lightning",
+      "title": "White Lightning",
+      "tier": "gold",
+      "description": "Beat the author time on every White track.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "author_white",
+        "op": ">=",
+        "value": 15
+      },
+      "needs": [
+        "author_white"
+      ],
+      "icon": "icons/trackmania/white_lightning.png",
+      "tags": [
+        "skill"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "pedal_to_the_metal",
+      "title": "Pedal to the Metal",
+      "tier": "gold",
+      "description": "Finish D12 without ever letting go of the accelerator.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "d12_full_gas",
+        "op": "==",
+        "value": 1
+      },
+      "needs": [
+        "d12_full_gas"
+      ],
+      "icon": "icons/trackmania/pedal_to_the_metal.png",
+      "tags": [
+        "restriction"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "not_an_ambiturner",
+      "title": "Not an Ambiturner",
+      "tier": "gold",
+      "description": "Finish A12 without steering left, with a gold medal (20.07 or better).",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "a12_noleft_gold",
+        "op": "==",
+        "value": 1
+      },
+      "needs": [
+        "a12_noleft_gold"
+      ],
+      "icon": "icons/trackmania/not_an_ambiturner.png",
+      "tags": [
+        "restriction",
+        "skill"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "iron_lungs",
+      "title": "Iron Lungs",
+      "tier": "diamond",
+      "description": "Finish all 10 Endurance tracks without respawning.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "clean_endurance",
+        "op": ">=",
+        "value": 10
+      },
+      "needs": [
+        "clean_endurance"
+      ],
+      "icon": "icons/trackmania/iron_lungs.png",
+      "tags": [
+        "no_hit"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "brakes_are_optional",
+      "title": "Brakes Are Optional",
+      "tier": "diamond",
+      "description": "Finish D14 without touching the brake, in gold time or better (3:06.54).",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "d14_nobrake_gold",
+        "op": "==",
+        "value": 1
+      },
+      "needs": [
+        "d14_nobrake_gold"
+      ],
+      "icon": "icons/trackmania/brakes_are_optional.png",
+      "tags": [
+        "restriction",
+        "skill"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "sixty_laps_no_mistakes",
+      "title": "Sixty Laps, No Mistakes",
+      "tier": "diamond",
+      "description": "Finish E05 without respawning.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "e05_clean",
+        "op": "==",
+        "value": 1
+      },
+      "needs": [
+        "e05_clean"
+      ],
+      "icon": "icons/trackmania/sixty_laps_no_mistakes.png",
+      "tags": [
+        "no_hit"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "under_the_hour",
+      "title": "Under the Hour",
+      "tier": "diamond",
+      "description": "Finish E05 in under 1:00:00 (its author time is 1:00:05.94).",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "e05_best",
+        "op": "<",
+        "value": 3600000
+      },
+      "needs": [
+        "e05_best"
+      ],
+      "icon": "icons/trackmania/under_the_hour.png",
+      "tags": [
+        "speedrun",
+        "skill"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "six_hundred_club",
+      "title": "Six Hundred Club",
+      "tier": "diamond",
+      "description": "Reach 600 km/h.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "top_kmh",
+        "op": ">=",
+        "value": 600.0
+      },
+      "needs": [
+        "top_kmh"
+      ],
+      "icon": "icons/trackmania/six_hundred_club.png",
+      "tags": [
+        "skill"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "clean_sheet",
+      "title": "Clean Sheet",
+      "tier": "diamond",
+      "description": "Finish all 65 tracks without respawning.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "clean_all",
+        "op": ">=",
+        "value": 65
+      },
+      "needs": [
+        "clean_all"
+      ],
+      "icon": "icons/trackmania/clean_sheet.png",
+      "tags": [
+        "no_hit",
+        "grind"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "faster_than_nadeo",
+      "title": "Faster than Nadeo",
+      "tier": "diamond",
+      "description": "Beat the author time on all 65 tracks.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "field": "author_all",
+        "op": ">=",
+        "value": 65
+      },
+      "needs": [
+        "author_all"
+      ],
+      "icon": "icons/trackmania/faster_than_nadeo.png",
+      "tags": [
+        "skill",
+        "grind"
+      ],
+      "group": "challenges"
+    }
+  ]
+}

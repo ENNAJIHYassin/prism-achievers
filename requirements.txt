@@ -1,0 +1,4 @@
+# What the app needs to run from source (run_app.bat installs these too).
+pillow
+pystray
+websocket-client

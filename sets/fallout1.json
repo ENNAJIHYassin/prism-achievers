@@ -1,0 +1,1499 @@
+{
+  "id": "fallout1",
+  "name": "Fallout",
+  "site_name": "Fallout (1997)",
+  "set_origin": {
+    "kind": "original"
+  },
+  "steam_appid": 38400,
+  "trail": {"_how": "Proof of play: what the app records every minute while the game runs, and sends with its check-ins; the website checks each unlock against it (trail.py, server/src/proof.ts).", "every_seconds": 60, "fields": ["day", "level", "holodisks", "kills_rat", "kills_super_mutant", "kills_deathclaw", "kills_plant", "vats_blown", "master_blown", "find_water_chip", "map_vaultent", "map_vaultbur", "map_hallded", "map_hotel", "map_watrshd", "map_vaultnec", "map_tardis", "map_foot", "map_fsauser", "map_talkcow", "map_colatruk"], "monotone": ["day", "level", "holodisks", "kills_rat", "kills_super_mutant", "kills_deathclaw", "kills_plant", "vats_blown", "master_blown"]},
+  "process": {
+    "names": [
+      "falloutwHR.exe",
+      "FALLOUTW.EXE",
+      "falloutw.exe"
+    ],
+    "pointer_size": 4
+  },
+  "engine": "fallout1",
+  "notes": "Prism Achievers' own set for Fallout (1997), which never had achievements. Read live from the running game (fallout1_live.py: the game's own variables, at the addresses Fallout 1 Community Edition documents). Built by tools/make_fallout1_set.py.",
+  "groups": [
+    {
+      "id": "base",
+      "name": "Base game",
+      "kind": "base"
+    },
+    {
+      "id": "challenges",
+      "name": "Challenges",
+      "kind": "challenge"
+    }
+  ],
+  "fields": {
+    "vats_blown": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 17
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "VATS_BLOWN (game variable 17)"
+    },
+    "master_blown": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 18
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "MASTER_BLOWN (game variable 18)"
+    },
+    "day": {
+      "src": "memory",
+      "fallout1": {
+        "time": "day"
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "day of the adventure"
+    },
+    "kills_rat": {
+      "src": "memory",
+      "fallout1": {
+        "kills": "rat"
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "rat kills"
+    },
+    "map_vaultent": {
+      "src": "memory",
+      "fallout1": {
+        "map": "VAULTENT.MAP"
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "on VAULTENT.MAP"
+    },
+    "map_vaultbur": {
+      "src": "memory",
+      "fallout1": {
+        "map": "VAULTBUR.MAP"
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "on VAULTBUR.MAP"
+    },
+    "map_hallded": {
+      "src": "memory",
+      "fallout1": {
+        "map": "HALLDED.MAP"
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "on HALLDED.MAP"
+    },
+    "map_hotel": {
+      "src": "memory",
+      "fallout1": {
+        "map": "HOTEL.MAP"
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "on HOTEL.MAP"
+    },
+    "map_watrshd": {
+      "src": "memory",
+      "fallout1": {
+        "map": "WATRSHD.MAP"
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "on WATRSHD.MAP"
+    },
+    "map_vaultnec": {
+      "src": "memory",
+      "fallout1": {
+        "map": "VAULTNEC.MAP"
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "on VAULTNEC.MAP"
+    },
+    "find_water_chip": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 101
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "FIND_WATER_CHIP (game variable 101)"
+    },
+    "rescue_tandi": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 103
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "RESCUE_TANDI (game variable 103)"
+    },
+    "radscorpion_seed": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 43
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "RADSCORPION_SEED (game variable 43)"
+    },
+    "water_thief": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 188
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "WATER_THIEF (game variable 188)"
+    },
+    "got_confession": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 42
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "GOT_CONFESSION (game variable 42)"
+    },
+    "capture_gizmo": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 104
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "CAPTURE_GIZMO (game variable 104)"
+    },
+    "bust_skulz": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 555
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "BUST_SKULZ (game variable 555)"
+    },
+    "save_sinthia": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 143
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "SAVE_SINTHIA (game variable 143)"
+    },
+    "mapvar_junkent_3": {
+      "src": "memory",
+      "fallout1": {
+        "map_var": [
+          "JUNKENT.MAP",
+          3
+        ]
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "JUNKENT.MAP variable 3 (only while there)"
+    },
+    "mapvar_junkent_0": {
+      "src": "memory",
+      "fallout1": {
+        "map_var": [
+          "JUNKENT.MAP",
+          0
+        ]
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "JUNKENT.MAP variable 0 (only while there)"
+    },
+    "necrop_water_pump_fixed": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 31
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "NECROP_WATER_PUMP_FIXED (game variable 31)"
+    },
+    "necrop_mutants_killed": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 29
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "NECROP_MUTANTS_KILLED (game variable 29)"
+    },
+    "missing_caravan": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 106
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "MISSING_CARAVAN (game variable 106)"
+    },
+    "deathclaw_seed": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 44
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "DEATHCLAW_SEED (game variable 44)"
+    },
+    "become_an_initiate": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 108
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "BECOME_AN_INITIATE (game variable 108)"
+    },
+    "find_lost_initiate": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 109
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "FIND_LOST_INITIATE (game variable 109)"
+    },
+    "start_power": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 139
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "START_POWER (game variable 139)"
+    },
+    "gun_runner": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 614
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "GUN_RUNNER (game variable 614)"
+    },
+    "romeo_juliet": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 127
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "ROMEO_JULIET (game variable 127)"
+    },
+    "fix_farm": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 138
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "FIX_FARM (game variable 138)"
+    },
+    "calm_rebels": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 238
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "CALM_REBELS (game variable 238)"
+    },
+    "find_agent": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 133
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "FIND_AGENT (game variable 133)"
+    },
+    "blades": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 613
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "BLADES (game variable 613)"
+    },
+    "garl_dead": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 114
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "GARL_DEAD (game variable 114)"
+    },
+    "holodisks": {
+      "src": "memory",
+      "fallout1": {
+        "count_nonzero": [
+          162,
+          163,
+          161,
+          164,
+          165,
+          166,
+          167,
+          209,
+          210,
+          211,
+          212,
+          234,
+          235,
+          258,
+          259,
+          260,
+          237,
+          311
+        ]
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "holodisks read"
+    },
+    "map_tardis": {
+      "src": "memory",
+      "fallout1": {
+        "map": "TARDIS.MAP"
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "on TARDIS.MAP"
+    },
+    "map_foot": {
+      "src": "memory",
+      "fallout1": {
+        "map": "FOOT.MAP"
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "on FOOT.MAP"
+    },
+    "map_fsauser": {
+      "src": "memory",
+      "fallout1": {
+        "map": "FSAUSER.MAP"
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "on FSAUSER.MAP"
+    },
+    "map_talkcow": {
+      "src": "memory",
+      "fallout1": {
+        "map": "TALKCOW.MAP"
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "on TALKCOW.MAP"
+    },
+    "map_colatruk": {
+      "src": "memory",
+      "fallout1": {
+        "map": "COLATRUK.MAP"
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "on COLATRUK.MAP"
+    },
+    "champion_reputation": {
+      "src": "memory",
+      "fallout1": {
+        "gvar": 157
+      },
+      "type": "i32",
+      "verified": false,
+      "label": "CHAMPION_REPUTATION (game variable 157)"
+    },
+    "level": {
+      "src": "memory",
+      "fallout1": {
+        "pc_stat": "level"
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "level"
+    },
+    "kills_super_mutant": {
+      "src": "memory",
+      "fallout1": {
+        "kills": "super_mutant"
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "super_mutant kills"
+    },
+    "kills_deathclaw": {
+      "src": "memory",
+      "fallout1": {
+        "kills": "deathclaw"
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "deathclaw kills"
+    },
+    "kills_plant": {
+      "src": "memory",
+      "fallout1": {
+        "kills": "plant"
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "plant kills"
+    },
+    "game_difficulty": {
+      "src": "memory",
+      "fallout1": {
+        "difficulty": "game"
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "game difficulty (0-2)"
+    },
+    "combat_difficulty": {
+      "src": "memory",
+      "fallout1": {
+        "difficulty": "combat"
+      },
+      "type": "i32",
+      "verified": true,
+      "label": "combat difficulty (0-2)"
+    }
+  },
+  "achievements": [
+    {
+      "id": "rous",
+      "title": "Rodents of Unusual Size",
+      "tier": "silver",
+      "description": "Kill your first rat in the caves outside Vault 13.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "kills_rat",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "kills_rat"
+      ],
+      "tags": [
+        "story"
+      ],
+      "emblem": [
+        "skull",
+        ""
+      ],
+      "icon": "icons/fallout1/rous.png"
+    },
+    {
+      "id": "out_of_the_vault",
+      "after": [],
+      "title": "Out of the Vault",
+      "tier": "silver",
+      "description": "Reach Vault 15, the first stop on the hunt for a water chip.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "any": [
+          {
+            "field": "map_vaultent",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "map_vaultbur",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "map_vaultbur",
+        "map_vaultent"
+      ],
+      "tags": [],
+      "emblem": "arch",
+      "icon": "icons/fallout1/out_of_the_vault.png",
+      "type": "progression"
+    },
+    {
+      "id": "the_dead_are_friendly",
+      "after": [],
+      "title": "The Dead Are Friendly",
+      "tier": "silver",
+      "description": "Reach Necropolis.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "any": [
+          {
+            "field": "map_hallded",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "map_hotel",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "map_watrshd",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "map_vaultnec",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "map_hallded",
+        "map_hotel",
+        "map_vaultnec",
+        "map_watrshd"
+      ],
+      "tags": [],
+      "emblem": "arch",
+      "icon": "icons/fallout1/the_dead_are_friendly.png",
+      "type": "progression"
+    },
+    {
+      "id": "chip_off_the_old_block",
+      "after": ["the_dead_are_friendly"],
+      "title": "Chip Off the Old Block",
+      "tier": "gold",
+      "description": "Bring the water chip home to Vault 13.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "find_water_chip",
+        "op": "==",
+        "value": 2
+      },
+      "needs": [
+        "find_water_chip"
+      ],
+      "tags": [],
+      "emblem": "chip",
+      "icon": "icons/fallout1/chip_off_the_old_block.png",
+      "type": "progression"
+    },
+    {
+      "id": "vats_all_folks",
+      "after": [],
+      "title": "Vat's All, Folks",
+      "tier": "diamond",
+      "description": "Destroy the vats of the Mariposa military base.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "vats_blown",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "vats_blown"
+      ],
+      "tags": [],
+      "emblem": "burst",
+      "icon": "icons/fallout1/vats_all_folks.png",
+      "type": "progression"
+    },
+    {
+      "id": "the_unity_is_broken",
+      "after": [],
+      "title": "The Unity Is Broken",
+      "tier": "diamond",
+      "description": "Defeat the Master.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "master_blown",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "master_blown"
+      ],
+      "tags": [],
+      "emblem": "crown",
+      "icon": "icons/fallout1/the_unity_is_broken.png",
+      "type": "progression"
+    },
+    {
+      "id": "war_never_changes",
+      "after": ["vats_all_folks", "the_unity_is_broken"],
+      "title": "War Never Changes",
+      "tier": "diamond",
+      "description": "Destroy both the vats and the Master: the wasteland is safe.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "all": [
+          {
+            "field": "vats_blown",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "field": "master_blown",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "master_blown",
+        "vats_blown"
+      ],
+      "tags": [],
+      "emblem": "flag",
+      "icon": "icons/fallout1/war_never_changes.png",
+      "type": "win_condition"
+    },
+    {
+      "id": "damsel_not_distressed",
+      "title": "Damsel? Not Distressed",
+      "tier": "gold",
+      "description": "Rescue Tandi from the Raiders.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "rescue_tandi",
+        "op": ">=",
+        "value": 2
+      },
+      "needs": [
+        "rescue_tandi"
+      ],
+      "tags": [
+        "side"
+      ],
+      "emblem": "chain",
+      "icon": "icons/fallout1/damsel_not_distressed.png",
+      "type": "missable"
+    },
+    {
+      "id": "scorpion_king",
+      "title": "Scorpion King",
+      "tier": "silver",
+      "description": "Stop the radscorpions of Shady Sands.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "radscorpion_seed",
+        "op": ">=",
+        "value": 2
+      },
+      "needs": [
+        "radscorpion_seed"
+      ],
+      "tags": [
+        "side"
+      ],
+      "emblem": [
+        "skull",
+        ""
+      ],
+      "icon": "icons/fallout1/scorpion_king.png"
+    },
+    {
+      "id": "liquid_assets",
+      "title": "Liquid Assets",
+      "tier": "silver",
+      "description": "Stop the thief stealing Vault 13's water, before you hand in the water chip.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "water_thief",
+        "op": "==",
+        "value": 2
+      },
+      "needs": [
+        "water_thief"
+      ],
+      "tags": [
+        "side"
+      ],
+      "emblem": "drop",
+      "icon": "icons/fallout1/liquid_assets.png",
+      "type": "missable"
+    },
+    {
+      "id": "caught_on_tape",
+      "title": "Caught on Tape",
+      "tier": "gold",
+      "description": "Record Gizmo's confession for Killian.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "got_confession",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "got_confession"
+      ],
+      "tags": [
+        "side"
+      ],
+      "emblem": "antenna",
+      "icon": "icons/fallout1/caught_on_tape.png",
+      "type": "missable"
+    },
+    {
+      "id": "law_and_order",
+      "title": "Law and Order",
+      "tier": "silver",
+      "description": "Stop Gizmo.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "capture_gizmo",
+        "op": ">=",
+        "value": 2
+      },
+      "needs": [
+        "capture_gizmo"
+      ],
+      "tags": [
+        "side",
+        "choice"
+      ],
+      "emblem": "shield",
+      "icon": "icons/fallout1/law_and_order.png"
+    },
+    {
+      "id": "skulz_and_bones",
+      "title": "Skulz and Bones",
+      "tier": "silver",
+      "description": "Help Lars bust the Skulz gang.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "bust_skulz",
+        "op": ">=",
+        "value": 2
+      },
+      "needs": [
+        "bust_skulz"
+      ],
+      "tags": [
+        "side"
+      ],
+      "emblem": "shield",
+      "icon": "icons/fallout1/skulz_and_bones.png"
+    },
+    {
+      "id": "hostage_negotiator",
+      "title": "Hostage Negotiator",
+      "tier": "silver",
+      "description": "Rescue Sinthia in Junktown: talk the raider down or take him out, and keep her alive.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "all": [
+          {
+            "field": "save_sinthia",
+            "op": ">=",
+            "value": 2
+          },
+          {
+            "field": "mapvar_junkent_3",
+            "op": "==",
+            "value": 3
+          },
+          {
+            "field": "mapvar_junkent_0",
+            "op": "!=",
+            "value": 2
+          }
+        ]
+      },
+      "needs": [
+        "mapvar_junkent_0",
+        "mapvar_junkent_3",
+        "save_sinthia"
+      ],
+      "tags": [
+        "side"
+      ],
+      "emblem": "chain",
+      "icon": "icons/fallout1/hostage_negotiator.png",
+      "type": "missable"
+    },
+    {
+      "id": "running_water",
+      "title": "Running Water",
+      "tier": "silver",
+      "description": "Fix the Necropolis water pump for the ghouls.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "necrop_water_pump_fixed",
+        "op": ">=",
+        "value": 2
+      },
+      "needs": [
+        "necrop_water_pump_fixed"
+      ],
+      "tags": [
+        "side"
+      ],
+      "emblem": "drop",
+      "icon": "icons/fallout1/running_water.png"
+    },
+    {
+      "id": "watershed_moment",
+      "title": "Watershed Moment",
+      "tier": "gold",
+      "description": "Clear the super mutants out of the Watershed.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "necrop_mutants_killed",
+        "op": ">=",
+        "value": 2
+      },
+      "needs": [
+        "necrop_mutants_killed"
+      ],
+      "tags": [
+        "side"
+      ],
+      "emblem": "burst",
+      "icon": "icons/fallout1/watershed_moment.png"
+    },
+    {
+      "id": "where_the_caravans_go",
+      "title": "Where the Caravans Go",
+      "tier": "gold",
+      "description": "Find out what happens to the Hub's missing caravans.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "missing_caravan",
+        "op": ">=",
+        "value": 2
+      },
+      "needs": [
+        "missing_caravan"
+      ],
+      "tags": [
+        "side"
+      ],
+      "emblem": "steps",
+      "icon": "icons/fallout1/where_the_caravans_go.png"
+    },
+    {
+      "id": "clawsome",
+      "title": "Clawsome",
+      "tier": "gold",
+      "description": "Kill the Hub's deathclaw.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "deathclaw_seed",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "deathclaw_seed"
+      ],
+      "tags": [
+        "side"
+      ],
+      "emblem": "crosshair",
+      "icon": "icons/fallout1/clawsome.png"
+    },
+    {
+      "id": "steel_yourself",
+      "title": "Steel Yourself",
+      "tier": "gold",
+      "description": "Become a Brotherhood of Steel initiate.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "become_an_initiate",
+        "op": "==",
+        "value": 2
+      },
+      "needs": [
+        "become_an_initiate"
+      ],
+      "tags": [
+        "side"
+      ],
+      "emblem": "shield",
+      "icon": "icons/fallout1/steel_yourself.png"
+    },
+    {
+      "id": "leave_no_brother_behind",
+      "title": "Leave No Brother Behind",
+      "tier": "silver",
+      "description": "Rescue the Brotherhood's lost initiate from the Hub.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "find_lost_initiate",
+        "op": "==",
+        "value": 2
+      },
+      "needs": [
+        "find_lost_initiate"
+      ],
+      "tags": [
+        "side"
+      ],
+      "emblem": "chain",
+      "icon": "icons/fallout1/leave_no_brother_behind.png"
+    },
+    {
+      "id": "let_there_be_light",
+      "title": "Let There Be Light",
+      "tier": "gold",
+      "description": "Turn the power back on in the Glow.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "start_power",
+        "op": ">=",
+        "value": 2
+      },
+      "needs": [
+        "start_power"
+      ],
+      "tags": [
+        "side"
+      ],
+      "emblem": "bolt",
+      "icon": "icons/fallout1/let_there_be_light.png"
+    },
+    {
+      "id": "blade_runner",
+      "title": "Blade Runner",
+      "tier": "silver",
+      "description": "Get the Gun Runners to arm the Blades of the Boneyard.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "gun_runner",
+        "op": "==",
+        "value": 9202
+      },
+      "needs": [
+        "gun_runner"
+      ],
+      "tags": [
+        "side"
+      ],
+      "emblem": "steps",
+      "icon": "icons/fallout1/blade_runner.png"
+    },
+    {
+      "id": "wherefore_art_thou",
+      "title": "Wherefore Art Thou",
+      "tier": "silver",
+      "description": "Deliver Romero's locket and help the Boneyard's young lovers.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "romeo_juliet",
+        "op": ">=",
+        "value": 2
+      },
+      "needs": [
+        "romeo_juliet"
+      ],
+      "tags": [
+        "side"
+      ],
+      "emblem": "heart",
+      "icon": "icons/fallout1/wherefore_art_thou.png"
+    },
+    {
+      "id": "green_thumb",
+      "title": "Green Thumb",
+      "tier": "silver",
+      "description": "Fix the hydroponic farms of the Adytum.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "fix_farm",
+        "op": "==",
+        "value": 9304
+      },
+      "needs": [
+        "fix_farm"
+      ],
+      "tags": [
+        "side"
+      ],
+      "emblem": "gear",
+      "icon": "icons/fallout1/green_thumb.png"
+    },
+    {
+      "id": "exit_interview",
+      "title": "Exit Interview",
+      "tier": "silver",
+      "description": "Calm Theresa's rebels in Vault 13, before you hand in the water chip.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "calm_rebels",
+        "op": "==",
+        "value": 2
+      },
+      "needs": [
+        "calm_rebels"
+      ],
+      "tags": [
+        "side"
+      ],
+      "emblem": "arch",
+      "icon": "icons/fallout1/exit_interview.png",
+      "type": "missable"
+    },
+    {
+      "id": "spy_hard",
+      "title": "Spy Hard",
+      "tier": "silver",
+      "description": "Find the Children of the Cathedral's spy among the Followers.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "find_agent",
+        "op": ">=",
+        "value": 2
+      },
+      "needs": [
+        "find_agent"
+      ],
+      "tags": [
+        "side"
+      ],
+      "emblem": "crosshair",
+      "icon": "icons/fallout1/spy_hard.png"
+    },
+    {
+      "id": "gang_busters",
+      "title": "Gang Busters",
+      "tier": "gold",
+      "description": "End the Boneyard's gang war: bring down the Regulators with the Blades.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "blades",
+        "op": "==",
+        "value": 2
+      },
+      "needs": [
+        "blades"
+      ],
+      "tags": [
+        "side"
+      ],
+      "emblem": "shield",
+      "icon": "icons/fallout1/gang_busters.png"
+    },
+    {
+      "id": "khan_job",
+      "title": "Khan Job",
+      "tier": "silver",
+      "description": "Kill Garl, leader of the Khans.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "garl_dead",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "garl_dead"
+      ],
+      "tags": [
+        "side",
+        "choice"
+      ],
+      "emblem": "crosshair",
+      "icon": "icons/fallout1/khan_job.png"
+    },
+    {
+      "id": "light_reading",
+      "title": "Light Reading",
+      "tier": "gold",
+      "description": "Read 12 holodisks: they show up in the Pip-Boy's Archives.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "holodisks",
+        "op": ">=",
+        "value": 12
+      },
+      "needs": [
+        "holodisks"
+      ],
+      "tags": [
+        "collectible"
+      ],
+      "emblem": "disk",
+      "icon": "icons/fallout1/light_reading.png"
+    },
+    {
+      "id": "bigger_on_the_inside",
+      "title": "Bigger on the Inside",
+      "tier": "gold",
+      "description": "Find the blue police box in the wasteland.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "map_tardis",
+        "op": "==",
+        "value": 1
+      },
+      "needs": [
+        "map_tardis"
+      ],
+      "tags": [
+        "secret",
+        "luck"
+      ],
+      "emblem": "policebox",
+      "icon": "icons/fallout1/bigger_on_the_inside.png"
+    },
+    {
+      "id": "king_of_the_monsters",
+      "title": "King of the Monsters",
+      "tier": "gold",
+      "description": "Find the giant footprint, and the poor soul under it.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "map_foot",
+        "op": "==",
+        "value": 1
+      },
+      "needs": [
+        "map_foot"
+      ],
+      "tags": [
+        "secret",
+        "luck"
+      ],
+      "emblem": "footprint",
+      "icon": "icons/fallout1/king_of_the_monsters.png"
+    },
+    {
+      "id": "return_to_area_51",
+      "title": "Return to Area 51",
+      "tier": "gold",
+      "description": "Find the crashed flying saucer (don't miss the velvet painting of Elvis).",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "map_fsauser",
+        "op": "==",
+        "value": 1
+      },
+      "needs": [
+        "map_fsauser"
+      ],
+      "tags": [
+        "secret",
+        "luck"
+      ],
+      "emblem": "saucer",
+      "icon": "icons/fallout1/return_to_area_51.png"
+    },
+    {
+      "id": "moo_i_say",
+      "title": "Moo, I Say",
+      "tier": "gold",
+      "description": "Meet the herd of brahmin with opinions.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "map_talkcow",
+        "op": "==",
+        "value": 1
+      },
+      "needs": [
+        "map_talkcow"
+      ],
+      "tags": [
+        "secret",
+        "luck"
+      ],
+      "emblem": [
+        "number",
+        "MOO"
+      ],
+      "icon": "icons/fallout1/moo_i_say.png"
+    },
+    {
+      "id": "nuka_break",
+      "title": "Nuka Break",
+      "tier": "gold",
+      "description": "Find the overturned Nuka-Cola truck.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "map_colatruk",
+        "op": "==",
+        "value": 1
+      },
+      "needs": [
+        "map_colatruk"
+      ],
+      "tags": [
+        "secret",
+        "luck"
+      ],
+      "emblem": "bottle",
+      "icon": "icons/fallout1/nuka_break.png"
+    },
+    {
+      "id": "wasteland_saint",
+      "title": "Wasteland Saint",
+      "tier": "gold",
+      "description": "Earn the reputation of Champion.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "champion_reputation",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "champion_reputation"
+      ],
+      "tags": [
+        "grind"
+      ],
+      "emblem": "star",
+      "icon": "icons/fallout1/wasteland_saint.png"
+    },
+    {
+      "id": "the_chosen_ones_ancestor",
+      "title": "The Chosen One's Ancestor",
+      "tier": "gold",
+      "description": "Reach level 21, the highest there is.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "level",
+        "op": ">=",
+        "value": 21
+      },
+      "needs": [
+        "level"
+      ],
+      "tags": [
+        "grind"
+      ],
+      "emblem": [
+        "number",
+        "21"
+      ],
+      "icon": "icons/fallout1/the_chosen_ones_ancestor.png"
+    },
+    {
+      "id": "pest_control",
+      "title": "Pest Control",
+      "tier": "silver",
+      "description": "Kill 50 rats.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "kills_rat",
+        "op": ">=",
+        "value": 50
+      },
+      "needs": [
+        "kills_rat"
+      ],
+      "tags": [
+        "grind"
+      ],
+      "emblem": [
+        "skull",
+        ""
+      ],
+      "icon": "icons/fallout1/pest_control.png"
+    },
+    {
+      "id": "mutant_problem_solved",
+      "title": "Mutant Problem Solved",
+      "tier": "gold",
+      "description": "Kill 100 super mutants.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "kills_super_mutant",
+        "op": ">=",
+        "value": 100
+      },
+      "needs": [
+        "kills_super_mutant"
+      ],
+      "tags": [
+        "grind"
+      ],
+      "emblem": [
+        "skull",
+        ""
+      ],
+      "icon": "icons/fallout1/mutant_problem_solved.png"
+    },
+    {
+      "id": "claws_down",
+      "title": "Claws Down",
+      "tier": "gold",
+      "description": "Kill 5 deathclaws.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "kills_deathclaw",
+        "op": ">=",
+        "value": 5
+      },
+      "needs": [
+        "kills_deathclaw"
+      ],
+      "tags": [
+        "grind"
+      ],
+      "emblem": "crosshair",
+      "icon": "icons/fallout1/claws_down.png"
+    },
+    {
+      "id": "plant_based_diet",
+      "title": "Plant-Based Diet",
+      "tier": "silver",
+      "description": "Kill 10 spore plants.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "kills_plant",
+        "op": ">=",
+        "value": 10
+      },
+      "needs": [
+        "kills_plant"
+      ],
+      "tags": [
+        "grind"
+      ],
+      "emblem": [
+        "skull",
+        ""
+      ],
+      "icon": "icons/fallout1/plant_based_diet.png"
+    },
+    {
+      "id": "fresh_water_delivery",
+      "after": ["chip_off_the_old_block"],
+      "title": "Fresh Water Delivery",
+      "tier": "gold",
+      "description": "Bring the water chip home before day 100.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "all": [
+          {
+            "field": "find_water_chip",
+            "op": "==",
+            "value": 2
+          },
+          {
+            "field": "day",
+            "op": "<",
+            "value": 100
+          }
+        ]
+      },
+      "needs": [
+        "day",
+        "find_water_chip"
+      ],
+      "tags": [
+        "speedrun"
+      ],
+      "emblem": "stopwatch",
+      "icon": "icons/fallout1/fresh_water_delivery.png",
+      "group": "challenges"
+    },
+    {
+      "id": "before_the_army_marches",
+      "after": ["war_never_changes"],
+      "title": "Before the Army Marches",
+      "tier": "diamond",
+      "description": "Save the wasteland before day 90, when the mutant army takes its first town.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "all": [
+          {
+            "all": [
+              {
+                "field": "vats_blown",
+                "op": ">=",
+                "value": 1
+              },
+              {
+                "field": "master_blown",
+                "op": ">=",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "field": "day",
+            "op": "<",
+            "value": 90
+          }
+        ]
+      },
+      "needs": [
+        "day",
+        "master_blown",
+        "vats_blown"
+      ],
+      "tags": [
+        "speedrun",
+        "skill"
+      ],
+      "emblem": "stopwatch",
+      "icon": "icons/fallout1/before_the_army_marches.png",
+      "group": "challenges"
+    },
+    {
+      "id": "hard_times",
+      "after": ["war_never_changes"],
+      "title": "Hard Times",
+      "tier": "diamond",
+      "description": "Save the wasteland with game and combat difficulty both on Hard.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "all": [
+          {
+            "all": [
+              {
+                "field": "vats_blown",
+                "op": ">=",
+                "value": 1
+              },
+              {
+                "field": "master_blown",
+                "op": ">=",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "field": "game_difficulty",
+            "op": "==",
+            "value": 2
+          },
+          {
+            "field": "combat_difficulty",
+            "op": "==",
+            "value": 2
+          }
+        ]
+      },
+      "needs": [
+        "combat_difficulty",
+        "game_difficulty",
+        "master_blown",
+        "vats_blown"
+      ],
+      "tags": [
+        "difficulty",
+        "playthrough"
+      ],
+      "emblem": "shield",
+      "icon": "icons/fallout1/hard_times.png",
+      "group": "challenges"
+    }
+  ]
+}

@@ -1,0 +1,1773 @@
+{
+  "id": "xiii",
+  "name": "XIII",
+  "site_name": "XIII - Classic (2003)",
+  "set_origin": {
+    "kind": "adapted",
+    "from": "remake"
+  },
+  "steam_appid": 1170760,
+  "confirm_files": {"hold": 15},
+  "trail": {"_how": "Proof of play: what the app records every minute while the game runs, and sends with its check-ins; the website checks each unlock against it (trail.py, server/src/proof.ts).", "every_seconds": 60, "fields": ["level", "difficulty", "deaths", "unseen_stabs_total", "medkits_total", "lockpicks_total", "armour_total", "improvised_total", "deaths_total", "docs_amos01_best", "docs_kello01b_best", "docs_prock03_best", "docs_spads02a_best", "docs_palace01_best", "docs_bateau01_best", "documents_distinct", "deaths_total_log", "credits", "done_plage01", "done_prock04b", "done_sanc03", "done_sanc01", "done_hual01b", "done_prock03"], "monotone": ["unseen_stabs_total", "medkits_total", "lockpicks_total", "armour_total", "improvised_total", "deaths_total", "docs_amos01_best", "docs_kello01b_best", "docs_prock03_best", "docs_spads02a_best", "docs_palace01_best", "docs_bateau01_best", "deaths_total_log", "credits", "done_plage01", "done_prock04b", "done_sanc03", "done_sanc01", "done_hual01b", "done_prock03"]},
+  "process": {
+    "names": [
+      "XIII.exe"
+    ],
+    "pointer_size": 4
+  },
+  "engine": "xiii",
+  "groups": [
+    {
+      "id": "base",
+      "name": "Base game",
+      "kind": "base"
+    },
+    {
+      "id": "challenges",
+      "name": "Challenges",
+      "kind": "challenge"
+    }
+  ],
+  "notes": "XIII - Classic, the 2003 original, which never had achievements: the 2020 remake's achievements, wherever the original plays the same. Read live from the running game by name (xiii_live.py: Core.dll's object list); the game's own log (System/XIII.log, unreal_log.py) is only a backup for when the game runs as administrator. Built by tools/make_xiii_set.py.",
+  "todo": [
+    "Treasure found / Catch them all: the remake's gold collectibles aren't in the original"
+  ],
+  "save_dirs": {
+    "steam_common": "XIII - Classic/System"
+  },
+  "sources": {
+    "log": {
+      "file": "XIII.log",
+      "format": "unreal_log"
+    }
+  },
+  "fields": {
+    "level": {
+      "src": "memory",
+      "xiii": {
+        "stat": "level"
+      },
+      "verified": false,
+      "label": "live: the map being played now (confirms what only the log records, like a goal within a level)"
+    },
+    "difficulty": {
+      "src": "memory",
+      "xiii": {
+        "stat": "difficulty"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: difficulty"
+    },
+    "deaths": {
+      "src": "memory",
+      "xiii": {
+        "stat": "deaths"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: deaths"
+    },
+    "untouched_levels": {
+      "src": "memory",
+      "xiii": {
+        "stat": "untouched_levels"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: untouched_levels"
+    },
+    "pacifist_levels": {
+      "src": "memory",
+      "xiii": {
+        "stat": "pacifist_levels"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: pacifist_levels"
+    },
+    "drowned": {
+      "src": "memory",
+      "xiii": {
+        "stat": "drowned"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: drowned"
+    },
+    "unseen_streak_max": {
+      "src": "memory",
+      "xiii": {
+        "stat": "unseen_streak_max"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: unseen_streak_max"
+    },
+    "headshots_level_max": {
+      "src": "memory",
+      "xiii": {
+        "stat": "headshots_level_max"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: headshots_level_max"
+    },
+    "fist_ko_streak_max": {
+      "src": "memory",
+      "xiii": {
+        "stat": "fist_ko_streak_max"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: fist_ko_streak_max"
+    },
+    "clean_kill_streak_max": {
+      "src": "memory",
+      "xiii": {
+        "stat": "clean_kill_streak_max"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: clean_kill_streak_max"
+    },
+    "cowboy_max": {
+      "src": "memory",
+      "xiii": {
+        "stat": "cowboy_max"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: cowboy_max"
+    },
+    "last_bullet_kills": {
+      "src": "memory",
+      "xiii": {
+        "stat": "last_bullet_kills"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: last_bullet_kills"
+    },
+    "sniper_streak_max": {
+      "src": "memory",
+      "xiii": {
+        "stat": "sniper_streak_max"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: sniper_streak_max"
+    },
+    "grenade_multi_max": {
+      "src": "memory",
+      "xiii": {
+        "stat": "grenade_multi_max"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: grenade_multi_max"
+    },
+    "rocket_multi_max": {
+      "src": "memory",
+      "xiii": {
+        "stat": "rocket_multi_max"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: rocket_multi_max"
+    },
+    "full_armour": {
+      "src": "memory",
+      "xiii": {
+        "stat": "full_armour"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: full_armour"
+    },
+    "hook_chain_max": {
+      "src": "memory",
+      "xiii": {
+        "stat": "hook_chain_max"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: hook_chain_max"
+    },
+    "skills_learned": {
+      "src": "memory",
+      "xiii": {
+        "stat": "skills_learned"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: skills_learned"
+    },
+    "finish_him": {
+      "src": "memory",
+      "xiii": {
+        "stat": "finish_him"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: finish_him"
+    },
+    "last_word": {
+      "src": "memory",
+      "xiii": {
+        "stat": "last_word"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: last_word"
+    },
+    "unseen_levels": {
+      "src": "memory",
+      "xiii": {
+        "stat": "unseen_levels"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: unseen_levels"
+    },
+    "spring_break": {
+      "src": "memory",
+      "xiii": {
+        "stat": "spring_break"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: spring_break"
+    },
+    "punching_bag": {
+      "src": "memory",
+      "xiii": {
+        "stat": "punching_bag"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: punching_bag"
+    },
+    "clean_level_streak_max": {
+      "src": "memory",
+      "xiii": {
+        "stat": "clean_level_streak_max"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: clean_level_streak_max"
+    },
+    "by_a_thread": {
+      "src": "memory",
+      "xiii": {
+        "stat": "by_a_thread"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: by_a_thread"
+    },
+    "uninvited_guest": {
+      "src": "memory",
+      "xiii": {
+        "stat": "uninvited_guest"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: uninvited_guest"
+    },
+    "unarmed_asylum": {
+      "src": "memory",
+      "xiii": {
+        "stat": "unarmed_asylum"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: unarmed_asylum"
+    },
+    "silent_camp": {
+      "src": "memory",
+      "xiii": {
+        "stat": "silent_camp"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: silent_camp"
+    },
+    "hook_kills": {
+      "src": "memory",
+      "xiii": {
+        "stat": "hook_kills"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: hook_kills"
+    },
+    "zipline_kills": {
+      "src": "memory",
+      "xiii": {
+        "stat": "zipline_kills"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: zipline_kills"
+    },
+    "counter_sniper": {
+      "src": "memory",
+      "xiii": {
+        "stat": "counter_sniper"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: counter_sniper"
+    },
+    "mongoose_few_heals": {
+      "src": "memory",
+      "xiii": {
+        "stat": "mongoose_few_heals"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: mongoose_few_heals"
+    },
+    "crossbow_headshots": {
+      "src": "memory",
+      "xiii": {
+        "stat": "crossbow_headshots"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: crossbow_headshots"
+    },
+    "unseen_stabs": {
+      "src": "memory",
+      "xiii": {
+        "stat": "unseen_stabs"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: unseen_stabs"
+    },
+    "medkits_found": {
+      "src": "memory",
+      "xiii": {
+        "stat": "medkits_found"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: medkits_found"
+    },
+    "lockpicks_used": {
+      "src": "memory",
+      "xiii": {
+        "stat": "lockpicks_used"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: lockpicks_used"
+    },
+    "armour_found": {
+      "src": "memory",
+      "xiii": {
+        "stat": "armour_found"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: armour_found"
+    },
+    "improvised_kos": {
+      "src": "memory",
+      "xiii": {
+        "stat": "improvised_kos"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: improvised_kos"
+    },
+    "unseen_stabs_total": {
+      "src": "counter",
+      "from": "unseen_stabs",
+      "verified": false,
+      "label": "unseen_stabs, all sessions"
+    },
+    "medkits_total": {
+      "src": "counter",
+      "from": "medkits_found",
+      "verified": false,
+      "label": "medkits_found, all sessions"
+    },
+    "lockpicks_total": {
+      "src": "counter",
+      "from": "lockpicks_used",
+      "verified": false,
+      "label": "lockpicks_used, all sessions"
+    },
+    "armour_total": {
+      "src": "counter",
+      "from": "armour_found",
+      "verified": false,
+      "label": "armour_found, all sessions"
+    },
+    "improvised_total": {
+      "src": "counter",
+      "from": "improvised_kos",
+      "verified": false,
+      "label": "improvised_kos, all sessions"
+    },
+    "deaths_total": {
+      "src": "counter",
+      "from": "deaths",
+      "verified": false,
+      "label": "deaths, all sessions"
+    },
+    "docs_amos01": {
+      "src": "memory",
+      "xiii": {
+        "stat": "docs:amos01"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: documents picked up in amos01"
+    },
+    "docs_amos01_best": {
+      "src": "counter",
+      "from": "docs_amos01",
+      "mode": "max",
+      "verified": false,
+      "label": "most documents ever picked up in amos01"
+    },
+    "docs_kello01b": {
+      "src": "memory",
+      "xiii": {
+        "stat": "docs:kello01b"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: documents picked up in kello01b"
+    },
+    "docs_kello01b_best": {
+      "src": "counter",
+      "from": "docs_kello01b",
+      "mode": "max",
+      "verified": false,
+      "label": "most documents ever picked up in kello01b"
+    },
+    "docs_prock03": {
+      "src": "memory",
+      "xiii": {
+        "stat": "docs:prock03"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: documents picked up in prock03"
+    },
+    "docs_prock03_best": {
+      "src": "counter",
+      "from": "docs_prock03",
+      "mode": "max",
+      "verified": false,
+      "label": "most documents ever picked up in prock03"
+    },
+    "docs_spads02a": {
+      "src": "memory",
+      "xiii": {
+        "stat": "docs:spads02a"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: documents picked up in spads02a"
+    },
+    "docs_spads02a_best": {
+      "src": "counter",
+      "from": "docs_spads02a",
+      "mode": "max",
+      "verified": false,
+      "label": "most documents ever picked up in spads02a"
+    },
+    "docs_palace01": {
+      "src": "memory",
+      "xiii": {
+        "stat": "docs:palace01"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: documents picked up in palace01"
+    },
+    "docs_palace01_best": {
+      "src": "counter",
+      "from": "docs_palace01",
+      "mode": "max",
+      "verified": false,
+      "label": "most documents ever picked up in palace01"
+    },
+    "docs_bateau01": {
+      "src": "memory",
+      "xiii": {
+        "stat": "docs:bateau01"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: documents picked up in bateau01"
+    },
+    "docs_bateau01_best": {
+      "src": "counter",
+      "from": "docs_bateau01",
+      "mode": "max",
+      "verified": false,
+      "label": "most documents ever picked up in bateau01"
+    },
+    "documents_distinct": {
+      "src": "sum",
+      "of": [
+        "docs_amos01_best",
+        "docs_kello01b_best",
+        "docs_prock03_best",
+        "docs_spads02a_best",
+        "docs_palace01_best",
+        "docs_bateau01_best"
+      ],
+      "verified": false,
+      "label": "different documents found"
+    },
+    "deaths_total_log": {
+      "src": "counter",
+      "source": "log",
+      "key": "deaths",
+      "session": "session",
+      "verified": true,
+      "label": "Player deaths, all sessions (log)"
+    },
+    "credits": {
+      "src": "memory",
+      "xiii": {
+        "stat": "credits"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: credits"
+    },
+    "credits_log": {
+      "src": "log",
+      "key": "credits",
+      "verified": true,
+      "label": "credits (log)"
+    },
+    "done_plage01": {
+      "src": "memory",
+      "xiii": {
+        "stat": "done:plage01"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: done:plage01"
+    },
+    "done_plage01_log": {
+      "src": "log",
+      "key": "done:plage01",
+      "verified": true,
+      "label": "done:plage01 (log)"
+    },
+    "done_prock04b": {
+      "src": "memory",
+      "xiii": {
+        "stat": "done:prock04b"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: done:prock04b"
+    },
+    "done_prock04b_log": {
+      "src": "log",
+      "key": "done:prock04b",
+      "verified": true,
+      "label": "done:prock04b (log)"
+    },
+    "done_sanc03": {
+      "src": "memory",
+      "xiii": {
+        "stat": "done:sanc03"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: done:sanc03"
+    },
+    "secs_sanc03": {
+      "src": "memory",
+      "xiii": {
+        "stat": "secs:sanc03"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: secs:sanc03"
+    },
+    "done_sanc03_log": {
+      "src": "log",
+      "key": "done:sanc03",
+      "verified": true,
+      "label": "done:sanc03 (log)"
+    },
+    "secs_sanc03_log": {
+      "src": "log",
+      "key": "secs:sanc03",
+      "verified": false,
+      "label": "secs:sanc03 (log)"
+    },
+    "goal_sanc01_0_log": {
+      "src": "log",
+      "key": "goal:sanc01:0",
+      "verified": false,
+      "label": "goal:sanc01:0 (log)"
+    },
+    "done_sanc01": {
+      "src": "memory",
+      "xiii": {
+        "stat": "done:sanc01"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: done:sanc01"
+    },
+    "done_sanc01_log": {
+      "src": "log",
+      "key": "done:sanc01",
+      "verified": true,
+      "label": "done:sanc01 (log)"
+    },
+    "goal_hual01b_1_log": {
+      "src": "log",
+      "key": "goal:hual01b:1",
+      "verified": false,
+      "label": "goal:hual01b:1 (log)"
+    },
+    "done_hual01b": {
+      "src": "memory",
+      "xiii": {
+        "stat": "done:hual01b"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: done:hual01b"
+    },
+    "done_hual01b_log": {
+      "src": "log",
+      "key": "done:hual01b",
+      "verified": true,
+      "label": "done:hual01b (log)"
+    },
+    "goal_prock03_1_log": {
+      "src": "log",
+      "key": "goal:prock03:1",
+      "verified": false,
+      "label": "goal:prock03:1 (log)"
+    },
+    "done_prock03": {
+      "src": "memory",
+      "xiii": {
+        "stat": "done:prock03"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: done:prock03"
+    },
+    "done_prock03_log": {
+      "src": "log",
+      "key": "done:prock03",
+      "verified": true,
+      "label": "done:prock03 (log)"
+    }
+  },
+  "achievements": [
+    {
+      "id": "that_was_easy",
+      "after": ["expert_pilot", "not_so_secret_now", "infiltration_completed"],
+      "title": "That was easy!",
+      "tier": "silver",
+      "description": "Finish the campaign on any difficulty.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "any": [
+          {
+            "field": "credits",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "credits_log",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "credits",
+        "credits_log"
+      ],
+      "icon": "icons/xiii/that_was_easy.png",
+      "tags": [
+        "story"
+      ],
+      "type": "win_condition"
+    },
+    {
+      "id": "made_it",
+      "title": "Made it!",
+      "tier": "gold",
+      "description": "Finish the campaign on Normal or harder.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "all": [
+          {
+            "any": [
+              {
+                "field": "credits",
+                "op": "==",
+                "value": 1
+              },
+              {
+                "field": "credits_log",
+                "op": "==",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "field": "difficulty",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "credits",
+        "credits_log",
+        "difficulty"
+      ],
+      "icon": "icons/xiii/made_it.png",
+      "tags": []
+    },
+    {
+      "id": "authentic_xiii_agent",
+      "title": "Authentic XIII Agent",
+      "tier": "diamond",
+      "description": "Finish the campaign on XXX, the hardest difficulty.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "all": [
+          {
+            "any": [
+              {
+                "field": "credits",
+                "op": "==",
+                "value": 1
+              },
+              {
+                "field": "credits_log",
+                "op": "==",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "field": "difficulty",
+            "op": ">=",
+            "value": 3
+          }
+        ]
+      },
+      "needs": [
+        "credits",
+        "credits_log",
+        "difficulty"
+      ],
+      "icon": "icons/xiii/authentic_xiii_agent.png",
+      "tags": []
+    },
+    {
+      "id": "untouchable",
+      "title": "Untouchable",
+      "tier": "diamond",
+      "description": "Finish a level without taking any damage.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "untouched_levels",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "untouched_levels"
+      ],
+      "icon": "icons/xiii/untouchable.png",
+      "tags": []
+    },
+    {
+      "id": "pacifist",
+      "title": "Pacifist",
+      "tier": "silver",
+      "description": "Finish a level without killing anyone.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "pacifist_levels",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "pacifist_levels"
+      ],
+      "icon": "icons/xiii/pacifist.png",
+      "tags": []
+    },
+    {
+      "id": "get_good",
+      "title": "Get good",
+      "tier": "silver",
+      "description": "Die more than 25 times.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "any": [
+          {
+            "field": "deaths_total",
+            "op": ">",
+            "value": 25
+          },
+          {
+            "field": "deaths_total_log",
+            "op": ">",
+            "value": 25
+          }
+        ]
+      },
+      "needs": [
+        "deaths_total",
+        "deaths_total_log"
+      ],
+      "icon": "icons/xiii/get_good.png",
+      "tags": []
+    },
+    {
+      "id": "davy_jones_locker",
+      "title": "Davy Jones Locker",
+      "tier": "gold",
+      "description": "Have XIII drown.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "drowned",
+        "op": "==",
+        "value": 1
+      },
+      "needs": [
+        "drowned"
+      ],
+      "icon": "icons/xiii/davy_jones_locker.png",
+      "tags": []
+    },
+    {
+      "id": "stealth_master",
+      "title": "Stealth master",
+      "tier": "gold",
+      "description": "Eliminate 5 enemies in a row without alerting them.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "unseen_streak_max",
+        "op": ">=",
+        "value": 5
+      },
+      "needs": [
+        "unseen_streak_max"
+      ],
+      "icon": "icons/xiii/stealth_master.png",
+      "tags": []
+    },
+    {
+      "id": "headhunter",
+      "title": "Headhunter",
+      "tier": "silver",
+      "description": "Get 15 headshot kills in one level.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "headshots_level_max",
+        "op": ">=",
+        "value": 15
+      },
+      "needs": [
+        "headshots_level_max"
+      ],
+      "icon": "icons/xiii/headhunter.png",
+      "tags": []
+    },
+    {
+      "id": "tough_guy",
+      "title": "Tough guy",
+      "tier": "silver",
+      "description": "Knock out 5 enemies in a row using only your fists.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "fist_ko_streak_max",
+        "op": ">=",
+        "value": 5
+      },
+      "needs": [
+        "fist_ko_streak_max"
+      ],
+      "icon": "icons/xiii/tough_guy.png",
+      "tags": []
+    },
+    {
+      "id": "join_the_creed",
+      "title": "Join the Creed",
+      "tier": "gold",
+      "description": "Stab 15 enemies from behind without being noticed.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "unseen_stabs_total",
+        "op": ">=",
+        "value": 15
+      },
+      "needs": [
+        "unseen_stabs_total"
+      ],
+      "icon": "icons/xiii/join_the_creed.png",
+      "tags": []
+    },
+    {
+      "id": "invincible",
+      "title": "Invincible",
+      "tier": "silver",
+      "description": "Eliminate 10 enemies without taking damage.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "clean_kill_streak_max",
+        "op": ">=",
+        "value": 10
+      },
+      "needs": [
+        "clean_kill_streak_max"
+      ],
+      "icon": "icons/xiii/invincible.png",
+      "tags": []
+    },
+    {
+      "id": "medic",
+      "title": "Medic!",
+      "tier": "silver",
+      "description": "Find 10 medkits.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "medkits_total",
+        "op": ">=",
+        "value": 10
+      },
+      "needs": [
+        "medkits_total"
+      ],
+      "icon": "icons/xiii/medic.png",
+      "tags": []
+    },
+    {
+      "id": "authentic_cowboy",
+      "title": "Authentic cowboy",
+      "tier": "gold",
+      "description": "Kill 6 enemies with a single revolver magazine.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "cowboy_max",
+        "op": ">=",
+        "value": 6
+      },
+      "needs": [
+        "cowboy_max"
+      ],
+      "icon": "icons/xiii/authentic_cowboy.png",
+      "tags": []
+    },
+    {
+      "id": "do_you_feel_lucky",
+      "title": "Do you feel lucky?",
+      "tier": "silver",
+      "description": "Kill an enemy with a headshot using the very last revolver bullet you have: an empty cylinder and no spare ammo.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "last_bullet_kills",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "last_bullet_kills"
+      ],
+      "icon": "icons/xiii/do_you_feel_lucky.png",
+      "tags": []
+    },
+    {
+      "id": "sniper_expert",
+      "title": "Sniper expert",
+      "tier": "silver",
+      "description": "Kill 5 enemies in a row with the sniper rifle.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "sniper_streak_max",
+        "op": ">=",
+        "value": 5
+      },
+      "needs": [
+        "sniper_streak_max"
+      ],
+      "icon": "icons/xiii/sniper_expert.png",
+      "tags": []
+    },
+    {
+      "id": "boom_all_dead",
+      "title": "Boom! All dead!",
+      "tier": "silver",
+      "description": "Kill 3 or more enemies with one grenade.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "grenade_multi_max",
+        "op": ">=",
+        "value": 3
+      },
+      "needs": [
+        "grenade_multi_max"
+      ],
+      "icon": "icons/xiii/boom_all_dead.png",
+      "tags": []
+    },
+    {
+      "id": "open_sesame",
+      "title": "Open sesame",
+      "tier": "silver",
+      "description": "Unlock 15 doors.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "lockpicks_total",
+        "op": ">=",
+        "value": 15
+      },
+      "needs": [
+        "lockpicks_total"
+      ],
+      "icon": "icons/xiii/open_sesame.png",
+      "tags": []
+    },
+    {
+      "id": "monster_kill",
+      "title": "Monster kill",
+      "tier": "gold",
+      "description": "Kill 4 enemies at once with the bazooka.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "rocket_multi_max",
+        "op": ">=",
+        "value": 4
+      },
+      "needs": [
+        "rocket_multi_max"
+      ],
+      "icon": "icons/xiii/monster_kill.png",
+      "tags": []
+    },
+    {
+      "id": "hard_to_kill",
+      "title": "Hard to kill",
+      "tier": "silver",
+      "description": "Collect 20 pieces of armour.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "armour_total",
+        "op": ">=",
+        "value": 20
+      },
+      "needs": [
+        "armour_total"
+      ],
+      "icon": "icons/xiii/hard_to_kill.png",
+      "tags": []
+    },
+    {
+      "id": "i_am_a_tank_now",
+      "title": "I am a tank now",
+      "tier": "silver",
+      "description": "Get full armour: a helmet and a vest.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "full_armour",
+        "op": "==",
+        "value": 1
+      },
+      "needs": [
+        "full_armour"
+      ],
+      "icon": "icons/xiii/i_am_a_tank_now.png",
+      "tags": []
+    },
+    {
+      "id": "friendly_neighbourhood",
+      "title": "Friendly neighbourhood",
+      "tier": "silver",
+      "description": "Swing from one grappling hook to another 3 times without touching the floor.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "hook_chain_max",
+        "op": ">=",
+        "value": 3
+      },
+      "needs": [
+        "hook_chain_max"
+      ],
+      "icon": "icons/xiii/friendly_neighbourhood.png",
+      "tags": []
+    },
+    {
+      "id": "bar_fighter",
+      "title": "Bar fighter",
+      "tier": "silver",
+      "description": "Eliminate 20 enemies with improvised weapons.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "improvised_total",
+        "op": ">=",
+        "value": 20
+      },
+      "needs": [
+        "improvised_total"
+      ],
+      "icon": "icons/xiii/bar_fighter.png",
+      "tags": []
+    },
+    {
+      "id": "pass_out",
+      "after": [],
+      "title": "Pass out",
+      "tier": "silver",
+      "description": "Reach the truck in Brighton Beach.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "any": [
+          {
+            "field": "done_plage01",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "done_plage01_log",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "done_plage01",
+        "done_plage01_log"
+      ],
+      "icon": "icons/xiii/pass_out.png",
+      "tags": [
+        "story"
+      ],
+      "type": "progression"
+    },
+    {
+      "id": "expert_pilot",
+      "after": ["pass_out"],
+      "title": "Expert Pilot",
+      "tier": "silver",
+      "description": "Escape the canyons on a jet.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "any": [
+          {
+            "field": "done_prock04b",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "done_prock04b_log",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "done_prock04b",
+        "done_prock04b_log"
+      ],
+      "icon": "icons/xiii/expert_pilot.png",
+      "tags": [
+        "story"
+      ],
+      "type": "progression"
+    },
+    {
+      "id": "get_to_the_choppa",
+      "title": "Get to the choppa",
+      "tier": "silver",
+      "description": "Complete the Sanctuary cliff section in under 3 minutes.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "any": [
+          {
+            "all": [
+              {
+                "field": "done_sanc03",
+                "op": "==",
+                "value": 1
+              },
+              {
+                "field": "secs_sanc03",
+                "op": "<",
+                "value": 180
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "field": "done_sanc03_log",
+                "op": "==",
+                "value": 1
+              },
+              {
+                "field": "secs_sanc03_log",
+                "op": "<",
+                "value": 180
+              }
+            ]
+          }
+        ]
+      },
+      "needs": [
+        "done_sanc03",
+        "done_sanc03_log",
+        "secs_sanc03",
+        "secs_sanc03_log"
+      ],
+      "icon": "icons/xiii/get_to_the_choppa.png",
+      "tags": []
+    },
+    {
+      "id": "not_so_secret_now",
+      "after": ["pass_out"],
+      "title": "Not so secret now",
+      "tier": "silver",
+      "description": "Find the secret entrance to the Sanctuary.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "any": [
+          {
+            "field": "goal_sanc01_0_log",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "any": [
+              {
+                "field": "done_sanc01",
+                "op": "==",
+                "value": 1
+              },
+              {
+                "field": "done_sanc01_log",
+                "op": "==",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "needs": [
+        "done_sanc01",
+        "done_sanc01_log",
+        "goal_sanc01_0_log"
+      ],
+      "icon": "icons/xiii/not_so_secret_now.png",
+      "tags": [
+        "story"
+      ],
+      "type": "progression",
+      "confirm_where": {"field": "level", "in": ["sanc01"]}
+    },
+    {
+      "id": "infiltration_completed",
+      "after": ["pass_out"],
+      "title": "Infiltration Completed",
+      "tier": "silver",
+      "description": "Find a way into Emerald Base.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "any": [
+          {
+            "field": "goal_hual01b_1_log",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "any": [
+              {
+                "field": "done_hual01b",
+                "op": "==",
+                "value": 1
+              },
+              {
+                "field": "done_hual01b_log",
+                "op": "==",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "needs": [
+        "done_hual01b",
+        "done_hual01b_log",
+        "goal_hual01b_1_log"
+      ],
+      "icon": "icons/xiii/infiltration_completed.png",
+      "tags": [
+        "story"
+      ],
+      "type": "progression",
+      "confirm_where": {"field": "level", "in": ["hual01b"]}
+    },
+    {
+      "id": "yet_another_mystery",
+      "title": "Yet Another Mystery",
+      "tier": "silver",
+      "description": "Find your first document.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "documents_distinct",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "documents_distinct"
+      ],
+      "icon": "icons/xiii/yet_another_mystery.png",
+      "tags": []
+    },
+    {
+      "id": "amateur_investigator",
+      "title": "Amateur Investigator",
+      "tier": "silver",
+      "description": "Find 3 different documents.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "documents_distinct",
+        "op": ">=",
+        "value": 3
+      },
+      "needs": [
+        "documents_distinct"
+      ],
+      "icon": "icons/xiii/amateur_investigator.png",
+      "tags": []
+    },
+    {
+      "id": "private_eye",
+      "title": "Private eye",
+      "tier": "silver",
+      "description": "Find 5 different documents.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "documents_distinct",
+        "op": ">=",
+        "value": 5
+      },
+      "needs": [
+        "documents_distinct"
+      ],
+      "icon": "icons/xiii/private_eye.png",
+      "tags": []
+    },
+    {
+      "id": "i_know_too_much",
+      "title": "I know too much",
+      "tier": "gold",
+      "description": "Find all 7 documents.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "documents_distinct",
+        "op": ">=",
+        "value": 7
+      },
+      "needs": [
+        "documents_distinct"
+      ],
+      "icon": "icons/xiii/i_know_too_much.png",
+      "tags": []
+    },
+    {
+      "id": "now_i_understand",
+      "title": "Now I understand",
+      "tier": "diamond",
+      "description": "Find all 7 documents and remember all 8 skills.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "all": [
+          {
+            "field": "documents_distinct",
+            "op": ">=",
+            "value": 7
+          },
+          {
+            "field": "skills_learned",
+            "op": ">=",
+            "value": 8
+          }
+        ]
+      },
+      "needs": [
+        "documents_distinct",
+        "skills_learned"
+      ],
+      "icon": "icons/xiii/now_i_understand.png",
+      "tags": []
+    },
+    {
+      "id": "spring_break",
+      "title": "Spring break",
+      "tier": "silver",
+      "description": "Destroy everything at the beach house.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "spring_break",
+        "op": "==",
+        "value": 1
+      },
+      "needs": [
+        "spring_break"
+      ],
+      "icon": "icons/xiii/spring_break.png",
+      "tags": []
+    },
+    {
+      "id": "sting_like_a_bee",
+      "title": "Sting like a bee",
+      "tier": "gold",
+      "description": "Destroy the punching bag at FBI headquarters.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "punching_bag",
+        "op": "==",
+        "value": 1
+      },
+      "needs": [
+        "punching_bag"
+      ],
+      "icon": "icons/xiii/sting_like_a_bee.png",
+      "tags": []
+    },
+    {
+      "id": "finish_him",
+      "title": "Finish him",
+      "tier": "gold",
+      "description": "Knock the armour off an enemy, then finish him in hand-to-hand.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "finish_him",
+        "op": "==",
+        "value": 1
+      },
+      "needs": [
+        "finish_him"
+      ],
+      "icon": "icons/xiii/finish_him.png",
+      "tags": []
+    },
+    {
+      "id": "last_word",
+      "title": "Last word",
+      "tier": "gold",
+      "description": "Empty a full revolver with the alternate fire without missing a shot.",
+      "origin": "XIII (2020) remake",
+      "condition": {
+        "field": "last_word",
+        "op": "==",
+        "value": 1
+      },
+      "needs": [
+        "last_word"
+      ],
+      "icon": "icons/xiii/last_word.png",
+      "tags": []
+    },
+    {
+      "id": "total_recall",
+      "title": "Total Recall",
+      "tier": "gold",
+      "description": "Remember all 8 of XIII's skills.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "skills_learned",
+        "op": ">=",
+        "value": 8
+      },
+      "needs": [
+        "skills_learned"
+      ],
+      "icon": "icons/xiii/total_recall.png",
+      "tags": []
+    },
+    {
+      "id": "hostage_situation",
+      "title": "Hostage Situation",
+      "tier": "silver",
+      "description": "Use a hostage to get past the Plain Rock checkpoint.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "any": [
+          {
+            "field": "goal_prock03_1_log",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "any": [
+              {
+                "field": "done_prock03",
+                "op": "==",
+                "value": 1
+              },
+              {
+                "field": "done_prock03_log",
+                "op": "==",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "needs": [
+        "done_prock03",
+        "done_prock03_log",
+        "goal_prock03_1_log"
+      ],
+      "icon": "icons/xiii/hostage_situation.png",
+      "tags": [],
+      "confirm_where": {"field": "level", "in": ["prock03"]}
+    },
+    {
+      "id": "ghost",
+      "title": "Ghost",
+      "tier": "gold",
+      "description": "Finish a level without a single guard spotting you.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "unseen_levels",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "unseen_levels"
+      ],
+      "icon": "icons/xiii/ghost.png",
+      "tags": []
+    },
+    {
+      "id": "iron_will",
+      "title": "Iron Will",
+      "tier": "diamond",
+      "description": "Finish 5 levels in a row on Realistic or XXX without dying once.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "clean_level_streak_max",
+        "op": ">=",
+        "value": 5
+      },
+      "needs": [
+        "clean_level_streak_max"
+      ],
+      "icon": "icons/xiii/iron_will.png",
+      "tags": [
+        "difficulty",
+        "skill"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "uninvited_guest",
+      "title": "Uninvited Guest",
+      "tier": "diamond",
+      "description": "Find where the Clan of Twenty meets under the Sanctuary on Realistic or XXX without anyone spotting you.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "uninvited_guest",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "uninvited_guest"
+      ],
+      "icon": "icons/xiii/uninvited_guest.png",
+      "tags": [
+        "difficulty",
+        "skill"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "unarmed_and_dangerous",
+      "title": "Unarmed and Dangerous",
+      "tier": "diamond",
+      "description": "Escape Plain Rock's high-security block on Realistic or XXX, taking down at least 5 guards with only your fists and whatever furniture is lying around.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "unarmed_asylum",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "unarmed_asylum"
+      ],
+      "icon": "icons/xiii/unarmed_and_dangerous.png",
+      "tags": [
+        "difficulty",
+        "skill"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "mongoose_hunt",
+      "title": "Five Pills and a Prayer",
+      "tier": "diamond",
+      "description": "Beat the Mongoose healing at most 5 times (counted from your last death or load).",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "mongoose_few_heals",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "mongoose_few_heals"
+      ],
+      "icon": "icons/xiii/mongoose_hunt.png",
+      "tags": [
+        "difficulty",
+        "skill"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "by_a_thread",
+      "title": "By a Thread",
+      "tier": "gold",
+      "description": "Finish a level on Realistic or XXX with 5 health or less.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "by_a_thread",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "by_a_thread"
+      ],
+      "icon": "icons/xiii/by_a_thread.png",
+      "tags": [
+        "difficulty",
+        "skill"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "silent_camp",
+      "title": "Beige Tent",
+      "tier": "gold",
+      "description": "Clear the SPADS around the beige tent on Realistic or XXX without the camp ever spotting you.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "silent_camp",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "silent_camp"
+      ],
+      "icon": "icons/xiii/silent_camp.png",
+      "tags": [
+        "difficulty",
+        "skill"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "tarzan",
+      "title": "Tarzan",
+      "tier": "gold",
+      "description": "Kill an enemy while hanging from your grappling hook.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "hook_kills",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "hook_kills"
+      ],
+      "icon": "icons/xiii/tarzan.png",
+      "tags": [
+        "difficulty",
+        "skill"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "death_from_above",
+      "title": "Death From Above",
+      "tier": "gold",
+      "description": "Kill an enemy while sliding down a zip line.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "zipline_kills",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "zipline_kills"
+      ],
+      "icon": "icons/xiii/death_from_above.png",
+      "tags": [
+        "difficulty",
+        "skill"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "robin_hood",
+      "title": "Robin Hood",
+      "tier": "gold",
+      "description": "Kill 15 different enemies with crossbow bolts to the head in one playthrough.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "crossbow_headshots",
+        "op": ">=",
+        "value": 15
+      },
+      "needs": [
+        "crossbow_headshots"
+      ],
+      "icon": "icons/xiii/robin_hood.png",
+      "tags": [
+        "difficulty",
+        "skill"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "counter_sniper",
+      "title": "Counter-Sniper",
+      "tier": "gold",
+      "description": "Kill an enemy sniper with your own sniper rifle.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "counter_sniper",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "counter_sniper"
+      ],
+      "icon": "icons/xiii/counter_sniper.png",
+      "tags": [
+        "difficulty",
+        "skill"
+      ],
+      "group": "challenges"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# Weekly pull requests when the app's Python packages or the checks' GitHub Actions have new versions
+# (security fixes come as soon as they're known). Grouped: one pull request each.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      pip: { patterns: ["*"] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      actions: { patterns: ["*"] }

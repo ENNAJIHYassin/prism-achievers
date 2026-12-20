@@ -1,0 +1,97 @@
+{
+ "_how": "What each app version added, newest first, shown on the Download page. tools/release.py adds the version it releases (from --notes, or the notes already here), dates it and uploads this list; versions above the one released stay private. Plain words: players read these.",
+ "versions": [
+  {
+   "version": "0.2.11",
+   "date": "2026-12-20",
+   "notes": [
+    "Safer updates: the app now only installs updates signed by the Prism Achievers team, so a fake update can't slip in."
+   ]
+  },
+  {
+   "version": "0.2.10",
+   "notes": [
+    "Big Picture: your achievements now sit in a game's Your Stuff tab, where Steam keeps its own, with a full-screen list like Steam's. Both work with a controller."
+   ],
+   "date": "2026-12-19"
+  },
+  {
+   "version": "0.2.9",
+   "date": "2026-12-16",
+   "notes": [
+    "The achievements list in Steam has a new look for what you've unlocked: a light cyan row with the date over the time, and each badge ringed in its tier's colour (the Master one glows)."
+   ]
+  },
+  {
+   "version": "0.2.8",
+   "date": "2026-12-15",
+   "notes": [
+    "Undertale: 11 new Challenges for the routes: sparing Toriel and Papyrus, the dates, Hard Mode, True Pacifist, a True Reset, beating Sans, Genocide and the soulless ending.",
+    "Save files and logs are now checked against what's happening in the game, in Undertale, Doki Doki Literature Club, Oblivion and XIII: a file edited by hand doesn't count.",
+    "TrackMania: only real profiles count, and a run seen live has to fit in the time the game was running.",
+    "Proof of play now covers every game, not just Undertale and Fallout."
+   ]
+  },
+  {
+   "version": "0.2.7",
+   "date": "2026-12-12",
+   "notes": [
+    "Proof of play: the app keeps a short record of your play while a game runs, so the website can tell real unlocks from faked ones.",
+    "Story achievements now unlock in the story's order: one unlocked before what comes first is Casual."
+   ]
+  },
+  {
+   "version": "0.2.6",
+   "date": "2026-12-11",
+   "notes": [
+    "The achievements list in Steam updates live while it's open.",
+    "The list in Steam is split into what you need to beat the game and what's also needed to master it.",
+    "Fixed \"Tracking\" staying on after a game closed.",
+    "Our section in Steam no longer shows on top of Steam's own pop-ups."
+   ]
+  },
+  {
+   "version": "0.2.5",
+   "date": "2026-12-11",
+   "notes": [
+    "New in the tray menu: \"Sync my achievements now\" compares your PC with the website and sends anything missing."
+   ]
+  },
+  {
+   "version": "0.2.4",
+   "date": "2026-12-11",
+   "notes": [
+    "Achievements imported as Casual can now be earned again as Verified."
+   ]
+  },
+  {
+   "version": "0.2.3",
+   "date": "2026-12-11",
+   "notes": [
+    "After linking your PC to another account, your unlocks are sent again, so none go missing."
+   ]
+  },
+  {
+   "version": "0.2.2",
+   "date": "2026-12-10",
+   "notes": [
+    "Small fixes."
+   ]
+  },
+  {
+   "version": "0.2.1",
+   "date": "2026-12-10",
+   "notes": [
+    "The Link window stays open until your PC is linked.",
+    "Fixed the link code not showing."
+   ]
+  },
+  {
+   "version": "0.2.0",
+   "date": "2026-12-10",
+   "notes": [
+    "The open beta: the first public version, with updates that install themselves."
+   ]
+  }
+ ]
+}

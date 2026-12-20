@@ -1,0 +1,703 @@
+{
+  "id": "ddlc",
+  "name": "Doki Doki Literature Club!",
+  "site_name": "Doki Doki Literature Club! (2017)",
+  "set_origin": {
+    "kind": "adapted",
+    "from": "remaster"
+  },
+  "art_credit": "Doki Doki Literature Club! © Team Salvato",
+  "steam_appid": 698780,
+  "confirm_files": {"hold": 15},
+  "trail": {"_how": "Proof of play: what the app records every minute while the game runs, and sends with its check-ins; the website checks each unlock against it (trail.py, server/src/proof.ts).", "every_seconds": 60, "fields": ["act", "scenes_natsuki", "scenes_yuri", "scenes_sayori", "clearall", "monika_deleted", "monika_reload", "seen_eyes", "final_letter", "true_ending", "monika_topics", "tried_skip", "perfect_sayori", "perfect_natsuki", "perfect_yuri", "perfect_monika", "fast_poem", "poetry_slam", "weekend_unbroken", "monika_deleted_at", "monika_deletions"], "monotone": ["scenes_natsuki", "scenes_yuri", "scenes_sayori", "monika_topics", "monika_deletions"]},
+  "process": {
+    "names": [
+      "DDLC.exe",
+      "DDLC"
+    ],
+    "pointer_size": 4
+  },
+  "engine": "ddlc",
+  "notes": "The free 2017 original, which never had achievements: the 19 achievements of Doki Doki Literature Club Plus! (2021). 12 exist in the original as they are; the 7 that need Plus's desktop, side stories, gallery or quit prompt are replaced by 7 of our own. Read live from the running game (renpy_live.py: the game's own Python variables) and from its persistent file. Built by tools/make_ddlc_set.py.",
+  "save_dirs": {
+    "windows": [
+      "%APPDATA%/RenPy/DDLC-1454445547"
+    ],
+    "macos": [
+      "~/Library/RenPy/DDLC-1454445547"
+    ],
+    "linux": [
+      "~/.renpy/DDLC-1454445547"
+    ],
+    "proton_relative": "pfx/drive_c/users/steamuser/AppData/Roaming/RenPy/DDLC-1454445547"
+  },
+  "sources": {
+    "persistent": {
+      "file": "persistent",
+      "format": "ddlc_persistent"
+    }
+  },
+  "fields": {
+    "act": {
+      "src": "memory",
+      "ddlc": "act",
+      "verified": true,
+      "label": "persistent.playthrough (0 Act 1, 2 Act 2, 3 Act 3, 4 Act 4)"
+    },
+    "scenes_natsuki": {
+      "src": "memory",
+      "ddlc": "scenes_natsuki",
+      "verified": true,
+      "label": "Natsuki's special scenes seen (persistent.clear 0, 1, 4)"
+    },
+    "scenes_yuri": {
+      "src": "memory",
+      "ddlc": "scenes_yuri",
+      "verified": true,
+      "label": "Yuri's special scenes seen (persistent.clear 2, 3, 5)"
+    },
+    "scenes_sayori": {
+      "src": "memory",
+      "ddlc": "scenes_sayori",
+      "verified": true,
+      "label": "Sayori's special scenes seen (persistent.clear 6, 7, 8)"
+    },
+    "clearall": {
+      "src": "memory",
+      "ddlc": "clearall",
+      "verified": true,
+      "label": "Every special scene seen (persistent.clearall)"
+    },
+    "monika_deleted": {
+      "src": "memory",
+      "ddlc": "monika_deleted",
+      "verified": true,
+      "label": "Monika's file deleted (persistent.monika_kill)"
+    },
+    "monika_reload": {
+      "src": "memory",
+      "ddlc": "monika_reload",
+      "verified": true,
+      "label": "Act 3 starts (persistent.monika_reload)"
+    },
+    "seen_eyes": {
+      "src": "memory",
+      "ddlc": "seen_eyes",
+      "verified": true,
+      "label": "The Act 2 eyes scare seen (persistent.seen_eyes)"
+    },
+    "final_letter": {
+      "src": "memory",
+      "ddlc": "final_letter",
+      "verified": true,
+      "label": "The letter after the credits reached (autoload postcredits_loop)"
+    },
+    "true_ending": {
+      "src": "memory",
+      "ddlc": "true_ending",
+      "verified": true,
+      "label": "The letter reached with every special scene seen (Dan's note)"
+    },
+    "monika_topics": {
+      "src": "memory",
+      "ddlc": "monika_topics",
+      "verified": true,
+      "label": "Monika's Act 3 topics heard (ch30_<n> labels run)"
+    },
+    "tried_skip": {
+      "src": "memory",
+      "ddlc": "tried_skip",
+      "verified": true,
+      "label": "Tried to skip in Act 3 (label ch30_noskip run)"
+    },
+    "perfect_sayori": {
+      "src": "memory",
+      "ddlc": "perfect_sayori",
+      "verified": true,
+      "label": "A finished poem worth 60 to Sayori (+5 when she's the chapter 1 pick)"
+    },
+    "perfect_natsuki": {
+      "src": "memory",
+      "ddlc": "perfect_natsuki",
+      "verified": true,
+      "label": "A finished poem worth 60 to Natsuki (+5 when she's the chapter 1 pick)"
+    },
+    "perfect_yuri": {
+      "src": "memory",
+      "ddlc": "perfect_yuri",
+      "verified": true,
+      "label": "A finished poem worth 60 to Yuri (+5 when she's the chapter 1 pick)"
+    },
+    "perfect_monika": {
+      "src": "memory",
+      "ddlc": "perfect_monika",
+      "verified": true,
+      "label": "The Act 3 poem finished"
+    },
+    "fast_poem": {
+      "src": "memory",
+      "ddlc": "fast_poem",
+      "verified": true,
+      "label": "A poem finished within 20 s of its first page"
+    },
+    "poetry_slam": {
+      "src": "memory",
+      "ddlc": "poetry_slam",
+      "verified": true,
+      "label": "A poem in Act 1 or 2 still open after 123 s (the music is 122.65 s)"
+    },
+    "weekend_unbroken": {
+      "src": "memory",
+      "ddlc": "weekend_unbroken",
+      "verified": true,
+      "label": "Yuri's weekend watched from its first lines to 1440 in one run of the game"
+    },
+    "monika_deleted_at": {
+      "src": "memory",
+      "ddlc": "monika_deleted_at",
+      "verified": true,
+      "label": "When Monika's file was deleted (persistent._changed): one value per playthrough"
+    },
+    "act_file": {
+      "src": "persistent",
+      "key": "act",
+      "verified": true,
+      "label": "persistent.playthrough (0 Act 1, 2 Act 2, 3 Act 3, 4 Act 4) (persistent file)"
+    },
+    "scenes_natsuki_file": {
+      "src": "persistent",
+      "key": "scenes_natsuki",
+      "verified": true,
+      "label": "Natsuki's special scenes seen (persistent.clear 0, 1, 4) (persistent file)"
+    },
+    "scenes_yuri_file": {
+      "src": "persistent",
+      "key": "scenes_yuri",
+      "verified": true,
+      "label": "Yuri's special scenes seen (persistent.clear 2, 3, 5) (persistent file)"
+    },
+    "scenes_sayori_file": {
+      "src": "persistent",
+      "key": "scenes_sayori",
+      "verified": true,
+      "label": "Sayori's special scenes seen (persistent.clear 6, 7, 8) (persistent file)"
+    },
+    "clearall_file": {
+      "src": "persistent",
+      "key": "clearall",
+      "verified": true,
+      "label": "Every special scene seen (persistent.clearall) (persistent file)"
+    },
+    "monika_deleted_file": {
+      "src": "persistent",
+      "key": "monika_deleted",
+      "verified": true,
+      "label": "Monika's file deleted (persistent.monika_kill) (persistent file)"
+    },
+    "monika_reload_file": {
+      "src": "persistent",
+      "key": "monika_reload",
+      "verified": true,
+      "label": "Act 3 starts (persistent.monika_reload) (persistent file)"
+    },
+    "seen_eyes_file": {
+      "src": "persistent",
+      "key": "seen_eyes",
+      "verified": true,
+      "label": "The Act 2 eyes scare seen (persistent.seen_eyes) (persistent file)"
+    },
+    "final_letter_file": {
+      "src": "persistent",
+      "key": "final_letter",
+      "verified": true,
+      "label": "The letter after the credits reached (autoload postcredits_loop) (persistent file)"
+    },
+    "true_ending_file": {
+      "src": "persistent",
+      "key": "true_ending",
+      "verified": true,
+      "label": "The letter reached with every special scene seen (Dan's note) (persistent file)"
+    },
+    "monika_topics_file": {
+      "src": "persistent",
+      "key": "monika_topics",
+      "verified": true,
+      "label": "Monika's Act 3 topics heard (ch30_<n> labels run) (persistent file)"
+    },
+    "tried_skip_file": {
+      "src": "persistent",
+      "key": "tried_skip",
+      "verified": true,
+      "label": "Tried to skip in Act 3 (label ch30_noskip run) (persistent file)"
+    },
+    "monika_deleted_at_file": {
+      "src": "persistent",
+      "key": "monika_deleted_at",
+      "verified": true,
+      "label": "When Monika's file was deleted (persistent._changed): one value per playthrough (persistent file)"
+    },
+    "monika_deletions": {
+      "src": "counter",
+      "mode": "distinct",
+      "from": [
+        "monika_deleted_at",
+        "monika_deleted_at_file"
+      ],
+      "verified": true,
+      "label": "Different playthroughs in which Monika's file was deleted"
+    }
+  },
+  "achievements": [
+    {
+      "id": "start_a_new_game",
+      "after": [],
+      "title": "Start a New Game",
+      "tier": "silver",
+      "type": "progression",
+      "origin": "DDLC Plus (Steam)",
+      "description": "Start a New Game: make it to Act 2.",
+      "condition": {
+        "any": [
+          {
+            "field": "act",
+            "op": ">=",
+            "value": 2
+          },
+          {
+            "field": "act_file",
+            "op": ">=",
+            "value": 2
+          }
+        ]
+      },
+      "icon": "icons/ddlc/start_a_new_game.png",
+      "needs": [
+        "act",
+        "act_file"
+      ]
+    },
+    {
+      "id": "perfect_sayori",
+      "title": "Perfect! Sayori",
+      "tier": "silver",
+      "origin": "DDLC Plus (Steam)",
+      "description": "Write a perfect poem for Sayori: all 20 words ones she loves.",
+      "condition": {
+        "field": "perfect_sayori",
+        "op": ">=",
+        "value": 1
+      },
+      "icon": "icons/ddlc/perfect_sayori.png",
+      "needs": [
+        "perfect_sayori"
+      ]
+    },
+    {
+      "id": "perfect_natsuki",
+      "title": "Perfect! Natsuki",
+      "tier": "silver",
+      "origin": "DDLC Plus (Steam)",
+      "description": "Write a perfect poem for Natsuki: all 20 words ones she loves.",
+      "condition": {
+        "field": "perfect_natsuki",
+        "op": ">=",
+        "value": 1
+      },
+      "icon": "icons/ddlc/perfect_natsuki.png",
+      "needs": [
+        "perfect_natsuki"
+      ]
+    },
+    {
+      "id": "perfect_yuri",
+      "title": "Perfect! Yuri",
+      "tier": "silver",
+      "origin": "DDLC Plus (Steam)",
+      "description": "Write a perfect poem for Yuri: all 20 words ones she loves.",
+      "condition": {
+        "field": "perfect_yuri",
+        "op": ">=",
+        "value": 1
+      },
+      "icon": "icons/ddlc/perfect_yuri.png",
+      "needs": [
+        "perfect_yuri"
+      ]
+    },
+    {
+      "id": "perfect_monika",
+      "after": [],
+      "title": "Perfect! Monika",
+      "tier": "silver",
+      "type": "progression",
+      "origin": "DDLC Plus (Steam)",
+      "description": "Write a poem for Monika.",
+      "condition": {
+        "field": "perfect_monika",
+        "op": ">=",
+        "value": 1
+      },
+      "icon": "icons/ddlc/perfect_monika.png",
+      "needs": [
+        "perfect_monika"
+      ]
+    },
+    {
+      "id": "any_percent",
+      "title": "Any% WR attempts",
+      "tier": "silver",
+      "tags": [
+        "speedrun"
+      ],
+      "origin": "DDLC Plus (Steam)",
+      "description": "Finish writing a poem in under 20 seconds.",
+      "condition": {
+        "field": "fast_poem",
+        "op": ">=",
+        "value": 1
+      },
+      "icon": "icons/ddlc/any_percent.png",
+      "needs": [
+        "fast_poem"
+      ]
+    },
+    {
+      "id": "poetry_slam",
+      "title": "Doki Doki Poetry Slam",
+      "tier": "silver",
+      "origin": "DDLC Plus (Steam)",
+      "description": "Take so long writing a poem in Act 1 or 2 that the music starts over (just over 2 minutes).",
+      "condition": {
+        "field": "poetry_slam",
+        "op": ">=",
+        "value": 1
+      },
+      "icon": "icons/ddlc/poetry_slam.png",
+      "needs": [
+        "poetry_slam"
+      ]
+    },
+    {
+      "id": "ruin_everything",
+      "after": ["start_a_new_game"],
+      "title": "Ruin everything",
+      "tier": "gold",
+      "type": "progression",
+      "origin": "DDLC Plus (Steam)",
+      "description": "Delete Monika's character file.",
+      "condition": {
+        "any": [
+          {
+            "field": "monika_deleted",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "field": "monika_deleted_file",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "icon": "icons/ddlc/ruin_everything.png",
+      "needs": [
+        "monika_deleted",
+        "monika_deleted_file"
+      ]
+    },
+    {
+      "id": "never_be_real",
+      "title": "She will never be real",
+      "tier": "gold",
+      "origin": "DDLC Plus (Steam)",
+      "description": "Listen to 15 of Monika's topics in Act 3.",
+      "condition": {
+        "any": [
+          {
+            "field": "monika_topics",
+            "op": ">=",
+            "value": 15
+          },
+          {
+            "field": "monika_topics_file",
+            "op": ">=",
+            "value": 15
+          }
+        ]
+      },
+      "icon": "icons/ddlc/never_be_real.png",
+      "needs": [
+        "monika_topics",
+        "monika_topics_file"
+      ]
+    },
+    {
+      "id": "thank_you",
+      "after": ["ruin_everything"],
+      "title": "Thank you",
+      "tier": "diamond",
+      "type": "win_condition",
+      "origin": "DDLC Plus (Steam)",
+      "description": "Reach the letter after the credits.",
+      "condition": {
+        "any": [
+          {
+            "field": "final_letter",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "field": "final_letter_file",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "icon": "icons/ddlc/thank_you.png",
+      "needs": [
+        "final_letter",
+        "final_letter_file"
+      ]
+    },
+    {
+      "id": "dan_says_hi",
+      "title": "Dan says hi",
+      "tier": "diamond",
+      "tags": [
+        "playthrough"
+      ],
+      "origin": "DDLC Plus (Steam)",
+      "description": "See every girl's special scenes, then find Dan's note at the end.",
+      "condition": {
+        "any": [
+          {
+            "field": "true_ending",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "field": "true_ending_file",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "icon": "icons/ddlc/dan_says_hi.png",
+      "needs": [
+        "true_ending",
+        "true_ending_file"
+      ]
+    },
+    {
+      "id": "two_stocked",
+      "title": "2-Stocked",
+      "tier": "gold",
+      "tags": [
+        "playthrough"
+      ],
+      "origin": "DDLC Plus (Steam)",
+      "description": "Delete Monika's file in two playthroughs: reset the game after the ending and do it again.",
+      "condition": {
+        "field": "monika_deletions",
+        "op": ">=",
+        "value": 2
+      },
+      "icon": "icons/ddlc/two_stocked.png",
+      "needs": [
+        "monika_deletions"
+      ]
+    },
+    {
+      "id": "parfait_girls",
+      "title": "Parfait Girls",
+      "tier": "gold",
+      "tags": [
+        "playthrough"
+      ],
+      "origin": "Prism Achievers",
+      "description": "See all three of Natsuki's special scenes.",
+      "condition": {
+        "any": [
+          {
+            "field": "scenes_natsuki",
+            "op": ">=",
+            "value": 3
+          },
+          {
+            "field": "scenes_natsuki_file",
+            "op": ">=",
+            "value": 3
+          }
+        ]
+      },
+      "icon": "icons/ddlc/parfait_girls.png",
+      "needs": [
+        "scenes_natsuki",
+        "scenes_natsuki_file"
+      ]
+    },
+    {
+      "id": "portrait_of_markov",
+      "title": "Portrait of Markov",
+      "tier": "gold",
+      "tags": [
+        "playthrough"
+      ],
+      "origin": "Prism Achievers",
+      "description": "See all three of Yuri's special scenes.",
+      "condition": {
+        "any": [
+          {
+            "field": "scenes_yuri",
+            "op": ">=",
+            "value": 3
+          },
+          {
+            "field": "scenes_yuri_file",
+            "op": ">=",
+            "value": 3
+          }
+        ]
+      },
+      "icon": "icons/ddlc/portrait_of_markov.png",
+      "needs": [
+        "scenes_yuri",
+        "scenes_yuri_file"
+      ]
+    },
+    {
+      "id": "dear_sunshine",
+      "title": "Dear Sunshine",
+      "tier": "gold",
+      "tags": [
+        "playthrough"
+      ],
+      "origin": "Prism Achievers",
+      "description": "See all three of Sayori's special scenes.",
+      "condition": {
+        "any": [
+          {
+            "field": "scenes_sayori",
+            "op": ">=",
+            "value": 3
+          },
+          {
+            "field": "scenes_sayori_file",
+            "op": ">=",
+            "value": 3
+          }
+        ]
+      },
+      "icon": "icons/ddlc/dear_sunshine.png",
+      "needs": [
+        "scenes_sayori",
+        "scenes_sayori_file"
+      ]
+    },
+    {
+      "id": "nice_weekend",
+      "title": "Have a Nice Weekend!",
+      "tier": "gold",
+      "type": "missable",
+      "origin": "Prism Achievers",
+      "description": "Stay with Yuri for the whole weekend without closing the game.",
+      "condition": {
+        "field": "weekend_unbroken",
+        "op": ">=",
+        "value": 1
+      },
+      "icon": "icons/ddlc/nice_weekend.png",
+      "needs": [
+        "weekend_unbroken"
+      ]
+    },
+    {
+      "id": "nothing_to_fast_forward",
+      "title": "Nothing to Fast-Forward To",
+      "tier": "silver",
+      "tags": [
+        "secret"
+      ],
+      "origin": "Prism Achievers",
+      "description": "Try to skip what Monika is saying in Act 3.",
+      "condition": {
+        "any": [
+          {
+            "field": "tried_skip",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "field": "tried_skip_file",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "icon": "icons/ddlc/nothing_to_fast_forward.png",
+      "needs": [
+        "tried_skip",
+        "tried_skip_file"
+      ]
+    },
+    {
+      "id": "i_missed_you",
+      "title": "I Missed You",
+      "tier": "silver",
+      "tags": [
+        "secret"
+      ],
+      "origin": "Prism Achievers",
+      "description": "Close the game and come back to Monika four times in Act 3.",
+      "condition": {
+        "any": [
+          {
+            "field": "monika_reload",
+            "op": ">=",
+            "value": 5
+          },
+          {
+            "field": "monika_reload_file",
+            "op": ">=",
+            "value": 5
+          }
+        ]
+      },
+      "icon": "icons/ddlc/i_missed_you.png",
+      "needs": [
+        "monika_reload",
+        "monika_reload_file"
+      ]
+    },
+    {
+      "id": "eye_contact",
+      "title": "Eye Contact",
+      "tier": "silver",
+      "tags": [
+        "luck",
+        "secret"
+      ],
+      "origin": "Prism Achievers",
+      "description": "Catch the eyes after writing a poem in Act 2 (a 1 in 6 chance each poem, until you see them).",
+      "condition": {
+        "any": [
+          {
+            "field": "seen_eyes",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "field": "seen_eyes_file",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "icon": "icons/ddlc/eye_contact.png",
+      "needs": [
+        "seen_eyes",
+        "seen_eyes_file"
+      ]
+    }
+  ]
+}

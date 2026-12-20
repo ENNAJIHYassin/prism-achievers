@@ -1,0 +1,313 @@
+{
+ "id": "squadgame",
+ "name": "Squad Game (test)",
+ "dev": true,
+ "notes": "A test fixture: a made-up game for the locate and hunt tests (tests/native/squad_game.c).",
+ "process": {
+  "names": [
+   "squadgame"
+  ],
+  "pointer_size": 4
+ },
+ "layout": {
+  "source": "A made-up 32-bit game (tests/native/squad_game.c), laid out like published code notes: what `python -m prism tracker locate` confirms on the running game.",
+  "root": "world",
+  "anchor": {
+   "object": "squad",
+   "ask": {
+    "recruits_active": "How many squad members follow you right now? ",
+    "leader_level": "How many squad slots do you have in total (filled + empty)? "
+   }
+  },
+  "objects": {
+   "world": {
+    "links": {
+     "level": "0x1d78",
+     "missions": "0x1d7c",
+     "squad": "0x1d90",
+     "player": "0x1da0"
+    }
+   },
+   "squad": {
+    "links": {
+     "stats": "0x1d14"
+    },
+    "fields": {
+     "recruits_active": [
+      "0x1fbc",
+      "u32"
+     ],
+     "leader_bar": [
+      "0x1fc4",
+      "u32"
+     ],
+     "leader_level": [
+      "0x1fc8",
+      "u32"
+     ]
+    },
+    "checks": [
+     {
+      "fields": [
+       "recruits_active",
+       "leader_level"
+      ],
+      "expr": "0 <= recruits_active <= leader_level <= 12"
+     }
+    ]
+   },
+   "player": {
+    "fields": {
+     "player_hp": [
+      "0x2fc",
+      "f32"
+     ]
+    },
+    "checks": [
+     {
+      "fields": [
+       "player_hp"
+      ],
+      "expr": "0 <= player_hp <= 1"
+     }
+    ],
+    "probe": {
+     "field": "player_hp",
+     "lo": 0,
+     "hi": 100000,
+     "parent": "world",
+     "intro": "Your health sits somewhere else in this build. Let's find it, like the hunt but much faster.",
+     "question": "Make your health change (let an enemy hit you once, or use a medkit), then type - (went down) or + (went up). Or stay safe a few seconds and type = : "
+    }
+   },
+   "stats": {
+    "fields": {
+     "mission_kills": [
+      "0x90c",
+      "u32"
+     ],
+     "mission_time": [
+      "0x918",
+      "f32"
+     ],
+     "mission_shots": [
+      "0x91c",
+      "u32"
+     ],
+     "mission_squad_shots": [
+      "0x920",
+      "u32"
+     ],
+     "mission_medkits": [
+      "0x924",
+      "u32"
+     ]
+    },
+    "checks": [
+     {
+      "fields": [
+       "mission_kills",
+       "mission_shots",
+       "mission_medkits"
+      ],
+      "expr": "0 <= mission_kills <= 100000 and 0 <= mission_shots <= 10000000 and 0 <= mission_medkits <= 1000"
+     }
+    ],
+    "probe": {
+     "field": "mission_kills",
+     "lo": 0,
+     "hi": 5000,
+     "parent": "squad",
+     "intro": "Now the kill counter.",
+     "question": "Kill an enemy, then type + . Or wait a few seconds without killing anyone and type = : "
+    }
+   },
+   "missions": {
+    "fields": {
+     "objective_flag": [
+      "0x918",
+      "u32"
+     ]
+    }
+   },
+   "level": {
+    "fields": {
+     "level_id": [
+      "0x460",
+      "u32"
+     ],
+     "difficulty": [
+      "0x478",
+      "u32"
+     ]
+    },
+    "checks": [
+     {
+      "fields": [
+       "level_id",
+       "difficulty"
+      ],
+      "expr": "0 <= difficulty <= 3 and 65 <= level_id % 256 <= 90 and 48 <= (level_id >> 8) % 256 <= 57"
+     }
+    ]
+   }
+  }
+ },
+ "fields": {
+  "recruits_active": {
+   "src": "memory",
+   "module": "squadgame",
+   "offsets": null,
+   "type": "u32",
+   "verified": false
+  },
+  "leader_bar": {
+   "src": "memory",
+   "module": "squadgame",
+   "offsets": null,
+   "type": "u32",
+   "verified": false
+  },
+  "leader_level": {
+   "src": "memory",
+   "module": "squadgame",
+   "offsets": null,
+   "type": "u32",
+   "verified": false
+  },
+  "weapon": {
+   "src": "memory",
+   "module": "squadgame",
+   "offsets": null,
+   "type": "u32",
+   "verified": false
+  },
+  "max_hp": {
+   "src": "memory",
+   "module": "squadgame",
+   "offsets": null,
+   "type": "f32",
+   "verified": false
+  },
+  "player_hp": {
+   "src": "memory",
+   "module": "squadgame",
+   "offsets": null,
+   "type": "f32",
+   "verified": false
+  },
+  "mission_kills": {
+   "src": "memory",
+   "module": "squadgame",
+   "offsets": null,
+   "type": "u32",
+   "verified": false
+  },
+  "mission_time": {
+   "src": "memory",
+   "module": "squadgame",
+   "offsets": null,
+   "type": "f32",
+   "verified": false
+  },
+  "mission_shots": {
+   "src": "memory",
+   "module": "squadgame",
+   "offsets": null,
+   "type": "u32",
+   "verified": false
+  },
+  "mission_squad_shots": {
+   "src": "memory",
+   "module": "squadgame",
+   "offsets": null,
+   "type": "u32",
+   "verified": false
+  },
+  "mission_medkits": {
+   "src": "memory",
+   "module": "squadgame",
+   "offsets": null,
+   "type": "u32",
+   "verified": false
+  },
+  "objective_flag": {
+   "src": "memory",
+   "module": "squadgame",
+   "offsets": null,
+   "type": "u32",
+   "verified": false
+  },
+  "level_id": {
+   "src": "memory",
+   "module": "squadgame",
+   "offsets": null,
+   "type": "u32",
+   "verified": false
+  },
+  "difficulty": {
+   "src": "memory",
+   "module": "squadgame",
+   "offsets": null,
+   "type": "u32",
+   "verified": false
+  }
+ },
+ "achievements": [
+  {
+   "id": "objective",
+   "title": "Objective",
+   "tier": "silver",
+   "points": 5,
+   "description": "Raise the flag on the objective.",
+   "condition": {
+    "all": [
+     {
+      "field": "objective_flag",
+      "from": 0,
+      "to": 1
+     },
+     {
+      "field": "level_id",
+      "op": "==",
+      "value": 1093873731
+     }
+    ]
+   },
+   "needs": [
+    "objective_flag",
+    "level_id"
+   ]
+  },
+  {
+   "id": "rising_leader",
+   "title": "Rising Leader",
+   "tier": "gold",
+   "points": 15,
+   "description": "Reach leadership level 6.",
+   "condition": {
+    "field": "leader_level",
+    "op": ">=",
+    "value": 6
+   },
+   "needs": [
+    "leader_level"
+   ]
+  },
+  {
+   "id": "top_leader",
+   "title": "Top Leader",
+   "tier": "diamond",
+   "points": 45,
+   "description": "Reach the maximum leadership level of 12.",
+   "condition": {
+    "field": "leader_level",
+    "op": ">=",
+    "value": 12
+   },
+   "needs": [
+    "leader_level"
+   ]
+  }
+ ]
+}

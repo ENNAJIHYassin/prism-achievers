@@ -1,0 +1,35 @@
+__pycache__/
+*.pyc
+*.tmp
+*.log
+test-output/
+tests/native/fake_game
+tests/native/fake32
+build/
+dist/
+*.spec
+build_assets/
+oblivion_probe.json
+fallout1_probe.json
+xiii_probe.json
+xiii_props.json
+xiii_watch.json
+
+# The release signing key (tools/release.py --make-key) lives outside the project; never commit a copy
+*.key
+
+# No art in this repository (README.md): badges, sounds and logo pictures stay out. The installer's icon
+# and pictures are drawn at build time into assets/.
+assets/
+*.png
+*.webp
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.ico
+*.svg
+*.wav
+*.ogg
+*.mp3
+*.flac

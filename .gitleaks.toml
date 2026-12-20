@@ -1,0 +1,9 @@
+# The secret scan (gitleaks) with its usual rules, minus one false alarm: TrackMania's set names each replay
+# counter "key": an achievement id like "a12_noleft_gold", not a password.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Achievement ids in set files"
+regexTarget = "line"
+regexes = ['''^\s*"key": "[a-z0-9_]+",?\s*$''']

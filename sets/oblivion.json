@@ -1,0 +1,3469 @@
+{
+  "id": "oblivion",
+  "name": "The Elder Scrolls IV: Oblivion",
+  "site_name": "The Elder Scrolls IV: Oblivion GOTY (2009)",
+  "set_origin": {
+    "kind": "ported",
+    "platform": "Xbox 360"
+  },
+  "steam_appid": 22330,
+  "confirm_files": {"hold": 15},
+  "trail": {"_how": "Proof of play: what the app records every minute while the game runs, and sends with its check-ins; the website checks each unlock against it (trail.py, server/src/proof.ts). No monotone fields: loading an older save lowers quest stages and ranks within a session.", "every_seconds": 60, "fields": ["escaped_sewers", "closed_gate", "shrine_of_dagon", "daedric_artifact", "great_gate", "champion_of_cyrodiil", "arena_pit_dog", "db_murderer", "fg_associate", "mg_associate", "tg_pickpocket", "si_tourist", "si_madman", "si_honored_madman", "si_duke_dementia", "si_duke_mania", "kotn_pilgrim", "kotn_knight_errant", "kotn_helm", "kotn_cuirass", "kotn_boots", "kotn_mace", "kotn_shield", "kotn_gauntlets", "kotn_sword", "kotn_umaril"], "monotone": []},
+  "process": {
+    "names": [
+      "Oblivion.exe"
+    ],
+    "pointer_size": 4
+  },
+  "engine": "oblivion",
+  "notes": "The 60 achievements of the Xbox 360 version and Oblivion Remastered (50 base game, 10 Shivering Isles), which the PC version never had, plus 10 of our own for Knights of the Nine. Read live from the running game (oblivion_live.py: quest stages and the player's faction ranks, at the addresses xOBSE documents), with the newest save file as a fallback (oblivion_save.py). Built by tools/make_oblivion_set.py from Oblivion.esm and Knights.esp.",
+  "groups": [
+    {
+      "id": "base",
+      "name": "Base game",
+      "kind": "base"
+    },
+    {
+      "id": "si",
+      "name": "Shivering Isles",
+      "kind": "dlc"
+    },
+    {
+      "id": "kotn",
+      "name": "Knights of the Nine",
+      "kind": "dlc"
+    }
+  ],
+  "save_dirs": {
+    "windows": [
+      "%DOCUMENTS%/My Games/Oblivion/Saves"
+    ],
+    "linux": [],
+    "proton_relative": "pfx/drive_c/users/steamuser/Documents/My Games/Oblivion/Saves"
+  },
+  "sources": {
+    "save": {
+      "file": "*.ess",
+      "format": "oblivion_save"
+    }
+  },
+  "fields": {
+    "escaped_sewers": {
+      "src": "memory",
+      "oblivion": {
+        "quest": "Oblivion.esm:01E723",
+        "stage": 88
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Tutorial (MQ01) stage 88 done"
+    },
+    "escaped_sewers_save": {
+      "src": "save",
+      "key": "stage:Oblivion.esm:01E723:88",
+      "verified": true,
+      "label": "Tutorial (MQ01) stage 88 done (save)"
+    },
+    "closed_gate": {
+      "src": "memory",
+      "oblivion": {
+        "quest": "Oblivion.esm:0224D8",
+        "stage": 50
+      },
+      "type": "u8",
+      "verified": false,
+      "label": "Breaking the Siege of Kvatch (MS48) stage 50 done"
+    },
+    "closed_gate_save": {
+      "src": "save",
+      "key": "stage:Oblivion.esm:0224D8:50",
+      "verified": false,
+      "label": "Breaking the Siege of Kvatch (MS48) stage 50 done (save)"
+    },
+    "shrine_of_dagon": {
+      "src": "memory",
+      "oblivion": {
+        "quest": "Oblivion.esm:01E727",
+        "stage": 100
+      },
+      "type": "u8",
+      "verified": false,
+      "label": "The Path of Dawn (MQ05) stage 100 done"
+    },
+    "shrine_of_dagon_save": {
+      "src": "save",
+      "key": "stage:Oblivion.esm:01E727:100",
+      "verified": false,
+      "label": "The Path of Dawn (MQ05) stage 100 done (save)"
+    },
+    "daedric_artifact": {
+      "src": "memory",
+      "oblivion": {
+        "quest": "Oblivion.esm:01E72A",
+        "stage": 30
+      },
+      "type": "u8",
+      "verified": false,
+      "label": "Blood of the Daedra (MQ08) stage 30 done"
+    },
+    "daedric_artifact_save": {
+      "src": "save",
+      "key": "stage:Oblivion.esm:01E72A:30",
+      "verified": false,
+      "label": "Blood of the Daedra (MQ08) stage 30 done (save)"
+    },
+    "great_gate": {
+      "src": "memory",
+      "oblivion": {
+        "quest": "Oblivion.esm:01E730",
+        "stage": 50
+      },
+      "type": "u8",
+      "verified": false,
+      "label": "Great Gate (MQ14) stage 50 done"
+    },
+    "great_gate_save": {
+      "src": "save",
+      "key": "stage:Oblivion.esm:01E730:50",
+      "verified": false,
+      "label": "Great Gate (MQ14) stage 50 done (save)"
+    },
+    "champion_of_cyrodiil": {
+      "src": "memory",
+      "oblivion": {
+        "quest": "Oblivion.esm:02A38F",
+        "stage": 100
+      },
+      "type": "u8",
+      "verified": false,
+      "label": "Light the Dragonfires (MQ16) stage 100 done"
+    },
+    "champion_of_cyrodiil_save": {
+      "src": "save",
+      "key": "stage:Oblivion.esm:02A38F:100",
+      "verified": false,
+      "label": "Light the Dragonfires (MQ16) stage 100 done (save)"
+    },
+    "arena_pit_dog": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:0299B9"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Arena rank (ArenaCombatants); 0 = Pit Dog"
+    },
+    "arena_pit_dog_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:0299B9",
+      "verified": true,
+      "label": "Arena rank (ArenaCombatants); 0 = Pit Dog (save)"
+    },
+    "arena_brawler": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:0299B9"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Arena rank (ArenaCombatants); 1 = Brawler"
+    },
+    "arena_brawler_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:0299B9",
+      "verified": true,
+      "label": "Arena rank (ArenaCombatants); 1 = Brawler (save)"
+    },
+    "arena_bloodletter": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:0299B9"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Arena rank (ArenaCombatants); 2 = Bloodletter"
+    },
+    "arena_bloodletter_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:0299B9",
+      "verified": true,
+      "label": "Arena rank (ArenaCombatants); 2 = Bloodletter (save)"
+    },
+    "arena_myrmidon": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:0299B9"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Arena rank (ArenaCombatants); 3 = Myrmidon"
+    },
+    "arena_myrmidon_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:0299B9",
+      "verified": true,
+      "label": "Arena rank (ArenaCombatants); 3 = Myrmidon (save)"
+    },
+    "arena_warrior": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:0299B9"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Arena rank (ArenaCombatants); 4 = Warrior"
+    },
+    "arena_warrior_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:0299B9",
+      "verified": true,
+      "label": "Arena rank (ArenaCombatants); 4 = Warrior (save)"
+    },
+    "arena_gladiator": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:0299B9"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Arena rank (ArenaCombatants); 5 = Gladiator"
+    },
+    "arena_gladiator_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:0299B9",
+      "verified": true,
+      "label": "Arena rank (ArenaCombatants); 5 = Gladiator (save)"
+    },
+    "arena_hero": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:0299B9"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Arena rank (ArenaCombatants); 6 = Hero"
+    },
+    "arena_hero_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:0299B9",
+      "verified": true,
+      "label": "Arena rank (ArenaCombatants); 6 = Hero (save)"
+    },
+    "arena_champion": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:0299B9"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Arena rank (ArenaCombatants); 7 = Champion"
+    },
+    "arena_champion_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:0299B9",
+      "verified": true,
+      "label": "Arena rank (ArenaCombatants); 7 = Champion (save)"
+    },
+    "arena_grand_champion": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:0299B9"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Arena rank (ArenaCombatants); 8 = Grand Champion"
+    },
+    "arena_grand_champion_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:0299B9",
+      "verified": true,
+      "label": "Arena rank (ArenaCombatants); 8 = Grand Champion (save)"
+    },
+    "db_murderer": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:02F872"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Dark Brotherhood rank (DarkBrotherhood); 0 = Murderer"
+    },
+    "db_murderer_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:02F872",
+      "verified": true,
+      "label": "Dark Brotherhood rank (DarkBrotherhood); 0 = Murderer (save)"
+    },
+    "db_slayer": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:02F872"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Dark Brotherhood rank (DarkBrotherhood); 1 = Slayer"
+    },
+    "db_slayer_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:02F872",
+      "verified": true,
+      "label": "Dark Brotherhood rank (DarkBrotherhood); 1 = Slayer (save)"
+    },
+    "db_eliminator": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:02F872"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Dark Brotherhood rank (DarkBrotherhood); 2 = Eliminator"
+    },
+    "db_eliminator_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:02F872",
+      "verified": true,
+      "label": "Dark Brotherhood rank (DarkBrotherhood); 2 = Eliminator (save)"
+    },
+    "db_assassin": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:02F872"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Dark Brotherhood rank (DarkBrotherhood); 3 = Assassin"
+    },
+    "db_assassin_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:02F872",
+      "verified": true,
+      "label": "Dark Brotherhood rank (DarkBrotherhood); 3 = Assassin (save)"
+    },
+    "db_silencer": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:02F872"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Dark Brotherhood rank (DarkBrotherhood); 5 = Silencer"
+    },
+    "db_silencer_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:02F872",
+      "verified": true,
+      "label": "Dark Brotherhood rank (DarkBrotherhood); 5 = Silencer (save)"
+    },
+    "db_speaker": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:02F872"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Dark Brotherhood rank (DarkBrotherhood); 6 = Speaker"
+    },
+    "db_speaker_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:02F872",
+      "verified": true,
+      "label": "Dark Brotherhood rank (DarkBrotherhood); 6 = Speaker (save)"
+    },
+    "db_listener": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:02F872"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Dark Brotherhood rank (DarkBrotherhood); 7 = Listener"
+    },
+    "db_listener_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:02F872",
+      "verified": true,
+      "label": "Dark Brotherhood rank (DarkBrotherhood); 7 = Listener (save)"
+    },
+    "fg_associate": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:02228F"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Fighters Guild rank (FightersGuild); 0 = Associate"
+    },
+    "fg_associate_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:02228F",
+      "verified": true,
+      "label": "Fighters Guild rank (FightersGuild); 0 = Associate (save)"
+    },
+    "fg_apprentice": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:02228F"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Fighters Guild rank (FightersGuild); 1 = Apprentice"
+    },
+    "fg_apprentice_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:02228F",
+      "verified": true,
+      "label": "Fighters Guild rank (FightersGuild); 1 = Apprentice (save)"
+    },
+    "fg_journeyman": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:02228F"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Fighters Guild rank (FightersGuild); 2 = Journeyman"
+    },
+    "fg_journeyman_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:02228F",
+      "verified": true,
+      "label": "Fighters Guild rank (FightersGuild); 2 = Journeyman (save)"
+    },
+    "fg_swordsman": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:02228F"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Fighters Guild rank (FightersGuild); 3 = Swordsman"
+    },
+    "fg_swordsman_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:02228F",
+      "verified": true,
+      "label": "Fighters Guild rank (FightersGuild); 3 = Swordsman (save)"
+    },
+    "fg_protector": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:02228F"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Fighters Guild rank (FightersGuild); 4 = Protector"
+    },
+    "fg_protector_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:02228F",
+      "verified": true,
+      "label": "Fighters Guild rank (FightersGuild); 4 = Protector (save)"
+    },
+    "fg_defender": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:02228F"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Fighters Guild rank (FightersGuild); 5 = Defender"
+    },
+    "fg_defender_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:02228F",
+      "verified": true,
+      "label": "Fighters Guild rank (FightersGuild); 5 = Defender (save)"
+    },
+    "fg_warder": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:02228F"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Fighters Guild rank (FightersGuild); 6 = Warder"
+    },
+    "fg_warder_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:02228F",
+      "verified": true,
+      "label": "Fighters Guild rank (FightersGuild); 6 = Warder (save)"
+    },
+    "fg_guardian": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:02228F"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Fighters Guild rank (FightersGuild); 7 = Guardian"
+    },
+    "fg_guardian_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:02228F",
+      "verified": true,
+      "label": "Fighters Guild rank (FightersGuild); 7 = Guardian (save)"
+    },
+    "fg_champion": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:02228F"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Fighters Guild rank (FightersGuild); 8 = Champion"
+    },
+    "fg_champion_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:02228F",
+      "verified": true,
+      "label": "Fighters Guild rank (FightersGuild); 8 = Champion (save)"
+    },
+    "fg_master": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:02228F"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Fighters Guild rank (FightersGuild); 9 = Master"
+    },
+    "fg_master_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:02228F",
+      "verified": true,
+      "label": "Fighters Guild rank (FightersGuild); 9 = Master (save)"
+    },
+    "mg_associate": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:022296"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Mages Guild rank (MagesGuild); 0 = Associate"
+    },
+    "mg_associate_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:022296",
+      "verified": true,
+      "label": "Mages Guild rank (MagesGuild); 0 = Associate (save)"
+    },
+    "mg_apprentice": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:022296"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Mages Guild rank (MagesGuild); 1 = Apprentice"
+    },
+    "mg_apprentice_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:022296",
+      "verified": true,
+      "label": "Mages Guild rank (MagesGuild); 1 = Apprentice (save)"
+    },
+    "mg_journeyman": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:022296"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Mages Guild rank (MagesGuild); 2 = Journeyman"
+    },
+    "mg_journeyman_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:022296",
+      "verified": true,
+      "label": "Mages Guild rank (MagesGuild); 2 = Journeyman (save)"
+    },
+    "mg_evoker": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:022296"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Mages Guild rank (MagesGuild); 3 = Evoker"
+    },
+    "mg_evoker_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:022296",
+      "verified": true,
+      "label": "Mages Guild rank (MagesGuild); 3 = Evoker (save)"
+    },
+    "mg_conjurer": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:022296"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Mages Guild rank (MagesGuild); 4 = Conjurer"
+    },
+    "mg_conjurer_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:022296",
+      "verified": true,
+      "label": "Mages Guild rank (MagesGuild); 4 = Conjurer (save)"
+    },
+    "mg_magician": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:022296"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Mages Guild rank (MagesGuild); 5 = Magician"
+    },
+    "mg_magician_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:022296",
+      "verified": true,
+      "label": "Mages Guild rank (MagesGuild); 5 = Magician (save)"
+    },
+    "mg_warlock": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:022296"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Mages Guild rank (MagesGuild); 6 = Warlock"
+    },
+    "mg_warlock_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:022296",
+      "verified": true,
+      "label": "Mages Guild rank (MagesGuild); 6 = Warlock (save)"
+    },
+    "mg_wizard": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:022296"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Mages Guild rank (MagesGuild); 7 = Wizard"
+    },
+    "mg_wizard_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:022296",
+      "verified": true,
+      "label": "Mages Guild rank (MagesGuild); 7 = Wizard (save)"
+    },
+    "mg_master_wizard": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:022296"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Mages Guild rank (MagesGuild); 8 = Master-Wizard"
+    },
+    "mg_master_wizard_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:022296",
+      "verified": true,
+      "label": "Mages Guild rank (MagesGuild); 8 = Master-Wizard (save)"
+    },
+    "mg_arch_mage": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:022296"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Mages Guild rank (MagesGuild); 9 = Arch-Mage"
+    },
+    "mg_arch_mage_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:022296",
+      "verified": true,
+      "label": "Mages Guild rank (MagesGuild); 9 = Arch-Mage (save)"
+    },
+    "tg_pickpocket": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:024164"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Thieves Guild rank (ThievesGuild); 0 = Pickpocket"
+    },
+    "tg_pickpocket_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:024164",
+      "verified": true,
+      "label": "Thieves Guild rank (ThievesGuild); 0 = Pickpocket (save)"
+    },
+    "tg_footpad": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:024164"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Thieves Guild rank (ThievesGuild); 1 = Footpad"
+    },
+    "tg_footpad_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:024164",
+      "verified": true,
+      "label": "Thieves Guild rank (ThievesGuild); 1 = Footpad (save)"
+    },
+    "tg_bandit": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:024164"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Thieves Guild rank (ThievesGuild); 2 = Bandit"
+    },
+    "tg_bandit_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:024164",
+      "verified": true,
+      "label": "Thieves Guild rank (ThievesGuild); 2 = Bandit (save)"
+    },
+    "tg_prowler": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:024164"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Thieves Guild rank (ThievesGuild); 3 = Prowler"
+    },
+    "tg_prowler_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:024164",
+      "verified": true,
+      "label": "Thieves Guild rank (ThievesGuild); 3 = Prowler (save)"
+    },
+    "tg_cat_burglar": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:024164"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Thieves Guild rank (ThievesGuild); 4 = Cat burglar"
+    },
+    "tg_cat_burglar_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:024164",
+      "verified": true,
+      "label": "Thieves Guild rank (ThievesGuild); 4 = Cat burglar (save)"
+    },
+    "tg_shadowfoot": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:024164"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Thieves Guild rank (ThievesGuild); 5 = Shadowfoot"
+    },
+    "tg_shadowfoot_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:024164",
+      "verified": true,
+      "label": "Thieves Guild rank (ThievesGuild); 5 = Shadowfoot (save)"
+    },
+    "tg_master_thief": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:024164"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Thieves Guild rank (ThievesGuild); 6 = Master Thief"
+    },
+    "tg_master_thief_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:024164",
+      "verified": true,
+      "label": "Thieves Guild rank (ThievesGuild); 6 = Master Thief (save)"
+    },
+    "tg_gray_fox": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:024164"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Thieves Guild rank (ThievesGuild); 7 = Gray Fox"
+    },
+    "tg_gray_fox_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:024164",
+      "verified": true,
+      "label": "Thieves Guild rank (ThievesGuild); 7 = Gray Fox (save)"
+    },
+    "si_tourist": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:06A7FC"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Court of Madness rank (SECourtofMadnessFaction); 0 = Tourist"
+    },
+    "si_tourist_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:06A7FC",
+      "verified": true,
+      "label": "Court of Madness rank (SECourtofMadnessFaction); 0 = Tourist (save)"
+    },
+    "si_aspirant": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:06A7FC"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Court of Madness rank (SECourtofMadnessFaction); 1 = Aspirant"
+    },
+    "si_aspirant_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:06A7FC",
+      "verified": true,
+      "label": "Court of Madness rank (SECourtofMadnessFaction); 1 = Aspirant (save)"
+    },
+    "si_citizen": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:06A7FC"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Court of Madness rank (SECourtofMadnessFaction); 2 = Citizen"
+    },
+    "si_citizen_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:06A7FC",
+      "verified": true,
+      "label": "Court of Madness rank (SECourtofMadnessFaction); 2 = Citizen (save)"
+    },
+    "si_madman": {
+      "src": "memory",
+      "oblivion": {
+        "quest": "Oblivion.esm:04A755",
+        "stage": 200
+      },
+      "type": "u8",
+      "verified": false,
+      "label": "Understanding Madness (SE04Shell) stage 200 done"
+    },
+    "si_madman_save": {
+      "src": "save",
+      "key": "stage:Oblivion.esm:04A755:200",
+      "verified": false,
+      "label": "Understanding Madness (SE04Shell) stage 200 done (save)"
+    },
+    "si_honored_madman": {
+      "src": "memory",
+      "oblivion": {
+        "quest": "Oblivion.esm:0120E9",
+        "stage": 200
+      },
+      "type": "u8",
+      "verified": false,
+      "label": "The Cold Flame of Agnon (SE06) stage 200 done"
+    },
+    "si_honored_madman_save": {
+      "src": "save",
+      "key": "stage:Oblivion.esm:0120E9:200",
+      "verified": false,
+      "label": "The Cold Flame of Agnon (SE06) stage 200 done (save)"
+    },
+    "si_duke_dementia": {
+      "src": "memory",
+      "oblivion": {
+        "quest": "Oblivion.esm:0135EC",
+        "stage": 200
+      },
+      "type": "u8",
+      "verified": false,
+      "label": "Ritual of Dementia (SE07A) stage 200 done"
+    },
+    "si_duke_dementia_save": {
+      "src": "save",
+      "key": "stage:Oblivion.esm:0135EC:200",
+      "verified": false,
+      "label": "Ritual of Dementia (SE07A) stage 200 done (save)"
+    },
+    "si_duke_mania": {
+      "src": "memory",
+      "oblivion": {
+        "quest": "Oblivion.esm:0135ED",
+        "stage": 200
+      },
+      "type": "u8",
+      "verified": false,
+      "label": "Ritual of Mania (SE07B) stage 200 done"
+    },
+    "si_duke_mania_save": {
+      "src": "save",
+      "key": "stage:Oblivion.esm:0135ED:200",
+      "verified": false,
+      "label": "Ritual of Mania (SE07B) stage 200 done (save)"
+    },
+    "si_regent": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:06A7FC"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Court of Madness rank (SECourtofMadnessFaction); 7 = Regent"
+    },
+    "si_regent_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:06A7FC",
+      "verified": true,
+      "label": "Court of Madness rank (SECourtofMadnessFaction); 7 = Regent (save)"
+    },
+    "si_defender": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:06A7FC"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Court of Madness rank (SECourtofMadnessFaction); 8 = Defender of the Realm"
+    },
+    "si_defender_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:06A7FC",
+      "verified": true,
+      "label": "Court of Madness rank (SECourtofMadnessFaction); 8 = Defender of the Realm (save)"
+    },
+    "si_madgod": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Oblivion.esm:06A7FC"
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Court of Madness rank (SECourtofMadnessFaction); 9 = Madgod"
+    },
+    "si_madgod_save": {
+      "src": "save",
+      "key": "rank:Oblivion.esm:06A7FC",
+      "verified": true,
+      "label": "Court of Madness rank (SECourtofMadnessFaction); 9 = Madgod (save)"
+    },
+    "kotn_pilgrim": {
+      "src": "memory",
+      "oblivion": {
+        "quest": "Knights.esp:002D41",
+        "stage": 20,
+        "probe": {
+          "quest": "002D41",
+          "stages": [
+            0,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            30,
+            35,
+            40,
+            50,
+            60,
+            70,
+            200
+          ]
+        }
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Pilgrimage (NDPilgrim) stage 20 done"
+    },
+    "kotn_pilgrim_save": {
+      "src": "save",
+      "key": "stage:Knights.esp:002D41:20",
+      "verified": true,
+      "label": "Pilgrimage (NDPilgrim) stage 20 done (save)"
+    },
+    "kotn_knight_errant": {
+      "src": "memory",
+      "oblivion": {
+        "faction": "Knights.esp:000CEE",
+        "probe": {
+          "quest": "002D41",
+          "stages": [
+            0,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            30,
+            35,
+            40,
+            50,
+            60,
+            70,
+            200
+          ]
+        }
+      },
+      "type": "u8",
+      "verified": true,
+      "label": "Knights of the Nine rank (NDKnightsoftheNine); 0 = Knight Errant"
+    },
+    "kotn_knight_errant_save": {
+      "src": "save",
+      "key": "rank:Knights.esp:000CEE",
+      "verified": true,
+      "label": "Knights of the Nine rank (NDKnightsoftheNine); 0 = Knight Errant (save)"
+    },
+    "kotn_helm": {
+      "src": "memory",
+      "oblivion": {
+        "quest": "Knights.esp:002D40",
+        "stage": 50,
+        "probe": {
+          "quest": "002D41",
+          "stages": [
+            0,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            30,
+            35,
+            40,
+            50,
+            60,
+            70,
+            200
+          ]
+        }
+      },
+      "type": "u8",
+      "verified": false,
+      "label": "The Shrine of the Crusader (ND01) stage 50 done"
+    },
+    "kotn_helm_save": {
+      "src": "save",
+      "key": "stage:Knights.esp:002D40:50",
+      "verified": false,
+      "label": "The Shrine of the Crusader (ND01) stage 50 done (save)"
+    },
+    "kotn_cuirass": {
+      "src": "memory",
+      "oblivion": {
+        "quest": "Knights.esp:002D3F",
+        "stage": 60,
+        "probe": {
+          "quest": "002D41",
+          "stages": [
+            0,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            30,
+            35,
+            40,
+            50,
+            60,
+            70,
+            200
+          ]
+        }
+      },
+      "type": "u8",
+      "verified": false,
+      "label": "Priory of the Nine (ND02) stage 60 done"
+    },
+    "kotn_cuirass_save": {
+      "src": "save",
+      "key": "stage:Knights.esp:002D3F:60",
+      "verified": false,
+      "label": "Priory of the Nine (ND02) stage 60 done (save)"
+    },
+    "kotn_boots": {
+      "src": "memory",
+      "oblivion": {
+        "quest": "Knights.esp:002D3E",
+        "stage": 100,
+        "probe": {
+          "quest": "002D41",
+          "stages": [
+            0,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            30,
+            35,
+            40,
+            50,
+            60,
+            70,
+            200
+          ]
+        }
+      },
+      "type": "u8",
+      "verified": false,
+      "label": "Nature's Fury (ND03) stage 100 done"
+    },
+    "kotn_boots_save": {
+      "src": "save",
+      "key": "stage:Knights.esp:002D3E:100",
+      "verified": false,
+      "label": "Nature's Fury (ND03) stage 100 done (save)"
+    },
+    "kotn_mace": {
+      "src": "memory",
+      "oblivion": {
+        "quest": "Knights.esp:002D3D",
+        "stage": 100,
+        "probe": {
+          "quest": "002D41",
+          "stages": [
+            0,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            30,
+            35,
+            40,
+            50,
+            60,
+            70,
+            200
+          ]
+        }
+      },
+      "type": "u8",
+      "verified": false,
+      "label": "The Path of the Righteous (ND04) stage 100 done"
+    },
+    "kotn_mace_save": {
+      "src": "save",
+      "key": "stage:Knights.esp:002D3D:100",
+      "verified": false,
+      "label": "The Path of the Righteous (ND04) stage 100 done (save)"
+    },
+    "kotn_shield": {
+      "src": "memory",
+      "oblivion": {
+        "quest": "Knights.esp:002D3C",
+        "stage": 100,
+        "probe": {
+          "quest": "002D41",
+          "stages": [
+            0,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            30,
+            35,
+            40,
+            50,
+            60,
+            70,
+            200
+          ]
+        }
+      },
+      "type": "u8",
+      "verified": false,
+      "label": "Wisdom of the Ages (ND05) stage 100 done"
+    },
+    "kotn_shield_save": {
+      "src": "save",
+      "key": "stage:Knights.esp:002D3C:100",
+      "verified": false,
+      "label": "Wisdom of the Ages (ND05) stage 100 done (save)"
+    },
+    "kotn_gauntlets": {
+      "src": "memory",
+      "oblivion": {
+        "quest": "Knights.esp:002D3B",
+        "stage": 100,
+        "probe": {
+          "quest": "002D41",
+          "stages": [
+            0,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            30,
+            35,
+            40,
+            50,
+            60,
+            70,
+            200
+          ]
+        }
+      },
+      "type": "u8",
+      "verified": false,
+      "label": "Stendarr's Mercy (ND06) stage 100 done"
+    },
+    "kotn_gauntlets_save": {
+      "src": "save",
+      "key": "stage:Knights.esp:002D3B:100",
+      "verified": false,
+      "label": "Stendarr's Mercy (ND06) stage 100 done (save)"
+    },
+    "kotn_sword": {
+      "src": "memory",
+      "oblivion": {
+        "quest": "Knights.esp:002D39",
+        "stage": 80,
+        "probe": {
+          "quest": "002D41",
+          "stages": [
+            0,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            30,
+            35,
+            40,
+            50,
+            60,
+            70,
+            200
+          ]
+        }
+      },
+      "type": "u8",
+      "verified": false,
+      "label": "The Sword of the Crusader (ND08) stage 80 done"
+    },
+    "kotn_sword_save": {
+      "src": "save",
+      "key": "stage:Knights.esp:002D39:80",
+      "verified": false,
+      "label": "The Sword of the Crusader (ND08) stage 80 done (save)"
+    },
+    "kotn_umaril": {
+      "src": "memory",
+      "oblivion": {
+        "quest": "Knights.esp:002D37",
+        "stage": 100,
+        "probe": {
+          "quest": "002D41",
+          "stages": [
+            0,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            30,
+            35,
+            40,
+            50,
+            60,
+            70,
+            200
+          ]
+        }
+      },
+      "type": "u8",
+      "verified": false,
+      "label": "Umaril the Unfeathered (ND10) stage 100 done"
+    },
+    "kotn_umaril_save": {
+      "src": "save",
+      "key": "stage:Knights.esp:002D37:100",
+      "verified": false,
+      "label": "Umaril the Unfeathered (ND10) stage 100 done (save)"
+    }
+  },
+  "achievements": [
+    {
+      "id": "escaped_sewers",
+      "after": [],
+      "title": "Escaped the Imperial Sewers",
+      "tier": "silver",
+      "description": "Escaped the Imperial Sewers, Main Quest Beginning.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "escaped_sewers",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "escaped_sewers_save",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "escaped_sewers"
+      ],
+      "icon": "icons/oblivion/escaped_sewers.png",
+      "type": "progression",
+      "tags": []
+    },
+    {
+      "id": "closed_gate",
+      "after": ["escaped_sewers"],
+      "title": "Closed an Oblivion Gate",
+      "tier": "gold",
+      "description": "Closed an Oblivion Gate, Main Quest.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "closed_gate",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "closed_gate_save",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "closed_gate"
+      ],
+      "icon": "icons/oblivion/closed_gate.png",
+      "type": "progression",
+      "tags": []
+    },
+    {
+      "id": "shrine_of_dagon",
+      "after": ["closed_gate"],
+      "title": "Located the Shrine of Dagon",
+      "tier": "gold",
+      "description": "Located the Shrine of Dagon, Main Quest.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "shrine_of_dagon",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "shrine_of_dagon_save",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "shrine_of_dagon"
+      ],
+      "icon": "icons/oblivion/shrine_of_dagon.png",
+      "type": "progression",
+      "tags": []
+    },
+    {
+      "id": "daedric_artifact",
+      "after": ["shrine_of_dagon"],
+      "title": "Delivered Daedric Artifact",
+      "tier": "gold",
+      "description": "Delivered Daedric Artifact, Main Quest.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "daedric_artifact",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "daedric_artifact_save",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "daedric_artifact"
+      ],
+      "icon": "icons/oblivion/daedric_artifact.png",
+      "type": "progression",
+      "tags": []
+    },
+    {
+      "id": "great_gate",
+      "after": ["daedric_artifact"],
+      "title": "Destroyed the Great Gate",
+      "tier": "diamond",
+      "description": "Destroyed the Great Gate, Main Quest.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "great_gate",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "great_gate_save",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "great_gate"
+      ],
+      "icon": "icons/oblivion/great_gate.png",
+      "type": "progression",
+      "tags": []
+    },
+    {
+      "id": "champion_of_cyrodiil",
+      "after": ["great_gate"],
+      "title": "Champion of Cyrodiil",
+      "tier": "diamond",
+      "description": "Completed the Main Questline.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "champion_of_cyrodiil",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "champion_of_cyrodiil_save",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "champion_of_cyrodiil"
+      ],
+      "icon": "icons/oblivion/champion_of_cyrodiil.png",
+      "type": "win_condition",
+      "tags": []
+    },
+    {
+      "id": "arena_pit_dog",
+      "title": "Pit Dog, Arena",
+      "tier": "silver",
+      "description": "Joined the Arena in the Imperial City.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "arena_pit_dog",
+            "op": ">=",
+            "value": 0
+          },
+          {
+            "field": "arena_pit_dog_save",
+            "op": ">=",
+            "value": 0
+          }
+        ]
+      },
+      "needs": [
+        "arena_pit_dog"
+      ],
+      "icon": "icons/oblivion/arena_pit_dog.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "arena_brawler",
+      "title": "Brawler, Arena",
+      "tier": "silver",
+      "description": "Reached Brawler rank in the Arena.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "arena_brawler",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "field": "arena_brawler_save",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "arena_brawler"
+      ],
+      "icon": "icons/oblivion/arena_brawler.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "arena_bloodletter",
+      "title": "Bloodletter, Arena",
+      "tier": "silver",
+      "description": "Reached Bloodletter rank in the Arena.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "arena_bloodletter",
+            "op": ">=",
+            "value": 2
+          },
+          {
+            "field": "arena_bloodletter_save",
+            "op": ">=",
+            "value": 2
+          }
+        ]
+      },
+      "needs": [
+        "arena_bloodletter"
+      ],
+      "icon": "icons/oblivion/arena_bloodletter.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "arena_myrmidon",
+      "title": "Myrmidon, Arena",
+      "tier": "silver",
+      "description": "Reached Myrmidon rank in the Arena.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "arena_myrmidon",
+            "op": ">=",
+            "value": 3
+          },
+          {
+            "field": "arena_myrmidon_save",
+            "op": ">=",
+            "value": 3
+          }
+        ]
+      },
+      "needs": [
+        "arena_myrmidon"
+      ],
+      "icon": "icons/oblivion/arena_myrmidon.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "arena_warrior",
+      "title": "Warrior, Arena",
+      "tier": "gold",
+      "description": "Reached Warrior rank in the Arena.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "arena_warrior",
+            "op": ">=",
+            "value": 4
+          },
+          {
+            "field": "arena_warrior_save",
+            "op": ">=",
+            "value": 4
+          }
+        ]
+      },
+      "needs": [
+        "arena_warrior"
+      ],
+      "icon": "icons/oblivion/arena_warrior.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "arena_gladiator",
+      "title": "Gladiator, Arena",
+      "tier": "gold",
+      "description": "Reached Gladiator rank in the Arena.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "arena_gladiator",
+            "op": ">=",
+            "value": 5
+          },
+          {
+            "field": "arena_gladiator_save",
+            "op": ">=",
+            "value": 5
+          }
+        ]
+      },
+      "needs": [
+        "arena_gladiator"
+      ],
+      "icon": "icons/oblivion/arena_gladiator.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "arena_hero",
+      "title": "Hero, Arena",
+      "tier": "gold",
+      "description": "Reached Hero rank in the Arena.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "arena_hero",
+            "op": ">=",
+            "value": 6
+          },
+          {
+            "field": "arena_hero_save",
+            "op": ">=",
+            "value": 6
+          }
+        ]
+      },
+      "needs": [
+        "arena_hero"
+      ],
+      "icon": "icons/oblivion/arena_hero.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "arena_champion",
+      "title": "Champion, Arena",
+      "tier": "gold",
+      "description": "Reached Champion rank in the Arena.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "arena_champion",
+            "op": ">=",
+            "value": 7
+          },
+          {
+            "field": "arena_champion_save",
+            "op": ">=",
+            "value": 7
+          }
+        ]
+      },
+      "needs": [
+        "arena_champion"
+      ],
+      "icon": "icons/oblivion/arena_champion.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "arena_grand_champion",
+      "title": "Grand Champion, Arena",
+      "tier": "diamond",
+      "description": "Completed the Arena Questline.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "arena_grand_champion",
+            "op": ">=",
+            "value": 8
+          },
+          {
+            "field": "arena_grand_champion_save",
+            "op": ">=",
+            "value": 8
+          }
+        ]
+      },
+      "needs": [
+        "arena_grand_champion"
+      ],
+      "icon": "icons/oblivion/arena_grand_champion.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "db_murderer",
+      "title": "Murderer, Dark Brotherhood",
+      "tier": "silver",
+      "description": "Join the Dark Brotherhood.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "db_murderer",
+            "op": ">=",
+            "value": 0
+          },
+          {
+            "field": "db_murderer_save",
+            "op": ">=",
+            "value": 0
+          }
+        ]
+      },
+      "needs": [
+        "db_murderer"
+      ],
+      "icon": "icons/oblivion/db_murderer.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "db_slayer",
+      "title": "Slayer, Dark Brotherhood",
+      "tier": "silver",
+      "description": "Reached Slayer rank in the Dark Brotherhood.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "db_slayer",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "field": "db_slayer_save",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "db_slayer"
+      ],
+      "icon": "icons/oblivion/db_slayer.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "db_eliminator",
+      "title": "Eliminator, Dark Brotherhood",
+      "tier": "silver",
+      "description": "Reached Eliminator rank in the Dark Brotherhood.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "db_eliminator",
+            "op": ">=",
+            "value": 2
+          },
+          {
+            "field": "db_eliminator_save",
+            "op": ">=",
+            "value": 2
+          }
+        ]
+      },
+      "needs": [
+        "db_eliminator"
+      ],
+      "icon": "icons/oblivion/db_eliminator.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "db_assassin",
+      "title": "Assassin, Dark Brotherhood",
+      "tier": "gold",
+      "description": "Reached Assassin rank in the Dark Brotherhood.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "db_assassin",
+            "op": ">=",
+            "value": 3
+          },
+          {
+            "field": "db_assassin_save",
+            "op": ">=",
+            "value": 3
+          }
+        ]
+      },
+      "needs": [
+        "db_assassin"
+      ],
+      "icon": "icons/oblivion/db_assassin.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "db_silencer",
+      "title": "Silencer, Dark Brotherhood",
+      "tier": "gold",
+      "description": "Reached Silencer rank in the Dark Brotherhood.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "db_silencer",
+            "op": ">=",
+            "value": 5
+          },
+          {
+            "field": "db_silencer_save",
+            "op": ">=",
+            "value": 5
+          }
+        ]
+      },
+      "needs": [
+        "db_silencer"
+      ],
+      "icon": "icons/oblivion/db_silencer.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "db_speaker",
+      "title": "Speaker, Dark Brotherhood",
+      "tier": "gold",
+      "description": "Reached Speaker rank in the Dark Brotherhood.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "db_speaker",
+            "op": ">=",
+            "value": 6
+          },
+          {
+            "field": "db_speaker_save",
+            "op": ">=",
+            "value": 6
+          }
+        ]
+      },
+      "needs": [
+        "db_speaker"
+      ],
+      "icon": "icons/oblivion/db_speaker.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "db_listener",
+      "title": "Listener, Dark Brotherhood",
+      "tier": "diamond",
+      "description": "Completed the Dark Brotherhood Questline.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "db_listener",
+            "op": ">=",
+            "value": 7
+          },
+          {
+            "field": "db_listener_save",
+            "op": ">=",
+            "value": 7
+          }
+        ]
+      },
+      "needs": [
+        "db_listener"
+      ],
+      "icon": "icons/oblivion/db_listener.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "fg_associate",
+      "title": "Associate, Fighters Guild",
+      "tier": "silver",
+      "description": "Joined the Fighters Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "fg_associate",
+            "op": ">=",
+            "value": 0
+          },
+          {
+            "field": "fg_associate_save",
+            "op": ">=",
+            "value": 0
+          }
+        ]
+      },
+      "needs": [
+        "fg_associate"
+      ],
+      "icon": "icons/oblivion/fg_associate.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "fg_apprentice",
+      "title": "Apprentice, Fighters Guild",
+      "tier": "silver",
+      "description": "Reached Apprentice rank in the Fighters Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "fg_apprentice",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "field": "fg_apprentice_save",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "fg_apprentice"
+      ],
+      "icon": "icons/oblivion/fg_apprentice.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "fg_journeyman",
+      "title": "Journeyman, Fighters Guild",
+      "tier": "silver",
+      "description": "Reached Journeyman rank in the Fighters Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "fg_journeyman",
+            "op": ">=",
+            "value": 2
+          },
+          {
+            "field": "fg_journeyman_save",
+            "op": ">=",
+            "value": 2
+          }
+        ]
+      },
+      "needs": [
+        "fg_journeyman"
+      ],
+      "icon": "icons/oblivion/fg_journeyman.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "fg_swordsman",
+      "title": "Swordsman, Fighters Guild",
+      "tier": "silver",
+      "description": "Reached Swordsman rank in the Fighters Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "fg_swordsman",
+            "op": ">=",
+            "value": 3
+          },
+          {
+            "field": "fg_swordsman_save",
+            "op": ">=",
+            "value": 3
+          }
+        ]
+      },
+      "needs": [
+        "fg_swordsman"
+      ],
+      "icon": "icons/oblivion/fg_swordsman.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "fg_protector",
+      "title": "Protector, Fighters Guild",
+      "tier": "silver",
+      "description": "Reached Protector rank in the Fighters Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "fg_protector",
+            "op": ">=",
+            "value": 4
+          },
+          {
+            "field": "fg_protector_save",
+            "op": ">=",
+            "value": 4
+          }
+        ]
+      },
+      "needs": [
+        "fg_protector"
+      ],
+      "icon": "icons/oblivion/fg_protector.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "fg_defender",
+      "title": "Defender, Fighters Guild",
+      "tier": "gold",
+      "description": "Reached Defender rank in the Fighters Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "fg_defender",
+            "op": ">=",
+            "value": 5
+          },
+          {
+            "field": "fg_defender_save",
+            "op": ">=",
+            "value": 5
+          }
+        ]
+      },
+      "needs": [
+        "fg_defender"
+      ],
+      "icon": "icons/oblivion/fg_defender.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "fg_warder",
+      "title": "Warder, Fighters Guild",
+      "tier": "gold",
+      "description": "Reached Warder rank in the Fighters Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "fg_warder",
+            "op": ">=",
+            "value": 6
+          },
+          {
+            "field": "fg_warder_save",
+            "op": ">=",
+            "value": 6
+          }
+        ]
+      },
+      "needs": [
+        "fg_warder"
+      ],
+      "icon": "icons/oblivion/fg_warder.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "fg_guardian",
+      "title": "Guardian, Fighters Guild",
+      "tier": "gold",
+      "description": "Reached Guardian rank in the Fighters Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "fg_guardian",
+            "op": ">=",
+            "value": 7
+          },
+          {
+            "field": "fg_guardian_save",
+            "op": ">=",
+            "value": 7
+          }
+        ]
+      },
+      "needs": [
+        "fg_guardian"
+      ],
+      "icon": "icons/oblivion/fg_guardian.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "fg_champion",
+      "title": "Champion, Fighters Guild",
+      "tier": "gold",
+      "description": "Reached Champion rank in the Fighters Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "fg_champion",
+            "op": ">=",
+            "value": 8
+          },
+          {
+            "field": "fg_champion_save",
+            "op": ">=",
+            "value": 8
+          }
+        ]
+      },
+      "needs": [
+        "fg_champion"
+      ],
+      "icon": "icons/oblivion/fg_champion.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "fg_master",
+      "title": "Master, Fighters Guild",
+      "tier": "diamond",
+      "description": "Completed the Fighters Guild Questline.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "fg_master",
+            "op": ">=",
+            "value": 9
+          },
+          {
+            "field": "fg_master_save",
+            "op": ">=",
+            "value": 9
+          }
+        ]
+      },
+      "needs": [
+        "fg_master"
+      ],
+      "icon": "icons/oblivion/fg_master.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "mg_associate",
+      "title": "Associate, Mages Guild",
+      "tier": "silver",
+      "description": "Joined the Mages Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "mg_associate",
+            "op": ">=",
+            "value": 0
+          },
+          {
+            "field": "mg_associate_save",
+            "op": ">=",
+            "value": 0
+          }
+        ]
+      },
+      "needs": [
+        "mg_associate"
+      ],
+      "icon": "icons/oblivion/mg_associate.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "mg_apprentice",
+      "title": "Apprentice, Mages Guild",
+      "tier": "silver",
+      "description": "Reached Apprentice rank in the Mages Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "mg_apprentice",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "field": "mg_apprentice_save",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "mg_apprentice"
+      ],
+      "icon": "icons/oblivion/mg_apprentice.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "mg_journeyman",
+      "title": "Journeyman, Mages Guild",
+      "tier": "silver",
+      "description": "Reached Journeyman rank in the Mages Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "mg_journeyman",
+            "op": ">=",
+            "value": 2
+          },
+          {
+            "field": "mg_journeyman_save",
+            "op": ">=",
+            "value": 2
+          }
+        ]
+      },
+      "needs": [
+        "mg_journeyman"
+      ],
+      "icon": "icons/oblivion/mg_journeyman.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "mg_evoker",
+      "title": "Evoker, Mages Guild",
+      "tier": "silver",
+      "description": "Reached Evoker rank in the Mages Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "mg_evoker",
+            "op": ">=",
+            "value": 3
+          },
+          {
+            "field": "mg_evoker_save",
+            "op": ">=",
+            "value": 3
+          }
+        ]
+      },
+      "needs": [
+        "mg_evoker"
+      ],
+      "icon": "icons/oblivion/mg_evoker.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "mg_conjurer",
+      "title": "Conjurer, Mages Guild",
+      "tier": "silver",
+      "description": "Reached Conjurer rank in the Mages Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "mg_conjurer",
+            "op": ">=",
+            "value": 4
+          },
+          {
+            "field": "mg_conjurer_save",
+            "op": ">=",
+            "value": 4
+          }
+        ]
+      },
+      "needs": [
+        "mg_conjurer"
+      ],
+      "icon": "icons/oblivion/mg_conjurer.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "mg_magician",
+      "title": "Magician, Mages Guild",
+      "tier": "gold",
+      "description": "Reached Magician rank in the Mages Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "mg_magician",
+            "op": ">=",
+            "value": 5
+          },
+          {
+            "field": "mg_magician_save",
+            "op": ">=",
+            "value": 5
+          }
+        ]
+      },
+      "needs": [
+        "mg_magician"
+      ],
+      "icon": "icons/oblivion/mg_magician.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "mg_warlock",
+      "title": "Warlock, Mages Guild",
+      "tier": "gold",
+      "description": "Reached Warlock rank in the Mages Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "mg_warlock",
+            "op": ">=",
+            "value": 6
+          },
+          {
+            "field": "mg_warlock_save",
+            "op": ">=",
+            "value": 6
+          }
+        ]
+      },
+      "needs": [
+        "mg_warlock"
+      ],
+      "icon": "icons/oblivion/mg_warlock.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "mg_wizard",
+      "title": "Wizard, Mages Guild",
+      "tier": "gold",
+      "description": "Reached Wizard rank in the Mages Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "mg_wizard",
+            "op": ">=",
+            "value": 7
+          },
+          {
+            "field": "mg_wizard_save",
+            "op": ">=",
+            "value": 7
+          }
+        ]
+      },
+      "needs": [
+        "mg_wizard"
+      ],
+      "icon": "icons/oblivion/mg_wizard.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "mg_master_wizard",
+      "title": "Master-Wizard, Mages Guild",
+      "tier": "gold",
+      "description": "Reached Master-Wizard rank in the Mages Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "mg_master_wizard",
+            "op": ">=",
+            "value": 8
+          },
+          {
+            "field": "mg_master_wizard_save",
+            "op": ">=",
+            "value": 8
+          }
+        ]
+      },
+      "needs": [
+        "mg_master_wizard"
+      ],
+      "icon": "icons/oblivion/mg_master_wizard.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "mg_arch_mage",
+      "title": "Arch-Mage, Mages Guild",
+      "tier": "diamond",
+      "description": "Completed the Mages Guild Questline.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "mg_arch_mage",
+            "op": ">=",
+            "value": 9
+          },
+          {
+            "field": "mg_arch_mage_save",
+            "op": ">=",
+            "value": 9
+          }
+        ]
+      },
+      "needs": [
+        "mg_arch_mage"
+      ],
+      "icon": "icons/oblivion/mg_arch_mage.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "tg_pickpocket",
+      "title": "Pickpocket, Thieves Guild",
+      "tier": "silver",
+      "description": "Joined the Thieves Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "tg_pickpocket",
+            "op": ">=",
+            "value": 0
+          },
+          {
+            "field": "tg_pickpocket_save",
+            "op": ">=",
+            "value": 0
+          }
+        ]
+      },
+      "needs": [
+        "tg_pickpocket"
+      ],
+      "icon": "icons/oblivion/tg_pickpocket.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "tg_footpad",
+      "title": "Footpad, Thieves Guild",
+      "tier": "silver",
+      "description": "Reached Footpad rank in the Thieves Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "tg_footpad",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "field": "tg_footpad_save",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "tg_footpad"
+      ],
+      "icon": "icons/oblivion/tg_footpad.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "tg_bandit",
+      "title": "Bandit, Thieves Guild",
+      "tier": "silver",
+      "description": "Reached Bandit rank in the Thieves Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "tg_bandit",
+            "op": ">=",
+            "value": 2
+          },
+          {
+            "field": "tg_bandit_save",
+            "op": ">=",
+            "value": 2
+          }
+        ]
+      },
+      "needs": [
+        "tg_bandit"
+      ],
+      "icon": "icons/oblivion/tg_bandit.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "tg_prowler",
+      "title": "Prowler, Thieves Guild",
+      "tier": "silver",
+      "description": "Reached Prowler rank in the Thieves Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "tg_prowler",
+            "op": ">=",
+            "value": 3
+          },
+          {
+            "field": "tg_prowler_save",
+            "op": ">=",
+            "value": 3
+          }
+        ]
+      },
+      "needs": [
+        "tg_prowler"
+      ],
+      "icon": "icons/oblivion/tg_prowler.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "tg_cat_burglar",
+      "title": "Cat Burglar, Thieves Guild",
+      "tier": "gold",
+      "description": "Reached Cat Burglar rank in the Thieves Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "tg_cat_burglar",
+            "op": ">=",
+            "value": 4
+          },
+          {
+            "field": "tg_cat_burglar_save",
+            "op": ">=",
+            "value": 4
+          }
+        ]
+      },
+      "needs": [
+        "tg_cat_burglar"
+      ],
+      "icon": "icons/oblivion/tg_cat_burglar.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "tg_shadowfoot",
+      "title": "Shadowfoot, Thieves Guild",
+      "tier": "gold",
+      "description": "Reached Shadowfoot rank in the Thieves Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "tg_shadowfoot",
+            "op": ">=",
+            "value": 5
+          },
+          {
+            "field": "tg_shadowfoot_save",
+            "op": ">=",
+            "value": 5
+          }
+        ]
+      },
+      "needs": [
+        "tg_shadowfoot"
+      ],
+      "icon": "icons/oblivion/tg_shadowfoot.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "tg_master_thief",
+      "title": "Master Thief, Thieves Guild",
+      "tier": "gold",
+      "description": "Reached Master Thief rank in the Thieves Guild.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "tg_master_thief",
+            "op": ">=",
+            "value": 6
+          },
+          {
+            "field": "tg_master_thief_save",
+            "op": ">=",
+            "value": 6
+          }
+        ]
+      },
+      "needs": [
+        "tg_master_thief"
+      ],
+      "icon": "icons/oblivion/tg_master_thief.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "tg_gray_fox",
+      "title": "Guildmaster, Thieves Guild",
+      "tier": "diamond",
+      "description": "Completed the Thieves Guild Questline.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "tg_gray_fox",
+            "op": ">=",
+            "value": 7
+          },
+          {
+            "field": "tg_gray_fox_save",
+            "op": ">=",
+            "value": 7
+          }
+        ]
+      },
+      "needs": [
+        "tg_gray_fox"
+      ],
+      "icon": "icons/oblivion/tg_gray_fox.png",
+      "tags": [
+        "side"
+      ]
+    },
+    {
+      "id": "si_tourist",
+      "after": ["escaped_sewers"],
+      "title": "Tourist, Shivering Isles",
+      "tier": "silver",
+      "description": "Reached Tourist rank in the Court of Madness.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "si_tourist",
+            "op": ">=",
+            "value": 0
+          },
+          {
+            "field": "si_tourist_save",
+            "op": ">=",
+            "value": 0
+          }
+        ]
+      },
+      "needs": [
+        "si_tourist"
+      ],
+      "icon": "icons/oblivion/si_tourist.png",
+      "type": "progression",
+      "tags": [],
+      "group": "si"
+    },
+    {
+      "id": "si_aspirant",
+      "after": ["si_tourist"],
+      "title": "Aspirant, Shivering Isles",
+      "tier": "silver",
+      "description": "Reached Aspirant rank in the Court of Madness.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "si_aspirant",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "field": "si_aspirant_save",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "si_aspirant"
+      ],
+      "icon": "icons/oblivion/si_aspirant.png",
+      "type": "progression",
+      "tags": [],
+      "group": "si"
+    },
+    {
+      "id": "si_citizen",
+      "after": ["si_aspirant"],
+      "title": "Citizen, Shivering Isles",
+      "tier": "silver",
+      "description": "Reached Citizen rank in the Court of Madness.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "si_citizen",
+            "op": ">=",
+            "value": 2
+          },
+          {
+            "field": "si_citizen_save",
+            "op": ">=",
+            "value": 2
+          }
+        ]
+      },
+      "needs": [
+        "si_citizen"
+      ],
+      "icon": "icons/oblivion/si_citizen.png",
+      "type": "progression",
+      "tags": [],
+      "group": "si"
+    },
+    {
+      "id": "si_madman",
+      "after": ["si_citizen"],
+      "title": "Madman, Shivering Isles",
+      "tier": "gold",
+      "description": "Joined the courts of both Dukes of Madness (Understanding Madness).",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "si_madman",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "si_madman_save",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "si_madman"
+      ],
+      "icon": "icons/oblivion/si_madman.png",
+      "type": "progression",
+      "tags": [],
+      "group": "si"
+    },
+    {
+      "id": "si_honored_madman",
+      "after": ["si_madman"],
+      "title": "Honored Madman, Shivering Isles",
+      "tier": "gold",
+      "description": "Lit the Great Torch with the Flame of Agnon.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "si_honored_madman",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "si_honored_madman_save",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "si_honored_madman"
+      ],
+      "icon": "icons/oblivion/si_honored_madman.png",
+      "type": "progression",
+      "tags": [],
+      "group": "si"
+    },
+    {
+      "id": "si_duke_dementia",
+      "title": "Duke of Dementia, Shivering Isles",
+      "tier": "gold",
+      "description": "Became the Duke or Duchess of Dementia.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "si_duke_dementia",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "si_duke_dementia_save",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "si_duke_dementia"
+      ],
+      "icon": "icons/oblivion/si_duke_dementia.png",
+      "type": "missable",
+      "tags": [
+        "story",
+        "choice"
+      ],
+      "group": "si"
+    },
+    {
+      "id": "si_duke_mania",
+      "title": "Duke of Mania, Shivering Isles",
+      "tier": "gold",
+      "description": "Became the Duke or Duchess of Mania.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "si_duke_mania",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "si_duke_mania_save",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "si_duke_mania"
+      ],
+      "icon": "icons/oblivion/si_duke_mania.png",
+      "type": "missable",
+      "tags": [
+        "story",
+        "choice"
+      ],
+      "group": "si"
+    },
+    {
+      "id": "si_regent",
+      "after": ["si_honored_madman"],
+      "title": "Regent, Shivering Isles",
+      "tier": "gold",
+      "description": "Reached Regent rank in the Court of Madness.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "si_regent",
+            "op": ">=",
+            "value": 7
+          },
+          {
+            "field": "si_regent_save",
+            "op": ">=",
+            "value": 7
+          }
+        ]
+      },
+      "needs": [
+        "si_regent"
+      ],
+      "icon": "icons/oblivion/si_regent.png",
+      "type": "progression",
+      "tags": [],
+      "group": "si"
+    },
+    {
+      "id": "si_defender",
+      "after": ["si_honored_madman"],
+      "title": "Defender, Shivering Isles",
+      "tier": "gold",
+      "description": "Reached Defender of the Realm rank in the Court of Madness.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "si_defender",
+            "op": ">=",
+            "value": 8
+          },
+          {
+            "field": "si_defender_save",
+            "op": ">=",
+            "value": 8
+          }
+        ]
+      },
+      "needs": [
+        "si_defender"
+      ],
+      "icon": "icons/oblivion/si_defender.png",
+      "type": "progression",
+      "tags": [],
+      "group": "si"
+    },
+    {
+      "id": "si_madgod",
+      "after": ["si_regent", "si_defender"],
+      "title": "Madgod, Shivering Isles",
+      "tier": "diamond",
+      "description": "Completed the Shivering Isles questline.",
+      "origin": "Xbox 360 / Oblivion Remastered",
+      "condition": {
+        "any": [
+          {
+            "field": "si_madgod",
+            "op": ">=",
+            "value": 9
+          },
+          {
+            "field": "si_madgod_save",
+            "op": ">=",
+            "value": 9
+          }
+        ]
+      },
+      "needs": [
+        "si_madgod"
+      ],
+      "icon": "icons/oblivion/si_madgod.png",
+      "type": "win_condition",
+      "tags": [],
+      "group": "si"
+    },
+    {
+      "id": "kotn_pilgrim",
+      "after": ["escaped_sewers"],
+      "title": "Pilgrim, Knights of the Nine",
+      "tier": "silver",
+      "description": "Prayed at all nine Wayshrines of the Divines.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "any": [
+          {
+            "field": "kotn_pilgrim",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "kotn_pilgrim_save",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "kotn_pilgrim"
+      ],
+      "icon": "icons/oblivion/kotn_pilgrim.png",
+      "type": "progression",
+      "tags": [],
+      "group": "kotn"
+    },
+    {
+      "id": "kotn_knight_errant",
+      "after": ["kotn_pilgrim"],
+      "title": "Knight Errant, Knights of the Nine",
+      "tier": "silver",
+      "description": "Received Pelinal's vision after the pilgrimage and became a Knight Errant.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "any": [
+          {
+            "field": "kotn_knight_errant",
+            "op": ">=",
+            "value": 0
+          },
+          {
+            "field": "kotn_knight_errant_save",
+            "op": ">=",
+            "value": 0
+          }
+        ]
+      },
+      "needs": [
+        "kotn_knight_errant"
+      ],
+      "icon": "icons/oblivion/kotn_knight_errant.png",
+      "type": "progression",
+      "tags": [],
+      "group": "kotn"
+    },
+    {
+      "id": "kotn_helm",
+      "after": ["kotn_knight_errant"],
+      "title": "Helm of the Crusader",
+      "tier": "silver",
+      "description": "Recovered the Helm of the Crusader from Pelinal's shrine.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "any": [
+          {
+            "field": "kotn_helm",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "kotn_helm_save",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "kotn_helm"
+      ],
+      "icon": "icons/oblivion/kotn_helm.png",
+      "type": "progression",
+      "tags": [],
+      "group": "kotn"
+    },
+    {
+      "id": "kotn_cuirass",
+      "after": ["kotn_knight_errant"],
+      "title": "Cuirass of the Crusader",
+      "tier": "silver",
+      "description": "Recovered the Cuirass of the Crusader from the Priory's ghostly guardians.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "any": [
+          {
+            "field": "kotn_cuirass",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "kotn_cuirass_save",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "kotn_cuirass"
+      ],
+      "icon": "icons/oblivion/kotn_cuirass.png",
+      "type": "progression",
+      "tags": [],
+      "group": "kotn"
+    },
+    {
+      "id": "kotn_boots",
+      "after": ["kotn_knight_errant"],
+      "title": "Boots of the Crusader",
+      "tier": "silver",
+      "description": "Passed Kynareth's test in the Grove of Trials.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "any": [
+          {
+            "field": "kotn_boots",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "kotn_boots_save",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "kotn_boots"
+      ],
+      "icon": "icons/oblivion/kotn_boots.png",
+      "type": "progression",
+      "tags": [],
+      "group": "kotn"
+    },
+    {
+      "id": "kotn_mace",
+      "after": ["kotn_knight_errant"],
+      "title": "Mace of the Crusader",
+      "tier": "gold",
+      "description": "Walked the Path of the Righteous and recovered the Mace.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "any": [
+          {
+            "field": "kotn_mace",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "kotn_mace_save",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "kotn_mace"
+      ],
+      "icon": "icons/oblivion/kotn_mace.png",
+      "type": "progression",
+      "tags": [],
+      "group": "kotn"
+    },
+    {
+      "id": "kotn_shield",
+      "after": ["kotn_knight_errant"],
+      "title": "Shield of the Crusader",
+      "tier": "silver",
+      "description": "Recovered the Shield of the Crusader from Fort Bulwark.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "any": [
+          {
+            "field": "kotn_shield",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "kotn_shield_save",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "kotn_shield"
+      ],
+      "icon": "icons/oblivion/kotn_shield.png",
+      "type": "progression",
+      "tags": [],
+      "group": "kotn"
+    },
+    {
+      "id": "kotn_gauntlets",
+      "after": ["kotn_knight_errant"],
+      "title": "Gauntlets of the Crusader",
+      "tier": "gold",
+      "description": "Took Kellen's curse upon yourself and claimed the Gauntlets.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "any": [
+          {
+            "field": "kotn_gauntlets",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "kotn_gauntlets_save",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "kotn_gauntlets"
+      ],
+      "icon": "icons/oblivion/kotn_gauntlets.png",
+      "type": "progression",
+      "tags": [],
+      "group": "kotn"
+    },
+    {
+      "id": "kotn_sword",
+      "after": ["kotn_helm", "kotn_cuirass", "kotn_boots", "kotn_mace", "kotn_shield", "kotn_gauntlets"],
+      "title": "Sword of the Crusader",
+      "tier": "gold",
+      "description": "Reconsecrated the Sword and held all eight Relics of the Crusader.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "any": [
+          {
+            "field": "kotn_sword",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "kotn_sword_save",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "kotn_sword"
+      ],
+      "icon": "icons/oblivion/kotn_sword.png",
+      "type": "progression",
+      "tags": [],
+      "group": "kotn"
+    },
+    {
+      "id": "kotn_umaril",
+      "after": ["kotn_sword"],
+      "title": "Divine Crusader, Knights of the Nine",
+      "tier": "diamond",
+      "description": "Destroyed Umaril the Unfeathered.",
+      "origin": "Prism Achievers",
+      "condition": {
+        "any": [
+          {
+            "field": "kotn_umaril",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "kotn_umaril_save",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      },
+      "needs": [
+        "kotn_umaril"
+      ],
+      "icon": "icons/oblivion/kotn_umaril.png",
+      "type": "win_condition",
+      "tags": [],
+      "group": "kotn"
+    }
+  ],
+  "integrity": {
+    "steam_appids": [
+      22330,
+      22320
+    ],
+    "plugin_lists": [
+      "%LOCALAPPDATA%/Oblivion/Plugins.txt",
+      "{proton_local:22330}/Oblivion/Plugins.txt",
+      "{proton_local:22320}/Oblivion/Plugins.txt"
+    ],
+    "dll_dirs": [
+      "{steam_app:Oblivion}/Data/OBSE/Plugins"
+    ],
+    "file_paths": {
+      "exe": [
+        "{steam_app:Oblivion}/Oblivion.exe"
+      ]
+    },
+    "base_plugins": [
+      "Oblivion.esm",
+      "DLCShiveringIsles.esp",
+      "Knights.esp",
+      "DLCBattlehornCastle.esp",
+      "DLCFrostcrag.esp",
+      "DLCHorseArmor.esp",
+      "DLCMehrunesRazor.esp",
+      "DLCOrrery.esp",
+      "DLCSpellTomes.esp",
+      "DLCThievesDen.esp",
+      "DLCVileLair.esp"
+    ],
+    "allowed_plugins": [
+      "Unofficial Oblivion Patch.esp",
+      "Unofficial Oblivion DLC Patch.esp",
+      "Unofficial Shivering Isles Patch.esp",
+      "Oblivion Citadel Door Fix.esp",
+      "DLCHorseArmor - Unofficial Patch.esp",
+      "PrismAchievers.dll",
+      "EngineBugFixes.dll",
+      "OblivionDisplayTweaks.dll",
+      "MenuQue.dll"
+    ],
+    "cheat_plugins": [
+      "cheat",
+      "god ?mode",
+      "infinite",
+      "unlimited",
+      "no ?cost",
+      "free (spells|skills|training|items)",
+      "max(imum)? (stats|skills|level|attributes)",
+      "level ?up ?(boost|x\\d)",
+      "\\bxp ?x?\\d",
+      "one ?hit",
+      "money ?(mod|cheat|chest)",
+      "gold ?(chest|cheat)",
+      "instant (level|skill)",
+      "console ?(cheat|unlock)",
+      "unlock ?(all|everything)",
+      "quest ?(skip|complete)"
+    ],
+    "good_hashes": {}
+  }
+}

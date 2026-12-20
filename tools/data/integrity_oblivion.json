@@ -1,0 +1,30 @@
+{
+  "_about": "The \"integrity\" block for the Oblivion set (Steam GOTY Deluxe, app 22330; GOG too). tools/make_oblivion_set.py puts it into sets/oblivion.json. The app reads plugin_lists, dll_dirs and file_paths.",
+  "integrity": {
+    "steam_appids": [22330, 22320],
+    "plugin_lists": [
+      "%LOCALAPPDATA%/Oblivion/Plugins.txt",
+      "{proton_local:22330}/Oblivion/Plugins.txt",
+      "{proton_local:22320}/Oblivion/Plugins.txt"
+    ],
+    "dll_dirs": ["{steam_app:Oblivion}/Data/OBSE/Plugins"],
+    "file_paths": {"exe": ["{steam_app:Oblivion}/Oblivion.exe"]},
+    "base_plugins": [
+      "Oblivion.esm", "DLCShiveringIsles.esp", "Knights.esp", "DLCBattlehornCastle.esp", "DLCFrostcrag.esp",
+      "DLCHorseArmor.esp", "DLCMehrunesRazor.esp", "DLCOrrery.esp", "DLCSpellTomes.esp", "DLCThievesDen.esp",
+      "DLCVileLair.esp"
+    ],
+    "allowed_plugins": [
+      "Unofficial Oblivion Patch.esp", "Unofficial Oblivion DLC Patch.esp", "Unofficial Shivering Isles Patch.esp",
+      "Oblivion Citadel Door Fix.esp", "DLCHorseArmor - Unofficial Patch.esp",
+      "PrismAchievers.dll", "EngineBugFixes.dll", "OblivionDisplayTweaks.dll", "MenuQue.dll"
+    ],
+    "cheat_plugins": [
+      "cheat", "god ?mode", "infinite", "unlimited", "no ?cost", "free (spells|skills|training|items)",
+      "max(imum)? (stats|skills|level|attributes)", "level ?up ?(boost|x\\d)", "\\bxp ?x?\\d", "one ?hit",
+      "money ?(mod|cheat|chest)", "gold ?(chest|cheat)", "instant (level|skill)", "console ?(cheat|unlock)",
+      "unlock ?(all|everything)", "quest ?(skip|complete)"
+    ],
+    "good_hashes": {}
+  }
+}

@@ -1,0 +1,4 @@
+# For the tests and the GitHub check.
+-r requirements.txt
+pytest
+ruff

@@ -1,0 +1,80 @@
+# Runs on every push to main and on pull requests: the app's tests and lint, a guard that keeps art out of
+# this repository, and security scans.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"
+
+jobs:
+  app:
+    name: App (tests, lint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: 32-bit C compiler (the tests build small fake games)
+        run: sudo apt-get update -q && sudo apt-get install -y -q gcc-multilib
+      - name: Let the tests read a fake game's memory (Ubuntu only allows reading a program's own children)
+        run: sudo sysctl -w kernel.yama.ptrace_scope=0
+      - run: pip install -r requirements-dev.txt
+      - name: Lint (ruff.toml lists what it looks for)
+        run: ruff check .
+      - name: Tests
+        run: python -m pytest -q -p no:cacheprovider
+
+  no-art:
+    name: No art in the repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Pictures and sounds stay out (README.md)
+        run: |
+          found=$(git ls-files | grep -iE '\.(png|webp|jpe?g|gif|bmp|ico|svg|tiff?|psd|wav|ogg|mp3|flac|m4a|aac)$' || true)
+          if [ -n "$found" ]; then echo "Art was committed; it belongs in the website's repository:"; echo "$found"; exit 1; fi
+          echo "No pictures or sounds."
+
+  security:
+    name: Security (secrets, code, dependencies)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read   # gitleaks lists a pull request's commits
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0          # every commit: a secret committed once stays in the history
+      - name: Secrets in the code and its whole history (gitleaks)
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Known vulnerabilities in the app's Python packages (pip-audit)
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements.txt
+      - name: Risky code patterns (Semgrep; a report for now, it doesn't fail the check)
+        run: |
+          pip install semgrep
+          semgrep scan --config p/python --config p/javascript --metrics off --exclude build --exclude dist || true
