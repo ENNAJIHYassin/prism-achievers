@@ -102,5 +102,17 @@ class PackAssets(unittest.TestCase):
         self.assertEqual(out.stdout.strip(), "ok", out.stderr)
 
 
+class BuildScript(unittest.TestCase):
+    def test_every_data_file_is_packaged(self):
+        """PyInstaller only takes the .py files by itself: any other file in prism/ needs its --add-data line."""
+        bat = (ROOT / "packaging" / "build_app.bat").read_text(encoding="utf-8")
+        data = [p.relative_to(ROOT) for p in sorted((ROOT / "prism").rglob("*"))
+                if p.is_file() and p.suffix not in (".py", ".pyc")]
+        self.assertTrue(data)
+        for p in data:
+            src, folder = str(p).replace("/", "\\"), str(p.parent).replace("/", "\\")
+            self.assertIn(f'--add-data "{src};{folder}"', bat)
+
+
 if __name__ == "__main__":
     unittest.main()

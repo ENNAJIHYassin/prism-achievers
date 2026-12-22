@@ -2,6 +2,13 @@
  "_how": "What each app version added, newest first, shown on the Download page. tools/release.py adds the version it releases (from --notes, or the notes already here), dates it and uploads this list; versions above the one released stay private. Plain words: players read these.",
  "versions": [
   {
+   "version": "0.2.12",
+   "date": null,
+   "notes": [
+    "TrackMania Nations Forever: the installed app was missing its list of campaign tracks, so its achievements couldn't unlock. Now they do."
+   ]
+  },
+  {
    "version": "0.2.11",
    "date": "2026-12-20",
    "notes": [

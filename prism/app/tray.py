@@ -37,7 +37,7 @@ from prism.app import updater  # noqa: E402
 
 APP_NAME = "Prism Achievers"
 OLD_APP_NAMES = ("Achievement Tracker",)  # earlier names: their startup entries are moved over
-APP_VERSION = "0.2.11"         # shown in the tray menu; the installer takes its version from here
+APP_VERSION = "0.2.12"         # shown in the tray menu; the installer takes its version from here
 SINGLE_INSTANCE_PORT = 47825      # a local socket held while the app runs: one copy at a time
 SCAN_SECONDS = 3.0                # how often to look for a newly started game
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"

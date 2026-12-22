@@ -89,6 +89,9 @@ Type: filesandordirs; Name: "{userprograms}\{#OldAppName}"
 Type: files; Name: "{userdesktop}\{#OldAppName}.lnk"
 ; Steam window snapshots that versions up to 0.2.1 saved by mistake (the Steam panel's dump).
 Type: filesandordirs; Name: "{app}\_internal\test-output"
+; Where versions up to 0.2.11 kept the sets and the Steam panel (now in sets\ and prism\steam\).
+Type: filesandordirs; Name: "{app}\_internal\games"
+Type: files; Name: "{app}\_internal\steam_panel.js"
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\_internal\test-output"
