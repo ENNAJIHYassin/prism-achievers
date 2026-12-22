@@ -73,7 +73,9 @@ jobs:
       - name: Known vulnerabilities in the app's Python packages (pip-audit)
         run: |
           pip install pip-audit
-          pip-audit -r requirements.txt
+          # CVE-2026-137940: Pillow's ImageMath, which the app never uses, and no fixed release yet.
+          # Drop the ignore once Pillow ships a fix.
+          pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
       - name: Risky code patterns (Semgrep; a report for now, it doesn't fail the check)
         run: |
           pip install semgrep
