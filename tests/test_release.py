@@ -106,3 +106,66 @@ class CommitChangelog(unittest.TestCase):
         self.assertNotIn("changelog.json", status)
         self.assertTrue(release.commit_changelog("9.9.9", root))  # nothing new: fine
 
+    def test_commit_changelog_from_a_detached_submodule(self):
+        import subprocess
+        base = Path(tempfile.mkdtemp())
+        run = lambda *a, cwd: subprocess.run(["git", "-c", "protocol.file.allow=always", *a], cwd=cwd, check=True,
+                                             capture_output=True)
+        def repo(path, files):
+            path.mkdir()
+            run("init", "-q", "-b", "main", cwd=path)
+            for k, v in (("user.name", "T"), ("user.email", "t@example.com")):
+                run("config", k, v, cwd=path)
+            for name, text in files.items():
+                (path / name).write_text(text)
+            run("add", ".", cwd=path)
+            run("commit", "-q", "-m", "start", cwd=path)
+            run("config", "receive.denyCurrentBranch", "ignore", cwd=path)
+        repo(base / "app-origin", {"changelog.json": "{}"})
+        repo(base / "site-origin", {"README.md": "site"})
+        site = base / "site"
+        run("clone", "-q", str(base / "site-origin"), str(site), cwd=base)
+        run("submodule", "add", "-q", str(base / "app-origin"), "app", cwd=site)
+        for k, v in (("user.name", "T"), ("user.email", "t@example.com")):
+            run("config", k, v, cwd=site)
+            run("config", k, v, cwd=site / "app")
+        run("commit", "-q", "-m", "app", cwd=site)
+        run("push", "-q", "origin", "main", cwd=site)
+        app = site / "app"
+        run("checkout", "-q", "--detach", cwd=app)                       # how a submodule checkout looks
+        (app / "changelog.json").write_text('{"versions": []}')
+        self.assertTrue(release.commit_changelog("9.9.9", app))
+        last = lambda cwd, ref: subprocess.run(["git", "log", "-1", "--format=%s", ref], cwd=cwd, capture_output=True,
+                                               text=True).stdout.strip()
+        self.assertEqual(last(base / "app-origin", "main"), "Release 9.9.9")
+        self.assertEqual(last(base / "site-origin", "main"), "app: Release 9.9.9")
+        self.assertEqual(last(app, "main"), "Release 9.9.9")
+
+    def test_commit_changelog_keeps_unpublished_work_on_main_and_retries_a_failed_push(self):
+        import subprocess
+        base = Path(tempfile.mkdtemp())
+        run = lambda *a, cwd: subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True)
+        origin, app = base / "origin", base / "app"
+        origin.mkdir()
+        run("init", "-q", "--bare", "-b", "main", cwd=origin)
+        run("clone", "-q", str(origin), str(app), cwd=base)
+        for k, v in (("user.name", "T"), ("user.email", "t@example.com")):
+            run("config", k, v, cwd=app)
+        (app / "changelog.json").write_text("{}")
+        run("add", ".", cwd=app)
+        run("commit", "-q", "-m", "start", cwd=app)
+        run("push", "-q", "origin", "main", cwd=app)
+        (app / "work.py").write_text("x = 1")
+        run("add", "work.py", cwd=app)
+        run("commit", "-q", "-m", "work in progress", cwd=app)          # on main, not pushed
+        run("checkout", "-q", "--detach", "HEAD~1", cwd=app)
+        (app / "changelog.json").write_text('{"versions": []}')
+        run("remote", "set-url", "origin", str(base / "nowhere"), cwd=app)
+        self.assertFalse(release.commit_changelog("9.9.9", app))         # the push fails: said so
+        run("remote", "set-url", "origin", str(origin), cwd=app)
+        self.assertTrue(release.commit_changelog("9.9.9", app))          # again: pushes the commit made before
+        last = lambda ref, cwd: subprocess.run(["git", "log", "-1", "--format=%s", ref], cwd=cwd, capture_output=True,
+                                               text=True).stdout.strip()
+        self.assertEqual(last("main", origin), "Release 9.9.9")
+        self.assertEqual(last("main", app), "work in progress")         # local main kept its own commit
+

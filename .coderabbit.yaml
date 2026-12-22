@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  auto_review:
+    enabled: true
+    drafts: false
+  path_filters:
+    - "!sets/*.json"
+    - "!prism/readers/trackmania_campaign.json"
+    - "!tools/data/**"
+    - "!tests/data/**"
+    - "!changelog.json"
+    - "!LICENSE"
+  path_instructions:
+    - path: "prism/readers/**"
+      instructions: >-
+        Game readers watch a running game or its save files and must stay read-only: they never write to game
+        memory, game files or saves. Flag anything that opens a process with write access or writes under a game's
+        folder. Readers run every second on players' PCs, so flag avoidable work in hot loops.
+    - path: "prism/core/memreader.py"
+      instructions: >-
+        Reads another process's memory on Windows and Linux. Check handle and fd cleanup, 32/64-bit pointer sizes,
+        and that failures degrade quietly instead of crashing the tray app.
+    - path: "prism/app/{updater,release_sig,release_key}.py"
+      instructions: >-
+        Updates are verified with an Ed25519 signature over the version, file name, sha256 and size, before the
+        download and again before installing. Treat any path that could install an unsigned or mismatched file as
+        a serious issue.
+    - path: "packaging/**"
+      instructions: >-
+        Windows build and release scripts. The private signing key lives outside the repository and must never be
+        read into logs, committed or uploaded.
+    - path: "**/*.py"
+      instructions: >-
+        Python 3.13, linted with ruff (settings in pyproject.toml). The app must start with no art present: images
+        and sounds are never committed to this repository.
+chat:
+  auto_reply: true
