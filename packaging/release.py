@@ -14,7 +14,7 @@ size, notes, published}) last, so the app never sees a release whose installer i
 website's Download button then points at it too.
 
 The notes live in changelog.json in the project: --notes replaces this version's, or write them there
-first and leave --notes out. The release dates the entry, then commits and pushes changelog.json.
+first and leave --notes out. The release dates the entry, then commits and pushes changelog.json to main.
 
 One-time setup: npx wrangler login, then npx wrangler r2 bucket create prism-achievers-downloads
 To bump the version: APP_VERSION in prism/app/tray.py, rebuild, then run this.
@@ -210,19 +210,47 @@ def main(argv=None) -> int:
 
 
 def commit_changelog(version: str, root: Path = ROOT) -> bool:
-    """Commits and pushes the dated changelog.json, so there's nothing left to do by hand. Only that file: anything
-    else changed in the project is left alone. If git isn't there or the push fails, says what to run instead."""
-    def git(*a):
-        return subprocess.run(["git", *a], cwd=root, capture_output=True, text=True)
+    """Commits the dated changelog.json and pushes it to main, so there's nothing left to do by hand. Only that file:
+    anything else changed in the project is left alone. Works on a detached checkout too (the app as the website
+    repository's submodule), then moves the website's pointer to the new commit. If git isn't there or a push fails,
+    says what to run instead."""
+    def git(*a, cwd=root):
+        return subprocess.run(["git", *a], cwd=cwd, capture_output=True, text=True)
     try:
         if not git("status", "--porcelain", "--", "changelog.json").stdout.strip():
             return True                                  # nothing to commit
         ok = (git("commit", "-m", f"Release {version}", "--", "changelog.json").returncode == 0
-              and git("push").returncode == 0)
+              and git("push", "origin", "HEAD:main").returncode == 0)
+        if ok and git("symbolic-ref", "-q", "HEAD").returncode != 0 and git("rev-parse", "-q", "--verify",
+                                                                          "refs/heads/main").returncode == 0:
+            git("branch", "-f", "main", "HEAD")          # keep the local main in step with what was pushed
     except OSError:
         ok = False
     print("changelog.json committed and pushed." if ok
-          else f'Commit changelog.json yourself: git commit -m "Release {version}" changelog.json, then git push')
+          else f'Commit changelog.json yourself: git commit -m "Release {version}" changelog.json, '
+               "then git push origin HEAD:main")
+    if ok:
+        bump_parent(version, root)
+    return ok
+
+
+def bump_parent(version: str, root: Path = ROOT) -> bool:
+    """When the app is a submodule of another repository, commits and pushes its new pointer there (only that)."""
+    parent = root.parent
+    if not (parent / ".gitmodules").is_file() or not (root / ".git").is_file():
+        return False
+    def git(*a):
+        return subprocess.run(["git", *a], cwd=parent, capture_output=True, text=True)
+    name = root.name
+    try:
+        if not git("status", "--porcelain", "--", name).stdout.strip():
+            return True
+        ok = (git("commit", "-m", f"{name}: Release {version}", "--", name).returncode == 0
+              and git("push").returncode == 0)
+    except OSError:
+        ok = False
+    print(f"{parent.name} now points at the release." if ok
+          else f'In {parent}: git commit -m "{name}: Release {version}" {name}, then git push')
     return ok
 
 
