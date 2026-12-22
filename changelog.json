@@ -3,7 +3,7 @@
  "versions": [
   {
    "version": "0.2.12",
-   "date": null,
+   "date": "2026-12-22",
    "notes": [
     "TrackMania Nations Forever: the installed app was missing its list of campaign tracks, so its achievements couldn't unlock. Now they do."
    ]
