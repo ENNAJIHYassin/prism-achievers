@@ -259,6 +259,45 @@ def find_value(path: Path, name: str) -> None:
     if progress.exists() and not tracker._has_route(f) and yes("You already found candidates for it. Go straight to the restart test?", True):
         args.validate = True
     _run(tracker.cmd_hunt, args)
+    if tracker._has_route(setfile.load(path)["fields"][name]):
+        _note_version(path)
+
+
+def _program_now(game: dict) -> str | None:
+    """The running game's program, or None."""
+    names, proc = game["process"]["names"], None
+    try:
+        pid = memreader.find_process(names)
+        if not pid:
+            return None
+        proc = memreader.open_process(pid, int(game["process"].get("pointer_size", 8)))
+        return tracker.running_program(proc, names)
+    except (OSError, PermissionError, memreader.ProcessGone):
+        return None
+    finally:
+        if proc:
+            proc.close()
+
+
+def _note_version(path: Path) -> None:
+    """The first value found says which version of the game the set is for. On another one, only a live test adds it."""
+    data = setfile.load(path)
+    program = _program_now(data)
+    mark = tracker.program_fingerprint(program)
+    if not mark:
+        return
+    versions = data["process"].setdefault("versions", {})
+    if not versions:
+        versions[mark] = setfile.version_label(program)
+        setfile.save(path, data)
+        print(f"  This set is for this version of the game: {versions[mark]}.")
+    elif mark not in versions:
+        print("  Careful: this is another version of the game than the one the set was made with. Test it live here to add it.")
+
+
+def _on_any_version(game: dict) -> dict:
+    """The set maker reads whatever version is running: testing on a new one is how it gets added."""
+    return {**game, "process": {k: v for k, v in game["process"].items() if k != "versions"}}
 
 
 def _run(command, args) -> None:
@@ -297,6 +336,8 @@ def values_menu(path: Path) -> None:
                 live_values(path)
             elif i == len(names) + 2:
                 _run(tracker.cmd_locate, argparse.Namespace(game=path.stem, save_dir=None))
+                if any(f.get("offsets") for f in setfile.load(path)["fields"].values()):
+                    _note_version(path)
             else:
                 one_value(path, names[i])
         except Back:
@@ -334,7 +375,7 @@ def one_value(path: Path, name: str) -> None:
 
 def live_values(path: Path) -> None:
     """Every value as it changes, to see that each one follows the game."""
-    game = tracker.load_game(path.stem)
+    game = _on_any_version(tracker.load_game(path.stem))
     if not any(tracker._has_route(f) for f in game["fields"].values() if f.get("src") == "memory"):
         print("  No value has been found yet.")
         return
@@ -521,7 +562,7 @@ def test_live(path: Path) -> None:
     if not any(a.get("condition") for a in raw["achievements"]):
         print("  No achievement has a rule yet.")
         return
-    game = tracker.load_game(path.stem)
+    game = _on_any_version(tracker.load_game(path.stem))
     if not tracker.LiveGame(game).enabled and not game.get("sources"):
         print("  The set has no values to read yet.")
         return
@@ -536,12 +577,7 @@ def test_live(path: Path) -> None:
     def watch(st, got, unlocks):
         if rec.data["program"] is None and st.memory:
             rec.data["program"] = {}
-            proc = None
-            with contextlib.suppress(OSError, PermissionError, ValueError, StopIteration):
-                proc = memreader.open_process(memreader.find_process(game["process"]["names"]), 8)
-                rec.set_program(next(p for p in (proc.module_path(n) for n in game["process"]["names"]) if p))
-            if proc:
-                proc.close()
+            rec.set_program(_program_now(game))
         rec(st, got, unlocks)
     try:
         tracker.run_tracker(game, None, notify_user=True, until_closed=True, uploader=NoUploads(), observer=watch)
@@ -557,8 +593,24 @@ def test_live(path: Path) -> None:
     print(f"  {rec.data['seconds'] / 60:.0f} minutes, {live} achievement(s) unlocked live.")
     if never:
         print(f"  Never seen this time: {', '.join(never)}")
+    if live:
+        _add_version(path, rec.data["program"] or {})
     done = _tested(path, raw)
     print(f"  Tested so far: {sum(done.values())} of {len(done)}.")
+
+
+def _add_version(path: Path, program: dict) -> None:
+    """After a test where something unlocked live: does the set list this version of the game?"""
+    data = setfile.load(path)
+    versions, mark = data["process"].get("versions") or {}, program.get("sha256")
+    if not mark or mark in versions:
+        return
+    if versions and not yes(f"This is a version of the game the set doesn't list yet ({program['version']}).\n"
+                            "Did everything behave as it should? Add it to the set"):
+        return
+    data["process"]["versions"] = {**versions, mark: program["version"]}
+    setfile.save(path, data)
+    print(f"  Added this version of the game to the set: {program['version']}.")
 
 
 def show_check(path: Path) -> bool:

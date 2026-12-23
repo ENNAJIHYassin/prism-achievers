@@ -87,6 +87,17 @@ def pointer_size(program: Path) -> int | None:
     return {0x14C: 4, 0x8664: 8, 0xAA64: 8}.get(struct.unpack_from("<H", pe, 4)[0])
 
 
+def version_label(program: str | Path) -> str:
+    """How a version of the game is named in the set file, for people: "POP.exe, 3.1 MB, Steam"."""
+    p = Path(program)
+    shop = "Steam" if "steamapps" in str(p).lower() else "GOG" if "gog" in str(p).lower() else "not from Steam"
+    try:
+        size = f"{p.stat().st_size / 1e6:.1f} MB"
+    except OSError:
+        size = "?"
+    return f"{p.name}, {size}, {shop}"
+
+
 def new_set(name: str, program: str, bits: int, appid: int | None, origin: dict) -> dict:
     return {"id": slug(name), "name": name, "dev": True, "set_origin": origin,
             **({"steam_appid": appid} if appid else {}),
@@ -313,6 +324,11 @@ def check(game: dict, file_name: str | None = None) -> tuple[list[str], list[str
         tips.append(f"{names[0]} is a name many games use: the app could mistake another game for this one")
     if names and proc.get("pointer_size", 8) not in (4, 8):
         bad.append("the game must be 32-bit (4) or 64-bit (8)")
+    versions = proc.get("versions")
+    if versions is not None and (not isinstance(versions, dict)
+                                 or not all(isinstance(v, str) and re.fullmatch(r"[0-9a-f]{64}", v) for v in versions)):
+        bad.append("the tested versions of the game aren't written properly")
+        versions = None
     for k in ("fields", "achievements"):
         if not isinstance(game.get(k), dict if k == "fields" else list):
             bad.append(f"the set has no \"{k}\"")
@@ -398,6 +414,8 @@ def check(game: dict, file_name: str | None = None) -> tuple[list[str], list[str
                 bad.append(f"value {n}: hasn't been found in the game yet")
             elif f.get("offsets") and not f.get("verified"):
                 tips.append(f"value {n}: hasn't passed the restart test")
+        if not versions and any(game["fields"][n].get("offsets") and not game["fields"][n].get("only_versions") for n in used):
+            bad.append("the set doesn't say which version of the game it works on: test it live once, and it's added")
         for n in sorted(set(game["fields"]) - used):
             tips.append(f"value {n}: no achievement uses it")
     return bad, tips

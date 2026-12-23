@@ -29,7 +29,7 @@ except ImportError:
 
 GOOD = {
     "id": "old_game", "name": "Old Game", "dev": True, "steam_appid": 10, "set_origin": {"kind": "original"},
-    "process": {"names": ["old.exe"], "pointer_size": 4},
+    "process": {"names": ["old.exe"], "pointer_size": 4, "versions": {"a" * 64: "old.exe, 2.0 MB, Steam"}},
     "fields": {"chapter": {"src": "memory", "module": "old.exe", "offsets": ["0x10", "0x4"], "type": "i32", "verified": True},
                "kills": {"src": "memory", "module": "old.exe", "offsets": ["0x10", "0x8"], "type": "i32", "verified": True},
                "all_kills": {"src": "counter", "from": "kills", "verified": True}},
@@ -92,6 +92,7 @@ class Checking(unittest.TestCase):
             (lambda g: g.update(sources={"s": {"format": "ini", "file": "../../secrets.ini"}}), "inside the save folder"),
             (lambda g: g.update(sources={"s": {"format": "ini", "file": "C:\\x.ini"}}), "inside the save folder"),
             (lambda g: g.update(layout={"objects": {"o": {"checks": [{"fields": ["chapter"], "expr": "exit()"}]}}}), "formula"),
+            (lambda g: g["process"].pop("versions"), "which version"), (lambda g: g["process"].update(versions={"x": "y"}), "tested versions"),
             (lambda g: g.update(achievements=[]), "no achievements"), (lambda g: g.pop("fields"), "no \"fields\""),
         ]
         for change, text in cases:
@@ -159,6 +160,72 @@ class Reports(unittest.TestCase):
         g = copy.deepcopy(GOOD)
         g["fields"]["chapter"]["offsets"] = ["0x20"]
         self.assertFalse(report.tested(g, [saved])["start"])
+
+
+def rep_mark(folder):
+    return json.loads(next((folder / "reports").glob("*.json")).read_text())["program"]["sha256"]
+
+
+@unittest.skipUnless(sys.platform.startswith("linux") and shutil.which("gcc") and HAVE_NUMPY, "needs Linux, gcc and numpy")
+class Versions(unittest.TestCase):
+    """A set's memory routes are only used on the versions of the game it lists."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.folder = Path(self.tmp.name)
+        self.exe = self.folder / "fake_game"
+        subprocess.run(["gcc", "-O0", "-o", str(self.exe), str(HERE / "native" / "fake_game.c")], check=True)
+        self.p = subprocess.Popen([str(self.exe)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.p.stdout.readline()
+        self.addCleanup(lambda: (self.p.kill(), self.p.wait()))
+
+    def game(self, **process):
+        return {"id": "fake", "name": "Fake Game", "process": {"names": ["fake_game"], "pointer_size": 8, **process},
+                "fields": {"squad": {"src": "memory", "module": "fake_game", "offsets": ["0x4010", "0x10", "0x8"],
+                                     "type": "i32", "verified": True}},
+                "achievements": [{"id": "one", "title": "One", "description": "d", "tier": "silver", "points": 5,
+                                  "condition": {"field": "squad", "op": ">=", "value": 1}}]}
+
+    def read(self, **process):
+        live = tracker.LiveGame(self.game(**process))
+        with contextlib.redirect_stdout(io.StringIO()):
+            live.try_attach(force=True)
+            self.addCleanup(live.detach)
+            return live.read_fields()["squad"]
+
+    def test_only_listed_versions_are_read(self):
+        mark = tracker.program_fingerprint(self.exe)
+        self.assertEqual(self.read(), 1)                                  # a set that lists none: as before
+        self.assertEqual(self.read(versions={mark: "this one"}), 1)
+        self.assertIsNone(self.read(versions={"0" * 64: "another"}))
+
+    def run_tracker(self, **process):
+        said, cards = [], []
+        with mock.patch.object(tracker, "data_dir", return_value=self.folder), mock.patch.object(tracker, "NOTIFY", said.append), \
+             mock.patch.object(tracker, "start_popup", return_value=False), \
+             mock.patch.object(tracker, "show_tracking", side_effect=lambda *_: cards.append(1)), \
+             mock.patch.object(tracker, "show_popup", return_value=True), contextlib.redirect_stdout(io.StringIO()):
+            tracker.run_tracker(self.game(**process), None, notify_user=True, max_seconds=1.2, uploader=make_set.NoUploads())
+            return said, cards, tracker.load_unlocks("fake")
+
+    def test_the_player_is_told_once_and_nothing_unlocks(self):
+        said, cards, unlocks = self.run_tracker(versions={"0" * 64: "another"})
+        self.assertEqual((len(said), cards, unlocks), (1, [], {}))
+        self.assertIn("isn't supported yet", said[0])
+
+    def test_the_now_tracking_card_shows_once(self):
+        said, cards, _ = self.run_tracker()
+        self.assertEqual((said, cards), ([], [1]))
+
+    def test_a_live_test_adds_a_version_only_when_asked(self):
+        path = self.folder / "old_game.json"
+        new = {"name": "old.exe", "sha256": "b" * 64, "version": "old.exe, 2.1 MB, GOG"}
+        for answer, count in (("n", 1), ("y", 2)):
+            path.write_text(json.dumps(GOOD))
+            with mock.patch.object(tracker, "ask", return_value=answer), contextlib.redirect_stdout(io.StringIO()):
+                make_set._add_version(path, new)
+            self.assertEqual(len(json.loads(path.read_text())["process"]["versions"]), count)
 
 
 @unittest.skipUnless(sys.platform.startswith("linux") and shutil.which("gcc") and HAVE_NUMPY, "needs Linux, gcc and numpy")
@@ -242,7 +309,10 @@ class WholeWalk(unittest.TestCase):
         text = out.getvalue()
         self.assertEqual(list(menu), [], text[-3000:])
         data = json.loads((folder / "fake_game.json").read_text())
-        self.assertEqual(data["process"], {"names": ["fake_game"], "pointer_size": 8})
+        mark = tracker.program_fingerprint(exe)
+        self.assertEqual({k: data["process"][k] for k in ("names", "pointer_size")}, {"names": ["fake_game"], "pointer_size": 8})
+        self.assertEqual(list(data["process"]["versions"]), [mark])
+        self.assertEqual(rep_mark(folder), mark)
         self.assertTrue(data["fields"]["squad_size"]["verified"], text[-3000:])
         self.assertEqual(data["achievements"][0]["needs"], ["squad_size"])
         self.assertEqual(data["achievements"][0]["type"], "win_condition")

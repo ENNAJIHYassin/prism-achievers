@@ -60,7 +60,8 @@ in `prism/app/release_key.py`.
 
 The set maker walks you through it, for a game you own: `python -m prism make-set` (Windows:
 `scripts\make_set.bat`). It writes the achievements, finds the values their rules need in the running game,
-tests them live while you play, checks for mistakes, and packs the set with its test reports. Your sets are kept
+tests them live while you play, checks for mistakes, and packs the set with its test reports. The set lists the
+versions of the game it was tested on, and the app reads the game's memory only on those. Your sets are kept
 in `Documents/Prism Achievers sets`, not in this project. It works for games whose values can be found that way;
 others need a reader of their own, like those in `prism/readers/`.
 

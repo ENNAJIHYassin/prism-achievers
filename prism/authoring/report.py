@@ -80,11 +80,9 @@ class Recorder:
 
     def set_program(self, path: str | None) -> None:
         """The game's .exe: its name, and its SHA-256 so everyone knows which version was tested."""
-        try:
-            data = Path(path).read_bytes()
-        except (OSError, TypeError):
-            return
-        self.data["program"] = {"name": Path(path).name, "sha256": hashlib.sha256(data).hexdigest()}
+        print_ = tracker.program_fingerprint(path)
+        if print_:
+            self.data["program"] = {"name": Path(path).name, "sha256": print_, "version": setfile.version_label(path)}
 
     def save(self) -> None:
         self._saved_at = self._now()

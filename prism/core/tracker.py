@@ -30,6 +30,7 @@ from __future__ import annotations
 from prism.core.tiers import NAMES as TIER_NAMES, POINTS as TIER_POINTS, tier_for, points_for  # Silver 5, Gold 15, Diamond 45, Master 100
 import argparse
 import configparser
+import hashlib
 import json
 import os
 import platform
@@ -341,6 +342,29 @@ def save_signature(game: dict, save_dir: Path | None) -> tuple:
 # Reading live memory
 # --------------------------------------------------------------------------
 
+_FINGERPRINTS: dict[tuple, str] = {}
+
+
+def program_fingerprint(path: str | Path | None) -> str | None:
+    """The SHA-256 of a game's program: the same for everyone with the same version of the game."""
+    try:
+        st = os.stat(path)
+        key = (str(path), st.st_size, st.st_mtime_ns)
+        if key not in _FINGERPRINTS:
+            h = hashlib.sha256()
+            with open(path, "rb") as f:
+                while chunk := f.read(1 << 20):
+                    h.update(chunk)
+            _FINGERPRINTS[key] = h.hexdigest()
+        return _FINGERPRINTS[key]
+    except (OSError, TypeError, ValueError):
+        return None
+
+
+def running_program(proc, names: list[str]) -> str | None:
+    """Where the running game's program is on disk."""
+    return next((p for p in (proc.module_path(n) for n in names) if p), None)
+
 def parse_int(v) -> int:
     return int(v, 0) if isinstance(v, str) else int(v)
 
@@ -355,6 +379,7 @@ class LiveGame:
         self.proc = None
         self._next_scan = 0.0
         self._started = time.monotonic()
+        self.other_version = False       # attached to a version the set wasn't tested on (see _is_other_version)
         # A new game session: a new process, a save loaded from the main menu, or (Fallout) a save
         # loaded in game. The run loop treats what the first reads of a session show as imported.
         self.session = 0
@@ -408,10 +433,21 @@ class LiveGame:
         self.proc = memreader.open_process(pid, int(self.spec.get("pointer_size", 8)))
         self.session += 1
         self._in_game = False
+        self.other_version = self._is_other_version()
         print(f"[{datetime.now():%H:%M:%S}] Attached to {self.game['name']} (pid {pid}), "
               f"checking every {POLL_SECONDS:g}s, read-only.", flush=True)
+        if self.other_version:
+            print("  This isn't a version of the game the set was tested on, so its live values aren't read.", flush=True)
         self._setup_engine()
         return True
+
+    def _is_other_version(self) -> bool:
+        """A set can list the versions of the game's program its memory routes were tested on ("versions" in
+        "process"). On any other one a route may lead to the wrong place, so nothing is read there."""
+        known = self.spec.get("versions")
+        if not known:
+            return False
+        return program_fingerprint(running_program(self.proc, self.spec["names"])) not in known
 
     def _setup_engine(self) -> None:
         """GameMaker games: identify the version from data.win and load its room names. Oblivion:
@@ -487,6 +523,8 @@ class LiveGame:
         if not memreader.process_alive(self.proc.pid):   # reads of a closed game can fail quietly
             self.detach()
             return None
+        if getattr(self, "other_version", False):
+            return dict.fromkeys(self.mem_fields)
         values = {}
         xiii = getattr(self, "xiii", None)
         if xiii is not None:              # the XIII engine's own errors, each once (it never raises)
@@ -1454,10 +1492,15 @@ def run_tracker(game: dict, save_override: str | None, notify_user: bool,
                 print("Carrying on with the game's files only.", flush=True)
             # Attached counts at once, before the first read: a game closing right then (seen live: the
             # app found Undertale again while it was shutting down) still ends this run.
+            first_seen = live.attached and not was_attached
             was_attached = was_attached or live.attached
             mem = live.read_fields() if live.enabled else None
-            if live.attached and not was_attached and notify_user:
-                show_tracking(game, unlocks)       # before any unlock popups from this first tick
+            if first_seen and live.attached and notify_user:
+                if live.other_version and NOTIFY:
+                    NOTIFY(f"This version of {game['name']} isn't supported yet, so its achievements may not unlock. "
+                           "Tell the Prism Achievers team which one you have (Steam, GOG, language).")
+                else:
+                    show_tracking(game, unlocks)   # before any unlock popups from this first tick
         if live.enabled and live.session != mem_session:
             # A new process or a loaded save: what it shows at first was done before, not now.
             mem_session = live.session
