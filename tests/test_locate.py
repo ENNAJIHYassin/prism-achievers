@@ -4,6 +4,8 @@
 Run: python -m unittest test_locate -v   (Linux, needs gcc with -m32 and numpy)
 """
 
+import contextlib
+import io
 import json
 import shutil
 import subprocess
@@ -237,6 +239,18 @@ class LocateTests(unittest.TestCase):
         live.detach()
         self.assertEqual((vals["max_hp"], vals["weapon"]), (100.0, 4))
         self.assertLess(vals["player_hp"], 100.0)
+
+
+class Readout(unittest.TestCase):
+    def test_an_unreadable_flag_is_shown_not_counted(self):
+        vals = {"kills": 3, "bridge_flag": 1, "tower_flag": 0, "gate_flag": None}
+        out = io.StringIO()
+        with mock.patch("prism.authoring.locate.field_paths", return_value={}), \
+             mock.patch("prism.authoring.locate.read_all", return_value=vals), \
+             contextlib.redirect_stdout(out):
+            tracker._show_readout(None, {}, None)
+        self.assertRegex(out.getvalue(), r"gate_flag\s+None")
+        self.assertIn("objectives done: 1 of 2 (bridge_flag)", out.getvalue())
 
 
 if __name__ == "__main__":

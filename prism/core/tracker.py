@@ -2130,15 +2130,15 @@ def _show_readout(proc, layout, path, limit=None):
     vals = locate.read_all(proc, fp)
     shown = 0
     for name, v in vals.items():
-        if name.endswith("_flag"):
-            continue  # objective flags: summarised below
+        if name.endswith("_flag") and v is not None:
+            continue  # objective flags: summarised below (one that can't be read shows as None)
         if isinstance(v, float):
             v = round(v, 2)
         if name == "level_id" and isinstance(v, int):
             v = f"{v} ('{v.to_bytes(4, 'little').decode('ascii', 'replace')}')"
         print(f"    {name:<22} {v}")
         shown += 1
-    flags = [k for k in vals if k.endswith("_flag")]
+    flags = [k for k in vals if k.endswith("_flag") and vals[k] is not None]
     done = [k for k in flags if vals[k] == 1]
     if flags:
         print(f"    objectives done: {len(done)} of {len(flags)}" + (f" ({', '.join(done[:6])})" if done else ""))
