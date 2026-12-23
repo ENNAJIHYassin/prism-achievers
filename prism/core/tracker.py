@@ -45,6 +45,7 @@ from pathlib import Path
 
 from prism.core import memreader
 from prism.core import order
+from prism.core import safe_expr
 
 from prism import paths as where  # noqa: E402   (not `paths`: the hunt code uses that name)
 
@@ -619,7 +620,7 @@ class LiveGame:
         rule = self._ranges.get(name) if name else None
         if rule:
             try:
-                return bool(eval(rule, {"__builtins__": {}}, {name: v}))
+                return bool(safe_expr.evaluate(rule, {name: v}))
             except Exception:
                 return True
         return True
@@ -1395,11 +1396,12 @@ def desktop_notify(title: str, body: str) -> None:
 
 def run_tracker(game: dict, save_override: str | None, notify_user: bool,
                 child: subprocess.Popen | None = None, max_seconds: float | None = None,
-                stop=None, until_closed: bool = False, uploader=None) -> None:
+                stop=None, until_closed: bool = False, uploader=None, observer=None) -> None:
     """Check live memory twice a second and saves whenever they change.
 
     The app (prism/app/tray.py) runs one of these per running game: `stop` (a threading.Event) ends it,
-    `until_closed` ends it when the game closes, and `uploader` is the app's shared sync thread."""
+    `until_closed` ends it when the game closes, and `uploader` is the app's shared sync thread.
+    `observer(state, newly unlocked, unlocks)` is called at every check (the set maker's test report)."""
     live = LiveGame(game, launched_pid=child.pid if child else None)
     unlocks = load_unlocks(game["id"])
     counters = load_counters(game["id"])
@@ -1491,7 +1493,10 @@ def run_tracker(game: dict, save_override: str | None, notify_user: bool,
         if trail_on and tick - last_trail >= game["trail"].get("every_seconds", 60):
             uploader.add_trail(game["id"], trail_point(game, st))
             last_trail = tick
-        if check_and_unlock(game, st, notify_user, unlocks):
+        got = check_and_unlock(game, st, notify_user, unlocks)
+        if observer is not None:
+            observer(st, got, unlocks)
+        if got:
             if trail_on:
                 uploader.add_trail(game["id"], trail_point(game, st))
                 last_trail = tick
@@ -1942,7 +1947,7 @@ def _plausible(game, field, value) -> bool:
         for rule in spec.get("checks", []):
             if rule["fields"] == [field]:
                 try:
-                    if not eval(rule["expr"], {"__builtins__": {}}, {field: value}):
+                    if not safe_expr.evaluate(rule["expr"], {field: value}):
                         return False
                 except Exception:
                     pass
@@ -2043,7 +2048,7 @@ def _finish_hunt(game, field, type_name, paths, old_pid, psize, main_module, pro
                              for a in chosen[1:]]})
     _save_neighbour_fields(proc, data, field, chosen)
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    print(f"Saved to sets/{game['id']}.json. Achievements using '{field}' will now unlock live.")
+    print(f"Saved to {path.name}. Achievements using '{field}' will now unlock live.")
 
 
 def _save_neighbour_fields(proc, data, field, chosen):
@@ -2067,7 +2072,7 @@ def _save_neighbour_fields(proc, data, field, chosen):
         ok = True
         for rule in spec.get("checks", []):
             try:
-                ok &= bool(eval(rule["expr"], {"__builtins__": {}}, {k: vals[k] for k in rule["fields"]}))
+                ok &= bool(safe_expr.evaluate(rule["expr"], {k: vals[k] for k in rule["fields"]}))
             except Exception:
                 ok = False
         print(f"  Same object ({obj}): " + ", ".join(f"{n}={vals[n]}" for n in routes)
