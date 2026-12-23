@@ -191,6 +191,12 @@ def bring_in(folder: Path) -> Path:
     except (OSError, ValueError) as e:
         print(f"  Can't read it: {e}")
         raise Back from None
+    if setfile.files_read(data):
+        print("  This set also reads these files, and what it finds goes into your test reports:")
+        for line in setfile.files_read(data):
+            print(f"    {line}")
+        if not yes("  Are they all the game's own saves? Bring the set in"):
+            raise Back
     data["id"] = setfile.unique(setfile.slug(str(data.get("id") or data.get("name") or src.stem)),
                                 {p.stem for p in folder.glob("*.json")})
     data.setdefault("fields", {})
@@ -258,8 +264,7 @@ def find_value(path: Path, name: str) -> None:
     progress = where.WORK / "hunts" / f"{path.stem}.{name}.progress.json"
     if progress.exists() and not tracker._has_route(f) and yes("You already found candidates for it. Go straight to the restart test?", True):
         args.validate = True
-    _run(tracker.cmd_hunt, args)
-    if tracker._has_route(setfile.load(path)["fields"][name]):
+    if _run(tracker.cmd_hunt, args):
         _note_version(path)
 
 
@@ -300,11 +305,12 @@ def _on_any_version(game: dict) -> dict:
     return {**game, "process": {k: v for k, v in game["process"].items() if k != "versions"}}
 
 
-def _run(command, args) -> None:
-    """One of the tracker's own tools: it may stop itself, or be stopped with Ctrl+C, and the menu goes on."""
+def _run(command, args) -> bool:
+    """One of the tracker's own tools: it may stop itself, or be stopped with Ctrl+C, and the menu goes on.
+    True if it did what it was asked to."""
     out, err = sys.stdout, sys.stderr
     try:
-        command(args)
+        return bool(command(args))
     except SystemExit as e:
         if e.code and not isinstance(e.code, int):
             print(e.code)
@@ -315,6 +321,7 @@ def _run(command, args) -> None:
     finally:
         sys.stdout, sys.stderr = out, err
         tracker._LOG_FILE = None
+    return False
 
 
 def values_menu(path: Path) -> None:
@@ -335,8 +342,7 @@ def values_menu(path: Path) -> None:
             elif i == len(names) + 1:
                 live_values(path)
             elif i == len(names) + 2:
-                _run(tracker.cmd_locate, argparse.Namespace(game=path.stem, save_dir=None))
-                if any(f.get("offsets") for f in setfile.load(path)["fields"].values()):
+                if _run(tracker.cmd_locate, argparse.Namespace(game=path.stem, save_dir=None)):
                     _note_version(path)
             else:
                 one_value(path, names[i])
@@ -348,8 +354,8 @@ def one_value(path: Path, name: str) -> None:
     data = setfile.load(path)
     f = data["fields"][name]
     memory = f.get("src") == "memory"
-    users = [a["title"] for a in data["achievements"] if name in tracker._fields_in(a.get("condition"))]
-    users += [n for n, o in data["fields"].items() if o.get("from") == name]
+    users = [a["title"] for a in data["achievements"] if name in setfile.fields_of(a, data)]
+    users += [n for n, o in data["fields"].items() if n != name and name in setfile.made_from(o)]
     options = (["Find it in the game" if not tracker._has_route(f) else "Find it again", "Change how it's stored"] if memory else []) + ["Remove it"]
     i = choose(_value_line(name, f), options)
     if memory and i == 0:
@@ -562,13 +568,22 @@ def test_live(path: Path) -> None:
     if not any(a.get("condition") for a in raw["achievements"]):
         print("  No achievement has a rule yet.")
         return
+    outside: list[str] = []
+    setfile._check_files(raw, outside)
+    if outside:
+        print("  This set would read files it shouldn't, so it can't be tested:")
+        print("\n".join(f"    {p}" for p in outside))
+        return
     game = _on_any_version(tracker.load_game(path.stem))
     if not tracker.LiveGame(game).enabled and not game.get("sources"):
         print("  The set has no values to read yet.")
         return
     if tracker.load_unlocks(path.stem) and yes("Forget what earlier tests unlocked, and start clean?", True):
-        for f in (tracker.unlocks_path(path.stem), tracker.counters_path(path.stem)):
+        for f in (tracker.unlocks_path(path.stem), tracker.counters_path(path.stem),
+                  *tracker.data_dir().glob("*.playthrough.json")):       # what a game's own reader remembers
             f.unlink(missing_ok=True)
+    for seen in (tracker._SEEN_UNMET, tracker._ARMED):                    # each test starts from what it sees itself
+        seen.pop(path.stem, None)
     print("\nPlay, and earn the achievements. They pop up as they would for players.")
     print("What's already done when the game starts or a save loads counts as \"imported\", not as tested: do it again live.")
     print("Close the game to finish, or press Ctrl+C here.\n")
@@ -585,7 +600,8 @@ def test_live(path: Path) -> None:
         print("\nStopped.")
     saved = rec.finish()
     if not saved:
-        print("The game's values were never seen, so there's no report.")
+        print("Nothing was seen of the game, so there's no report." if not rec.worth_keeping()
+              else "There's no report of this test, so it doesn't count. Free some space, then test again from a clean start.")
         return
     never = [n for n, v in rec.data["values"].items() if not v["seen"]]
     live = sum(1 for u in rec.data["unlocks"] if u["live"])
@@ -594,16 +610,19 @@ def test_live(path: Path) -> None:
     if never:
         print(f"  Never seen this time: {', '.join(never)}")
     if live:
-        _add_version(path, rec.data["program"] or {})
+        _add_version(path, rec.data)
     done = _tested(path, raw)
     print(f"  Tested so far: {sum(done.values())} of {len(done)}.")
 
 
-def _add_version(path: Path, program: dict) -> None:
+def _add_version(path: Path, tested: dict) -> None:
     """After a test where something unlocked live: does the set list this version of the game?"""
-    data = setfile.load(path)
+    data, program = setfile.load(path), tested.get("program") or {}
     versions, mark = data["process"].get("versions") or {}, program.get("sha256")
     if not mark or mark in versions:
+        return
+    if tested["set_sha256"] != tracker.program_fingerprint(path):
+        print("  The set changed during the test, so this version of the game isn't added. Test it again.")
         return
     if versions and not yes(f"This is a version of the game the set doesn't list yet ({program['version']}).\n"
                             "Did everything behave as it should? Add it to the set"):

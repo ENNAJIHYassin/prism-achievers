@@ -19,6 +19,7 @@ from prism.core import tracker
 ID = re.compile(r"[a-z0-9]+(?:_[a-z0-9]+)*\Z")
 VALUE_TYPES = ("u8", "i8", "u16", "i16", "u32", "i32", "u64", "i64", "f32", "f64")
 STORY_TYPES = ("progression", "win_condition", "missable")
+GUARDS = ("where", "with", "confirm_where")      # what else has to hold for an unlock to count
 MOMENTS = ("increased", "decreased", "changed")
 SOURCE_FORMATS = ("lines", "ini", "trackmania", "unreal_log", "ddlc_persistent", "oblivion_save")
 VAGUE_EXES = ("game.exe", "launcher.exe", "start.exe", "play.exe", "main.exe")
@@ -117,9 +118,7 @@ def save(path: Path, game: dict) -> None:
         if a.get("condition") and not a["condition"].get("all_achievements"):
             a["needs"] = tracker._fields_in(a["condition"])
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(game, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    tmp.replace(path)
+    tracker.save_set(path, game)
 
 
 # --------------------------------------------------------------------------
@@ -152,21 +151,41 @@ def explain(cond, game: dict | None = None) -> str:
             "==": f"{name} is {v}", "!=": f"{name} isn't {v}", "in": f"{name} is one of {v}"}.get(op, f"{name}: ?")
 
 
-def rule_hash(ach: dict, game: dict) -> str:
-    """Changes when the rule, or how one of its values is read, changes: an old test no longer counts then."""
-    seen: dict = {}
+def made_from(f: dict) -> list[str]:
+    """The other values a value is worked out from, or only counts alongside."""
+    out = []
+    for part in [f.get("from"), f.get("same"), *(f.get("of") or []), *(f.get("derive") or {}).values()]:
+        out += [n for n in (part if isinstance(part, list) else [part]) if isinstance(n, str)]
+    return out
 
-    def add(name):
-        f = game.get("fields", {}).get(name)
-        if name in seen or not isinstance(f, dict):
-            return
-        seen[name] = {k: v for k, v in f.items() if k not in ("label", "verified")}
-        for other in [f.get("from"), *(f.get("of") or [])]:
-            for n in other if isinstance(other, list) else [other]:
-                add(n)
-    for n in tracker._fields_in(ach.get("condition")):
-        add(n)
-    return hashlib.sha256(json.dumps([ach.get("condition"), seen], sort_keys=True).encode()).hexdigest()[:16]
+
+def fields_of(ach: dict, game: dict) -> set[str]:
+    """Every value an achievement relies on, with those they're made from."""
+    out: set[str] = set()
+    todo = tracker._fields_in(ach.get("condition")) + [(ach.get(k) or {}).get("field") for k in GUARDS]
+    while todo:
+        n = todo.pop()
+        f = game["fields"].get(n) if isinstance(n, str) else None
+        if n not in out and isinstance(f, dict):
+            out.add(n)
+            todo += made_from(f)
+    return out
+
+
+def used_fields(game: dict) -> set[str]:
+    return set().union(*(fields_of(a, game) for a in game["achievements"]))
+
+
+def rule_hash(ach: dict, game: dict) -> str:
+    """Changes when what makes an achievement unlock changes: its rule, what goes with it, or how one of its
+    values is read. An old test no longer counts then. Its title and text can change freely."""
+    used = {n: {k: v for k, v in game["fields"][n].items() if k not in ("label", "verified", "alternates", "screen_direction")}
+            for n in fields_of(ach, game)}
+    parts = [ach.get("condition"), used, ach.get("after") or [], [ach.get(k) for k in GUARDS],
+             {f["src"]: (game.get("sources") or {}).get(f["src"]) for f in used.values() if f.get("src") in (game.get("sources") or {})},
+             [r for o in ((game.get("layout") or {}).get("objects") or {}).values() for r in o.get("checks") or []
+              if set(r.get("fields") or []) & set(used)], game.get("confirm_files")]
+    return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:16]
 
 
 # --------------------------------------------------------------------------
@@ -237,8 +256,59 @@ def _met_at_rest(cond) -> bool:
 def _outside(path) -> bool:
     """Does this name a file outside the folder it should stay in?"""
     p = str(path)
-    return (not p or PureWindowsPath(p).is_absolute() or PurePosixPath(p).is_absolute() or bool(PureWindowsPath(p).drive)
+    return (not p or PureWindowsPath(p).is_absolute() or PurePosixPath(p).is_absolute() or bool(PureWindowsPath(p).anchor)
             or ".." in re.split(r"[\\/]", p))
+
+
+def files_read(game: dict) -> list[str]:
+    """The files a set makes the app read, as "file in folder", for people to look over."""
+    dirs = game.get("save_dirs") or {}
+    folders = [d for v in dirs.values() for d in (v if isinstance(v, list) else [v]) if isinstance(d, str)]
+    return [f"{spec.get('file')} in {' or '.join(folders) or '?'}" for spec in (game.get("sources") or {}).values()
+            if isinstance(spec, dict)]
+
+
+def _check_files(game: dict, bad: list[str]) -> None:
+    """A set may only read save files, in a folder of the game's own."""
+    for name, spec in (game.get("sources") or {}).items():
+        if not isinstance(spec, dict) or spec.get("format") not in SOURCE_FORMATS:
+            bad.append(f"save file {name}: unknown format")
+        elif spec["format"] != "trackmania" and not isinstance(spec.get("file"), str):
+            bad.append(f"save file {name}: doesn't say which file")
+        elif spec.get("file") is not None and _outside(spec["file"]):
+            bad.append(f"save file {name}: must be a file inside the save folder")
+    dirs = game.get("save_dirs") or {}
+    if not isinstance(dirs, dict):
+        bad.append("the save folders aren't written properly")
+        return
+    for system, folders in dirs.items():
+        for d in folders if isinstance(folders, list) else [folders]:
+            if system in ("steam_common", "proton_relative"):
+                ok = isinstance(d, str) and not _outside(d)
+            else:                                    # a known place, and a folder of the game's own inside it
+                m = re.match(r"(?:%(?:DOCUMENTS|LOCALAPPDATA|APPDATA|USERPROFILE)%|~)[\\/](.+)", str(d))
+                ok = bool(m) and not _outside(m.group(1))
+            if not ok:
+                bad.append(f"save folder {d}: must be a folder of the game's own in Documents, AppData or the home folder")
+
+
+def _sum_loops(fields: dict) -> list[str]:
+    """Sums that end up adding themselves."""
+    out = []
+    for start, f in fields.items():
+        if not isinstance(f, dict) or f.get("src") != "sum":
+            continue
+        todo, seen = list(f.get("of") or []), set()
+        while todo:
+            n = todo.pop()
+            if n == start:
+                out.append(start)
+                break
+            g = fields.get(n)
+            if n not in seen and isinstance(g, dict) and g.get("src") == "sum":
+                seen.add(n)
+                todo += g.get("of") or []
+    return out
 
 
 def _check_fields(game: dict, bad: list[str]) -> None:
@@ -275,30 +345,7 @@ def _check_fields(game: dict, bad: list[str]) -> None:
                     bad.append(f"{who}: adds up a value that isn't in the set, {n}")
         elif src not in (game.get("sources") or {}):
             bad.append(f"{who}: read from an unknown place, {src}")
-
-
-def used_fields(game: dict) -> set[str]:
-    """Every value the achievements rely on, with those they're made from."""
-    out: set[str] = set()
-
-    def add(n):
-        if n in out or n not in game["fields"]:
-            return
-        out.add(n)
-        f = game["fields"][n]
-        for other in [f.get("from"), f.get("same"), *(f.get("of") or [])]:
-            for m in other if isinstance(other, list) else [other]:
-                add(m)
-        for v in (f.get("derive") or {}).values():
-            for m in v if isinstance(v, list) else [v]:
-                if isinstance(m, str):
-                    add(m)
-    for a in game["achievements"]:
-        for n in tracker._fields_in(a.get("condition")):
-            add(n)
-        for k in ("where", "with", "confirm_where"):
-            add((a.get(k) or {}).get("field"))
-    return out
+    bad += [f"value {n}: adds itself up" for n in _sum_loops(fields)]
 
 
 def check(game: dict, file_name: str | None = None) -> tuple[list[str], list[str]]:
@@ -333,15 +380,14 @@ def check(game: dict, file_name: str | None = None) -> tuple[list[str], list[str
         if not isinstance(game.get(k), dict if k == "fields" else list):
             bad.append(f"the set has no \"{k}\"")
             return bad, tips
-    for name, spec in (game.get("sources") or {}).items():
-        if not isinstance(spec, dict) or spec.get("format") not in SOURCE_FORMATS:
-            bad.append(f"save file {name}: unknown format")
-        elif spec.get("file") is not None and _outside(spec["file"]):
-            bad.append(f"save file {name}: must be a file inside the save folder")
+    _check_files(game, bad)
+    if files_read(game):
+        tips.append(f"it reads files, which should all be the game's own: {', '.join(files_read(game))}")
     for spec in ((game.get("layout") or {}).get("objects") or {}).values():
         for rule in spec.get("checks") or []:
             try:
-                safe_expr.names(rule.get("expr"))
+                for n in sorted(safe_expr.names(rule.get("expr")) - (set(rule.get("fields") or []) & set(spec.get("fields") or {}))):
+                    bad.append(f"layout: the formula {rule['expr']!r} uses {n}, which isn't one of its values")
             except (safe_expr.UnsafeExpression, TypeError) as e:
                 bad.append(f"layout: the formula {rule.get('expr')!r} {e}")
     _check_fields(game, bad)
@@ -358,7 +404,7 @@ def check(game: dict, file_name: str | None = None) -> tuple[list[str], list[str
     for a in achs:
         title = str(a.get("title") or "").strip()
         who = f"\"{title}\"" if title else f"achievement {a.get('id')}"
-        aid = a.get("id")
+        aid, broken = a.get("id"), False
         if not isinstance(aid, str) or not ID.match(aid):
             bad.append(f"{who}: its id must be lowercase letters, numbers and _ only")
             continue
@@ -374,6 +420,10 @@ def check(game: dict, file_name: str | None = None) -> tuple[list[str], list[str
         titles.add(title.lower())
         if not str(a.get("description") or "").strip():
             bad.append(f"{who}: has no description")
+        if a.get("condition") and not isinstance(a["condition"], dict):
+            bad.append(f"{who}: its rule isn't written properly")
+            a = {**a, "condition": None}
+            broken = True
         master = bool((a.get("condition") or {}).get("all_achievements"))
         if not master and a.get("tier") not in ("silver", "gold", "diamond") and not a.get("grade"):
             bad.append(f"{who}: needs a tier: silver, gold or diamond")
@@ -384,7 +434,8 @@ def check(game: dict, file_name: str | None = None) -> tuple[list[str], list[str
         if (a.get("group") or "base") not in groups:
             bad.append(f"{who}: is in a group the set doesn't have, {a['group']}")
         if not a.get("condition"):
-            bad.append(f"{who}: has no rule yet")
+            if not broken:
+                bad.append(f"{who}: has no rule yet")
             continue
         before = len(bad)
         _check_rule(a["condition"], game, bad, who)
@@ -397,10 +448,11 @@ def check(game: dict, file_name: str | None = None) -> tuple[list[str], list[str
         if text in rules:
             tips.append(f"{who}: has the same rule as \"{rules[text]}\", so both unlock together")
         rules[text] = title
-    if sum(1 for a in achs if (a.get("condition") or {}).get("all_achievements")
+    sound = not any(a.get("condition") and not isinstance(a["condition"], dict) for a in achs) and len(achs) == len(game["achievements"])
+    if sound and sum(1 for a in achs if (a.get("condition") or {}).get("all_achievements")
            and (a.get("group") or "base") == "base") > 1:
         bad.append("there can only be one Master")
-    if all(isinstance(a.get("id"), str) for a in achs):
+    if sound and all(isinstance(a.get("id"), str) for a in achs):
         by_id = {a["id"]: str(a.get("title") or a["id"]) for a in achs}
         bad += [re.sub(r"^(\w+):", lambda m: f"\"{by_id.get(m.group(1), m.group(1))}\":", p) for p in order.problems(game)]
     if achs and not any(a.get("type") == "win_condition" for a in achs):
@@ -414,7 +466,9 @@ def check(game: dict, file_name: str | None = None) -> tuple[list[str], list[str
                 bad.append(f"value {n}: hasn't been found in the game yet")
             elif f.get("offsets") and not f.get("verified"):
                 tips.append(f"value {n}: hasn't passed the restart test")
-        if not versions and any(game["fields"][n].get("offsets") and not game["fields"][n].get("only_versions") for n in used):
+        pinned = (game.get("gamemaker") or {}).get("versions")        # GameMaker sets name their versions by data.win
+        if not versions and any((game["fields"][n].get("offsets") and not game["fields"][n].get("only_versions"))
+                                or ("sigscan" in game["fields"][n] and not pinned) for n in used):
             bad.append("the set doesn't say which version of the game it works on: test it live once, and it's added")
         for n in sorted(set(game["fields"]) - used):
             tips.append(f"value {n}: no achievement uses it")

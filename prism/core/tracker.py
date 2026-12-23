@@ -180,6 +180,13 @@ def load_game(game_id: str) -> dict:
 
 
 
+def save_set(path: Path, data: dict) -> None:
+    """Writes a set file whole or not at all: a full disk can't leave half of one."""
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
 def ensure_master(game: dict) -> dict:
     """Every game has one Master: unlock every other achievement of the base game. DLC and challenge
     sets don't get one (their achievements count for points, not for Mastered), and a Master a set
@@ -433,12 +440,20 @@ class LiveGame:
         self.proc = memreader.open_process(pid, int(self.spec.get("pointer_size", 8)))
         self.session += 1
         self._in_game = False
-        self.other_version = self._is_other_version()
+        try:
+            self.other_version = self._is_other_version()
+        except memreader.ProcessGone:
+            self.detach("game closed while starting")
+            return False
         print(f"[{datetime.now():%H:%M:%S}] Attached to {self.game['name']} (pid {pid}), "
               f"checking every {POLL_SECONDS:g}s, read-only.", flush=True)
         if self.other_version:
             print("  This isn't a version of the game the set was tested on, so its live values aren't read.", flush=True)
-        self._setup_engine()
+        try:
+            self._setup_engine()
+        except memreader.ProcessGone:
+            self.detach("game closed while starting")
+            return False
         return True
 
     def _is_other_version(self) -> bool:
@@ -462,6 +477,8 @@ class LiveGame:
         if getattr(self, "xiii", None):
             self.xiii.stop()
         self.xiii = None
+        if self.other_version:
+            return
         if self.game.get("engine") == "xiii":
             from prism.readers import xiii_live
             self.xiii = xiii_live.Engine(self.proc, store=data_dir() / "xiii.playthrough.json")
@@ -751,6 +768,9 @@ def evaluate(cond: dict | None, st: State) -> bool:
     if "any" in cond:
         return any(evaluate(c, st) for c in cond["any"])
     if "not" in cond:
+        # Something the game hasn't shown yet (a menu, a version that isn't read) isn't a "no".
+        if any(st.get(f) is None for f in _fields_in(cond["not"])):
+            return False
         return not evaluate(cond["not"], st)
     if "exists" in cond:
         return st.saves.get(cond["exists"]) is not None
@@ -1441,6 +1461,14 @@ def run_tracker(game: dict, save_override: str | None, notify_user: bool,
     `until_closed` ends it when the game closes, and `uploader` is the app's shared sync thread.
     `observer(state, newly unlocked, unlocks)` is called at every check (the set maker's test report)."""
     live = LiveGame(game, launched_pid=child.pid if child else None)
+    try:
+        _track(live, game, save_override, notify_user, child, max_seconds, stop, until_closed, uploader, observer)
+    finally:
+        live.detach("stopped")              # also on Ctrl+C or an error: some readers have a thread of their own
+
+
+def _track(live: LiveGame, game: dict, save_override, notify_user, child, max_seconds, stop, until_closed, uploader,
+           observer) -> None:
     unlocks = load_unlocks(game["id"])
     counters = load_counters(game["id"])
     if uploader is None:
@@ -1886,7 +1914,8 @@ def _is_number(s: str) -> bool:
         return False
 
 
-def cmd_hunt(args) -> None:
+def cmd_hunt(args) -> bool | None:
+    """True once the value was found, passed the restart test and was saved."""
     from prism.authoring import hunter
     hunter.require_numpy()
     game = load_game(args.game)
@@ -1978,7 +2007,7 @@ def cmd_hunt(args) -> None:
         if not paths:
             print("None survived. Your candidates are kept: run with --validate to retry the checks.")
             return
-    _finish_hunt(game, field, type_name, paths, old_pid, psize, main_module, prog_path, save)
+    return _finish_hunt(game, field, type_name, paths, old_pid, psize, main_module, prog_path, save)
 
 
 def _plausible(game, field, value) -> bool:
@@ -2090,8 +2119,9 @@ def _finish_hunt(game, field, type_name, paths, old_pid, psize, main_module, pro
               "alternates": [{"module": a["module"], "offsets": [hex(o) for o in a["offsets"]]}
                              for a in chosen[1:]]})
     _save_neighbour_fields(proc, data, field, chosen)
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    save_set(path, data)
     print(f"Saved to {path.name}. Achievements using '{field}' will now unlock live.")
+    return True
 
 
 def _save_neighbour_fields(proc, data, field, chosen):
@@ -2195,7 +2225,8 @@ def _show_readout(proc, layout, path, limit=None):
         print(f"    (not found yet: {', '.join(missing)})")
 
 
-def cmd_locate(args) -> None:
+def cmd_locate(args) -> bool | None:
+    """True once the set's values were found, passed the restart test and were saved."""
     from prism.authoring import hunter
     from prism.authoring import locate
     hunter.require_numpy()
@@ -2301,10 +2332,11 @@ def cmd_locate(args) -> None:
                                  for a in alt_fps]})
     if full_layout is not data["layout"]:
         data["layout"]["objects"] = full_layout["objects"]
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    print(f"\nSaved {len(main_fp)} fields to sets/{game['id']}.json. Track it with: python -m prism tracker watch {game['id']}")
+    save_set(path, data)
+    print(f"\nSaved {len(main_fp)} fields to {path.name}. Track it with: python -m prism tracker watch {game['id']}")
     if skipped:
         print(f"Not found yet: {', '.join(skipped)}. Check their layout, then run locate again.")
+    return True
 
 
 def _run_probe(proc, layout, root, status, name, spec):

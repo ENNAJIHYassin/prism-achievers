@@ -18,7 +18,7 @@ from unittest import mock
 
 from prism import paths
 from prism.authoring import make_set, report, setfile
-from prism.core import safe_expr, tracker
+from prism.core import memreader, safe_expr, tracker
 
 HERE = Path(__file__).resolve().parent
 try:
@@ -92,6 +92,14 @@ class Checking(unittest.TestCase):
             (lambda g: g.update(sources={"s": {"format": "ini", "file": "../../secrets.ini"}}), "inside the save folder"),
             (lambda g: g.update(sources={"s": {"format": "ini", "file": "C:\\x.ini"}}), "inside the save folder"),
             (lambda g: g.update(layout={"objects": {"o": {"checks": [{"fields": ["chapter"], "expr": "exit()"}]}}}), "formula"),
+            (lambda g: g.update(sources={"s": {"format": "ini", "file": "\\x.ini"}}), "inside the save folder"),
+            (lambda g: g.update(sources={"s": {"format": "lines"}}), "which file"),
+            (lambda g: g.update(save_dirs={"windows": ["C:\\Windows"]}), "folder of the game's own"),
+            (lambda g: g.update(save_dirs={"windows": ["%APPDATA%/../x"]}), "folder of the game's own"),
+            (lambda g: g.update(save_dirs={"windows": ["%APPDATA%"]}), "folder of the game's own"),
+            (lambda g: g["fields"].update(a={"src": "sum", "of": ["b"]}, b={"src": "sum", "of": ["a", "kills"]}), "adds itself up"),
+            (lambda g: g.update(layout={"objects": {"o": {"fields": {}, "checks": [{"fields": ["hp"], "expr": "hp > 0"}]}}}), "isn't one of its values"),
+            (a(0, condition=[1]), "isn't written properly"), (lambda g: g["achievements"].append(None), "isn't filled in"),
             (lambda g: g["process"].pop("versions"), "which version"), (lambda g: g["process"].update(versions={"x": "y"}), "tested versions"),
             (lambda g: g.update(achievements=[]), "no achievements"), (lambda g: g.pop("fields"), "no \"fields\""),
         ]
@@ -137,6 +145,21 @@ class Checking(unittest.TestCase):
             self.assertEqual([p.name for p in setfile.programs(games[0]["folder"])], ["old.exe", "launch.exe"])
 
 
+class Importing(unittest.TestCase):
+    def test_a_set_that_reads_files_is_shown_first(self):
+        g = {**copy.deepcopy(GOOD), "sources": {"s": {"format": "ini", "file": "s.ini"}}, "save_dirs": {"windows": ["%APPDATA%/Old"]}}
+        with tempfile.TemporaryDirectory() as d:
+            src, folder = Path(d) / "theirs.json", Path(d) / "mine"
+            src.write_text(json.dumps(g))
+            for answer, copies in (("n", 0), ("y", 1)):
+                out = io.StringIO()
+                with mock.patch.object(tracker, "ask", side_effect=[f'"{src}"', answer]), contextlib.redirect_stdout(out), \
+                     contextlib.suppress(make_set.Back):
+                    make_set.bring_in(folder)
+                self.assertIn("s.ini in %APPDATA%/Old", out.getvalue())
+                self.assertEqual(len(list(folder.glob("*.json"))), copies)
+
+
 class Reports(unittest.TestCase):
     def test_a_test_counts_until_the_rule_changes(self):
         with tempfile.TemporaryDirectory() as d:
@@ -153,6 +176,8 @@ class Reports(unittest.TestCase):
         self.assertEqual(saved["values"]["chapter"]["low"], 1)
         self.assertFalse(saved["values"]["all_kills"]["seen"])
         self.assertNotIn(d, json.dumps(saved))
+        self.assertFalse(report.tested(GOOD, [saved])["start"])           # on a version the set doesn't list
+        saved["program"] = {"name": "old.exe", "sha256": "a" * 64}
         self.assertEqual(report.tested(GOOD, [saved]), {"start": True, "end": False, "hunter": False})   # end was imported
         g = copy.deepcopy(GOOD)
         g["achievements"][0]["condition"]["value"] = 3
@@ -160,6 +185,43 @@ class Reports(unittest.TestCase):
         g = copy.deepcopy(GOOD)
         g["fields"]["chapter"]["offsets"] = ["0x20"]
         self.assertFalse(report.tested(g, [saved])["start"])
+        g = copy.deepcopy(GOOD)
+        g["achievements"][0]["title"] = "A new title"                     # words can change
+        self.assertTrue(report.tested(g, [saved])["start"])
+
+    def test_the_hash_follows_everything_that_decides_an_unlock(self):
+        g = copy.deepcopy(GOOD)
+        g["fields"]["both"] = {"src": "memory", "derive": {"count_nonzero": ["kills"]}, "verified": True}
+        g["achievements"][2]["condition"] = {"field": "both", "op": ">=", "value": 1}
+        first = setfile.rule_hash(g["achievements"][2], g)
+        for change in (lambda x: x["fields"]["kills"].update(offsets=["0x1"]), lambda x: x["achievements"][2].update(after=["start"]),
+                       lambda x: x["achievements"][2].update(where={"field": "chapter", "in": [2]}),
+                       lambda x: x.update(layout={"objects": {"o": {"checks": [{"fields": ["kills"], "expr": "kills < 9"}]}}})):
+            other = copy.deepcopy(g)
+            change(other)
+            self.assertNotEqual(setfile.rule_hash(other["achievements"][2], other), first)
+
+    def test_a_full_disk_doesnt_stop_the_test(self):
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()) as out:
+            p = Path(d) / "old_game.json"
+            p.write_text(json.dumps(GOOD))
+            rec = report.Recorder(GOOD, p, Path(d) / "reports")
+            st = tracker.State(GOOD, {}, {"chapter": 2}, None)
+            with mock.patch.object(Path, "write_text", side_effect=OSError("No space left")):
+                rec(st, [GOOD["achievements"][0]], {})
+                self.assertIsNone(rec.finish())
+            self.assertTrue(rec.finish().exists())                        # space again: nothing was lost
+        self.assertIn("couldn't be saved", out.getvalue())
+
+    def test_a_set_with_only_save_files_gets_a_report(self):
+        g = {**copy.deepcopy(GOOD), "fields": {}, "sources": {"s": {"format": "ini", "file": "s.ini"}}}
+        a = {"id": "saved", "title": "Saved", "condition": {"exists": "s"}}
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "old_game.json"
+            p.write_text(json.dumps(g))
+            rec = report.Recorder(g, p, Path(d) / "reports")
+            rec(tracker.State(g, {"s": {}}, None, None), [a], {})
+            self.assertTrue(rec.finish().exists())
 
 
 def rep_mark(folder):
@@ -220,12 +282,53 @@ class Versions(unittest.TestCase):
 
     def test_a_live_test_adds_a_version_only_when_asked(self):
         path = self.folder / "old_game.json"
-        new = {"name": "old.exe", "sha256": "b" * 64, "version": "old.exe, 2.1 MB, GOG"}
+        new = {"program": {"name": "old.exe", "sha256": "b" * 64, "version": "old.exe, 2.1 MB, GOG"}}
         for answer, count in (("n", 1), ("y", 2)):
             path.write_text(json.dumps(GOOD))
             with mock.patch.object(tracker, "ask", return_value=answer), contextlib.redirect_stdout(io.StringIO()):
-                make_set._add_version(path, new)
+                make_set._add_version(path, {**new, "set_sha256": tracker.program_fingerprint(path)})
             self.assertEqual(len(json.loads(path.read_text())["process"]["versions"]), count)
+        with mock.patch.object(tracker, "ask", return_value="y"), contextlib.redirect_stdout(io.StringIO()):
+            path.write_text(json.dumps(GOOD))
+            make_set._add_version(path, {**new, "set_sha256": "edited meanwhile"})
+        self.assertEqual(len(json.loads(path.read_text())["process"]["versions"]), 1)
+
+    def test_no_reader_starts_on_another_version(self):
+        live = tracker.LiveGame({**self.game(versions={"0" * 64: "another"}), "engine": "oblivion"})
+        with mock.patch("prism.readers.oblivion_live.Engine") as engine, contextlib.redirect_stdout(io.StringIO()):
+            self.assertTrue(live.try_attach(force=True))
+            live.detach()
+        engine.assert_not_called()
+
+    def test_a_game_that_closes_while_attaching(self):
+        live = tracker.LiveGame(self.game(versions={"0" * 64: "x"}))
+        with mock.patch.object(tracker, "running_program", side_effect=memreader.ProcessGone), contextlib.redirect_stdout(io.StringIO()):
+            self.assertFalse(live.try_attach(force=True))
+        self.assertFalse(live.attached)
+
+    def test_ctrl_c_lets_go_of_the_game(self):
+        with mock.patch.object(tracker.LiveGame, "detach", autospec=True) as detach, \
+             mock.patch.object(tracker, "_track", side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+            tracker.run_tracker(self.game(), None, notify_user=False, uploader=make_set.NoUploads())
+        detach.assert_called_once()
+
+    def test_unknown_isnt_no(self):
+        g = self.game()
+        rule = {"not": {"field": "squad", "op": ">", "value": 5}}
+        self.assertFalse(tracker.evaluate(rule, tracker.State(g, {}, None, None)))
+        self.assertTrue(tracker.evaluate(rule, tracker.State(g, {}, {"squad": 1}, None)))
+
+    def test_a_failed_save_keeps_the_set(self):
+        path = self.folder / "s.json"
+        path.write_text(json.dumps(GOOD))
+        real = Path.write_text
+
+        def full(p, text, **kw):
+            real(p, text[:20], **kw)
+            raise OSError("No space left")
+        with mock.patch.object(Path, "write_text", full), self.assertRaises(OSError):
+            tracker.save_set(path, GOOD)
+        self.assertEqual(setfile.load(path), GOOD)
 
 
 @unittest.skipUnless(sys.platform.startswith("linux") and shutil.which("gcc") and HAVE_NUMPY, "needs Linux, gcc and numpy")

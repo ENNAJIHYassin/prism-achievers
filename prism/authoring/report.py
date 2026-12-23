@@ -84,22 +84,27 @@ class Recorder:
         if print_:
             self.data["program"] = {"name": Path(path).name, "sha256": print_, "version": setfile.version_label(path)}
 
-    def save(self) -> None:
+    def worth_keeping(self) -> bool:
+        return bool(self.data["unlocks"]) or any(v["seen"] for v in self.data["values"].values())
+
+    def save(self) -> bool:
+        """False if it couldn't be written (a full disk): the test goes on, and the next save tries again."""
         self._saved_at = self._now()
-        if not self.data["values"]:
-            return
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(self.data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-        tmp.replace(self.path)
+        if not self.worth_keeping():
+            return True
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(self.data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+            tmp.replace(self.path)
+        except OSError as e:
+            print(f"  (The test report couldn't be saved: {e})", flush=True)
+            return False
+        return True
 
     def finish(self) -> Path | None:
-        """Saves the report. None if the game was never seen (nothing worth keeping)."""
-        if not any(v["seen"] for v in self.data["values"].values()):
-            self.path.unlink(missing_ok=True)
-            return None
-        self.save()
-        return self.path
+        """Saves the report. None if there's nothing worth keeping, or it couldn't be saved."""
+        return self.path if self.worth_keeping() and self.save() else None
 
 
 def load_all(folder: Path, set_id: str) -> list[tuple[Path, dict]]:
@@ -115,7 +120,10 @@ def load_all(folder: Path, set_id: str) -> list[tuple[Path, dict]]:
 
 
 def tested(game: dict, reports: list[dict]) -> dict[str, bool]:
-    """{achievement id: did it unlock live in a test, with the rule it has now?}. Masters aren't counted."""
-    ok = {(u.get("id"), u.get("rule_hash")) for r in reports for u in r.get("unlocks") or [] if u.get("live")}
+    """{achievement id: did it unlock live in a test, with the rule it has now, on a version of the game the set
+    lists?}. Masters aren't counted."""
+    versions = (game.get("process") or {}).get("versions")
+    ok = {(u.get("id"), u.get("rule_hash")) for r in reports for u in r.get("unlocks") or []
+          if u.get("live") and (not versions or (r.get("program") or {}).get("sha256") in versions)}
     return {a["id"]: (a["id"], setfile.rule_hash(a, game)) in ok for a in game["achievements"]
             if not (a.get("condition") or {}).get("all_achievements")}
