@@ -7,7 +7,7 @@
   "platform": "PS4"
  },
  "steam_appid": 391540,
- "trail": {"_how": "Proof of play: what the app records every minute while the game runs, and sends with its check-ins; the website checks each unlock against it (trail.py, server/src/proof.ts).", "every_seconds": 60, "fields": ["plot", "room_id", "room_name", "gold_live", "gold_spent", "ini_bc", "ini_won", "ini_endf", "item_count", "love", "playtime"], "monotone": ["plot", "gold_spent", "ini_bc", "ini_won", "ini_endf", "playtime"], "clock": {"field": "playtime", "per_second": 30}},
+ "trail": {"_how": "What the app notes every minute while the game runs.", "every_seconds": 60, "fields": ["plot", "room_id", "room_name", "gold_live", "gold_spent", "ini_bc", "ini_won", "ini_endf", "item_count", "love", "playtime"], "monotone": ["plot", "gold_spent", "ini_bc", "ini_won", "ini_endf", "playtime"], "clock": {"field": "playtime", "per_second": 30}},
  "integrity": {
   "file_paths": {
    "data": [

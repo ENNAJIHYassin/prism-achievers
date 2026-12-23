@@ -9,7 +9,7 @@
   "art_credit": "Doki Doki Literature Club! © Team Salvato",
   "steam_appid": 698780,
   "confirm_files": {"hold": 15},
-  "trail": {"_how": "Proof of play: what the app records every minute while the game runs, and sends with its check-ins; the website checks each unlock against it (trail.py, server/src/proof.ts).", "every_seconds": 60, "fields": ["act", "scenes_natsuki", "scenes_yuri", "scenes_sayori", "clearall", "monika_deleted", "monika_reload", "seen_eyes", "final_letter", "true_ending", "monika_topics", "tried_skip", "perfect_sayori", "perfect_natsuki", "perfect_yuri", "perfect_monika", "fast_poem", "poetry_slam", "weekend_unbroken", "monika_deleted_at", "monika_deletions"], "monotone": ["scenes_natsuki", "scenes_yuri", "scenes_sayori", "monika_topics", "monika_deletions"]},
+  "trail": {"_how": "What the app notes every minute while the game runs.", "every_seconds": 60, "fields": ["act", "scenes_natsuki", "scenes_yuri", "scenes_sayori", "clearall", "monika_deleted", "monika_reload", "seen_eyes", "final_letter", "true_ending", "monika_topics", "tried_skip", "perfect_sayori", "perfect_natsuki", "perfect_yuri", "perfect_monika", "fast_poem", "poetry_slam", "weekend_unbroken", "monika_deleted_at", "monika_deletions"], "monotone": ["scenes_natsuki", "scenes_yuri", "scenes_sayori", "monika_topics", "monika_deletions"]},
   "process": {
     "names": [
       "DDLC.exe",

@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Locate tests: a made-up 32-bit game laid out like published code notes (tests/native/squad_game.c).
+"""Locate tests: a made-up 32-bit game with an invented layout (tests/native/squad_game.c).
 
 Run: python -m unittest test_locate -v   (Linux, needs gcc with -m32 and numpy)
 """
 
+import contextlib
+import io
 import json
 import shutil
 import subprocess
@@ -45,9 +47,9 @@ class LocateTests(unittest.TestCase):
         subprocess.run(["gcc", "-m32", "-O0", "-o", str(self.exe), str(HERE / "native" / "squad_game.c")], check=True)
         (self.work / "games").mkdir()
         g = json.loads((HERE / "data" / "squad_game.json").read_text())
-        # The made-up game keeps 0-100 health at +0x84c, beside its max health and weapon.
+        # The made-up game keeps 0-100 health at +0x3a8, beside its max health and weapon.
         g["layout"]["objects"]["player"].update({
-            "fields": {"weapon": ["0x678", "u32"], "max_hp": ["0x848", "f32"], "player_hp": ["0x84c", "f32"]},
+            "fields": {"weapon": ["0x310", "u32"], "max_hp": ["0x3a4", "f32"], "player_hp": ["0x3a8", "f32"]},
             "checks": [{"fields": ["max_hp", "player_hp"], "expr": "1 <= max_hp <= 100000 and 0 <= player_hp <= max_hp"}]})
         (self.work / "games" / "squadgame.json").write_text(json.dumps(g))
         self.lock = threading.Lock()
@@ -102,7 +104,7 @@ class LocateTests(unittest.TestCase):
             game = tracker.load_game("squadgame")
             f = game["fields"]
             self.assertTrue(f["recruits_active"]["verified"])
-            self.assertEqual(f["recruits_active"]["offsets"][-1], "0x1fbc")
+            self.assertEqual(f["recruits_active"]["offsets"][-1], "0x210")
             live = tracker.LiveGame(game)
             self.assertTrue(live.try_attach(force=True))
             vals = live.read_fields()
@@ -174,11 +176,11 @@ class LocateTests(unittest.TestCase):
         self.assertTrue(f["player_hp"]["verified"], f["player_hp"])
         self.assertTrue(f["mission_kills"]["verified"], f["mission_kills"])
         self.assertFalse(f["level_id"].get("verified"))      # garbage there: left alone
-        self.assertFalse(f["post_office_flag"].get("verified"))
+        self.assertFalse(f["objective_flag"].get("verified"))
         objs = game["layout"]["objects"]
-        self.assertEqual(objs["world"]["links"]["player"], "0x1dac")
-        self.assertEqual(objs["player"]["fields"]["player_hp"][0], "0x85c")
-        self.assertEqual(objs["squad"]["links"]["stats"], "0x1d20")
+        self.assertEqual(objs["world"]["links"]["player"], "0x174")
+        self.assertEqual(objs["player"]["fields"]["player_hp"][0], "0x3b8")
+        self.assertEqual(objs["squad"]["links"]["stats"], "0xac")
         live = tracker.LiveGame(game)
         self.assertTrue(live.try_attach(force=True))
         vals = live.read_fields()
@@ -196,7 +198,7 @@ class LocateTests(unittest.TestCase):
         subprocess.run(["gcc", "-m32", "-O0", "-DPC_SHIFT", "-o", str(exe), str(HERE / "native" / "squad_game.c")],
                        check=True)
         g = json.loads((self.work / "games" / "squadgame.json").read_text())
-        for name, off in (("player_hp", "0x85c"), ("max_hp", "0x858"), ("weapon", "0x688")):
+        for name, off in (("player_hp", "0x3b8"), ("max_hp", "0x3b4"), ("weapon", "0x320")):
             g["layout"]["objects"]["player"]["fields"][name][0] = off      # what Cheat Engine showed us
         (self.work / "games" / "squadgame.json").write_text(json.dumps(g))
         state = {"game": self.start(exe)}
@@ -237,6 +239,18 @@ class LocateTests(unittest.TestCase):
         live.detach()
         self.assertEqual((vals["max_hp"], vals["weapon"]), (100.0, 4))
         self.assertLess(vals["player_hp"], 100.0)
+
+
+class Readout(unittest.TestCase):
+    def test_an_unreadable_flag_is_shown_not_counted(self):
+        vals = {"kills": 3, "bridge_flag": 1, "tower_flag": 0, "gate_flag": None}
+        out = io.StringIO()
+        with mock.patch("prism.authoring.locate.field_paths", return_value={}), \
+             mock.patch("prism.authoring.locate.read_all", return_value=vals), \
+             contextlib.redirect_stdout(out):
+            tracker._show_readout(None, {}, None)
+        self.assertRegex(out.getvalue(), r"gate_flag\s+None")
+        self.assertIn("objectives done: 1 of 2 (bridge_flag)", out.getvalue())
 
 
 if __name__ == "__main__":

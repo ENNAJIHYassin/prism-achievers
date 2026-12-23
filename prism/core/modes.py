@@ -3,8 +3,7 @@
 
 Verified is the default. An unlock becomes Casual when:
   - the player chose Casual for that game (tray menu: "Casual mode"), e.g. for a modded playthrough; or
-  - it was flagged as not Verified (Cheat Engine, a cheat mod, an edited game file, the console,
-    or Steam saying the game wasn't played). The website tells the app which ones, with each heartbeat.
+  - it was found not to be Verified, e.g. a cheat tool was running or a game file was edited.
 Casual unlocks still pop up, fill the progress bar and show on the profile with a "Casual" mark, but
 they don't count for rarity, rankings, or a Verified Beaten / Mastered.
 
@@ -13,7 +12,7 @@ achievement's condition not met and then met again (a real replay, not an old sa
 
 Files in the data folder:
     app_settings.json    "casual_games": ["oblivion", ...]   (the player's choice, set from the tray)
-    <game>.casual.json   ["ruins", ...]                       (what the website made Casual)
+    <game>.casual.json   ["ruins", ...]                       (made Casual after syncing)
 """
 from __future__ import annotations
 

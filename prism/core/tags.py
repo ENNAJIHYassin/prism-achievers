@@ -5,7 +5,7 @@ An achievement has any number of these in its set file ("tags": ["side", "missab
 separate from "type" (progression / win_condition / missable), which decides Beaten; the tags a
 type implies are added automatically, so a set never has to repeat them.
 
-The same list is in server/public/site.js (TAGS) and steam_panel.js: keep the three in step.
+The same list is in prism/steam/panel.js: keep the two in step.
 """
 from __future__ import annotations
 

@@ -1,4 +1,5 @@
 # For the tests and the GitHub check.
 -r requirements.txt
 pytest
+numpy          # the set-making tools (hunt, locate)
 ruff

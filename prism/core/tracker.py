@@ -1137,7 +1137,7 @@ def misplaced(ach: dict, st: "State", game: dict | None = None):
 
 def proof_of(ach: dict, st: "State", game: dict | None = None) -> dict:
     """What made an achievement unlock: the values its rule read, now and at the check before, plus the
-    game session they belong to. The website checks it against the rule and the play trail."""
+    game session they belong to. Sent with the unlock."""
     now, prev = {}, {}
     for f in _fields_in(ach.get("condition")) + ([ach["where"]["field"]] if ach.get("where") else []):
         try:
@@ -1153,7 +1153,7 @@ def proof_of(ach: dict, st: "State", game: dict | None = None) -> dict:
 
 
 def trail_point(game: dict, st: "State") -> dict:
-    """One point of the play trail: the set's trail fields as the game shows them now (proof of play)."""
+    """One point of the play trail: the set's trail fields as the game shows them now."""
     values = {}
     for f in game["trail"]["fields"]:
         try:
@@ -1904,7 +1904,7 @@ def cmd_hunt(args) -> None:
         paths = []
         for a in candidates:
             t0 = time.monotonic()
-            # Big game objects link far into themselves (a game world can point +0x1d90 into itself), so a
+            # Big game objects link far into themselves (one can point thousands of bytes into itself), so a
             # known address gets the wider search; it's cheap when it starts from one address.
             found = hunter.find_pointer_paths(proc, a, prefer_module=main_module,
                                               max_offset=0x1000 if scan else 0x2400)
@@ -2084,7 +2084,7 @@ def _save_neighbour_fields(proc, data, field, chosen):
 
 
 # --------------------------------------------------------------------------
-# Locate: find a game's objects from a known layout (e.g. RetroAchievements notes)
+# Locate: find a game's objects from a known layout (e.g. published memory notes)
 # --------------------------------------------------------------------------
 
 def _ask_anchor(game: dict) -> dict:
@@ -2130,20 +2130,18 @@ def _show_readout(proc, layout, path, limit=None):
     vals = locate.read_all(proc, fp)
     shown = 0
     for name, v in vals.items():
-        if name.startswith(("post_", "police_", "fire_", "harbor_", "hotel_", "movie_", "warehouse_", "power_",
-                            "naval_", "tv_", "high_", "boat_", "munitions_", "artillery_", "docks_", "fort_")):
-            continue  # mission flags: summarised below
+        if name.endswith("_flag") and v is not None:
+            continue  # objective flags: summarised below (one that can't be read shows as None)
         if isinstance(v, float):
             v = round(v, 2)
         if name == "level_id" and isinstance(v, int):
             v = f"{v} ('{v.to_bytes(4, 'little').decode('ascii', 'replace')}')"
         print(f"    {name:<22} {v}")
         shown += 1
-    flags = [k for k in vals if vals[k] == 1 and k not in ("difficulty",) and "_" in k
-             and k.split("_")[0] in ("post", "police", "fire", "harbor", "hotel", "movie", "warehouse", "power",
-                                     "naval", "tv", "high", "boat", "munitions", "artillery", "docks", "fort")]
-    if any(k.startswith("post_office") for k in vals):
-        print(f"    mission objectives done: {len(flags)}" + (f" ({', '.join(flags[:6])}...)" if flags else ""))
+    flags = [k for k in vals if k.endswith("_flag") and vals[k] is not None]
+    done = [k for k in flags if vals[k] == 1]
+    if flags:
+        print(f"    objectives done: {len(done)} of {len(flags)}" + (f" ({', '.join(done[:6])})" if done else ""))
     missing = [n for n in layout.get("_skipped", [])]
     if missing:
         print(f"    (not found yet: {', '.join(missing)})")
@@ -2167,7 +2165,7 @@ def cmd_locate(args) -> None:
     pid = _wait_for_game(game)
     proc = memreader.open_process(pid, psize, for_scanning=True)
     print(f"Attached to {game['name']} (pid {pid}), read-only.")
-    print("Get into a mission where you can see your squad icons, then answer:")
+    print("Start playing, somewhere you can see the numbers asked for, then answer:")
     vals = _ask_anchor(game)
 
     t0 = time.monotonic()
@@ -2177,11 +2175,11 @@ def cmd_locate(args) -> None:
     best = max((s_ for _, s_ in roots), default=0)
     roots = [r for r, s_ in roots if s_ == best and best > 0]
     if not roots:
-        print("No object around them looks right. Either the PC layout differs from the PS2 notes, or the")
-        print("numbers didn't match the screen at that moment. Try again in a moment, or tell Claude.")
+        print("No object around them looks right. Either this build differs from the notes, or the")
+        print("numbers didn't match the screen at that moment. Try again in a moment.")
         return
     root = roots[0]
-    print(f"  Found the squad and {len(roots)} candidate world object(s).")
+    print(f"  Found it, and {len(roots)} candidate root object(s).")
 
     # Which parts of the notes hold on this build? Find the others next to the ones that do.
     full_layout = layout
@@ -2212,29 +2210,29 @@ def cmd_locate(args) -> None:
         paths.extend(found)
     paths = _paths_matching(proc, layout, paths, vals)
     if not paths:
-        print("No stable path from the game's .exe found. Tell Claude; the log has the details.")
+        print("No stable path from the game's .exe found. The details are in test-output/locate.log.")
         return
     state_path.write_text(json.dumps({"paths": paths, "layout": full_layout, "skipped": skipped}), encoding="utf-8")
     ranked = hunter.rank_paths(paths, main_module)
     print("\nHere's what I read through the best path. Does it match your screen?")
     _show_readout(proc, layout, ranked[0])
     if not ask("Matches? (y/n) ").lower().startswith("y"):
-        print("OK, nothing saved. Tell Claude what looked wrong.")
+        print("OK, nothing saved. Check the layout for the values that looked wrong, then try again.")
         return
     proc.close()
 
-    print("\nNow the restart test: fully close the game, start it again, get into a mission.")
+    print("\nNow the restart test: fully close the game, start it again, start playing.")
     ask("Press Enter when you're there... ")
     pid2 = _wait_for_game(game)
     proc = memreader.open_process(pid2, psize, for_scanning=True)
     for i in range(2):
         if i:
-            print("  Once more: change your squad (recruit or dismiss someone).")
+            print("  Once more: make one of those numbers change in the game.")
         vals = _ask_anchor(game)
         paths = _paths_matching(proc, layout, paths, vals)
         print(f"  {len(paths)} path(s) still read the right values.")
         if not paths:
-            print("None survived the restart. Tell Claude; the candidates are saved in test-output.")
+            print("None survived the restart. The candidates are saved in test-output.")
             return
     ranked = hunter.rank_paths(paths, main_module)
     chosen = hunter.pick_diverse(ranked, 5)
@@ -2258,7 +2256,7 @@ def cmd_locate(args) -> None:
     path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     print(f"\nSaved {len(main_fp)} fields to sets/{game['id']}.json. Track it with: python -m prism tracker watch {game['id']}")
     if skipped:
-        print(f"Not found yet: {', '.join(skipped)}. Tell Claude, we'll get those next.")
+        print(f"Not found yet: {', '.join(skipped)}. Check their layout, then run locate again.")
 
 
 def _run_probe(proc, layout, root, status, name, spec):

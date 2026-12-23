@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 import re
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
@@ -31,7 +31,6 @@ def gvar_names(game_dir: Path) -> list[str]:
 def main() -> int:
     out: dict = {}
     pid = memreader.find_process(EXES)
-    out["pid"] = pid
     if not pid:
         print("Fallout isn't running. Start it, load a game, then run this again.")
         return 1
@@ -39,9 +38,9 @@ def main() -> int:
     e = L.Engine(proc)
     out["build"] = e.build
     exe = next((p for p in (proc.module_path(n) for n in EXES) if p), None)
-    out["exe"] = exe
+    out["exe"] = PureWindowsPath(exe).name if exe else None   # never the full path: it can hold the user's name
     if not e.ok:
-        out["note"] = "Unknown build: send this file to Claude."
+        out["note"] = "Unknown build: please open an issue with this file."
     else:
         out["in_game"] = e.in_game()
         out["day"] = e.day()

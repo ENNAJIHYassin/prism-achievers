@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The order achievements must be unlocked in: a set's rule, checked by the app and by the website.
+"""The order achievements must be unlocked in: a set's rule.
 
 Each achievement can list what has to be unlocked before it:
     "after": ["exodus"]          (achievement ids from the same set)

@@ -8,7 +8,7 @@
   },
   "steam_appid": 22330,
   "confirm_files": {"hold": 15},
-  "trail": {"_how": "Proof of play: what the app records every minute while the game runs, and sends with its check-ins; the website checks each unlock against it (trail.py, server/src/proof.ts). No monotone fields: loading an older save lowers quest stages and ranks within a session.", "every_seconds": 60, "fields": ["escaped_sewers", "closed_gate", "shrine_of_dagon", "daedric_artifact", "great_gate", "champion_of_cyrodiil", "arena_pit_dog", "db_murderer", "fg_associate", "mg_associate", "tg_pickpocket", "si_tourist", "si_madman", "si_honored_madman", "si_duke_dementia", "si_duke_mania", "kotn_pilgrim", "kotn_knight_errant", "kotn_helm", "kotn_cuirass", "kotn_boots", "kotn_mace", "kotn_shield", "kotn_gauntlets", "kotn_sword", "kotn_umaril"], "monotone": []},
+  "trail": {"_how": "What the app notes every minute while the game runs. No monotone fields: loading an older save lowers quest stages and ranks within a session.", "every_seconds": 60, "fields": ["escaped_sewers", "closed_gate", "shrine_of_dagon", "daedric_artifact", "great_gate", "champion_of_cyrodiil", "arena_pit_dog", "db_murderer", "fg_associate", "mg_associate", "tg_pickpocket", "si_tourist", "si_madman", "si_honored_madman", "si_duke_dementia", "si_duke_mania", "kotn_pilgrim", "kotn_knight_errant", "kotn_helm", "kotn_cuirass", "kotn_boots", "kotn_mace", "kotn_shield", "kotn_gauntlets", "kotn_sword", "kotn_umaril"], "monotone": []},
   "process": {
     "names": [
       "Oblivion.exe"

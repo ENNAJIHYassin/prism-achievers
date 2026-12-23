@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Where a set comes from: the label on the website (site.js: originLabel).
+"""Where a set comes from: the label shown with it.
 
     {"kind": "original"}                            -> Original Prism Achievers
     {"kind": "ported", "platform": "Xbox 360"}      -> Ported from Xbox 360

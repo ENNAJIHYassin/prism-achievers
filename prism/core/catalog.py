@@ -6,7 +6,7 @@ doesn't track from that copy directly: it keeps its working copy in the data fol
 points tracker.GAMES_DIR there, so a set can change without reinstalling the app:
 
   - on start, sets the installer brought that are newer than the working copy are copied in;
-  - then, every few hours, the website's list (/app-sets/index.json, made by server/seed_sets.py)
+  - then, every few hours, the website's list (/app-sets/index.json)
     is compared with the working copy, and only the files that changed are downloaded.
 
 Both lists carry a "generated" time and the SHA-256 of every file. A set is replaced only by a newer

@@ -8,7 +8,7 @@ copied with their "icon" paths pointed at the WebP files; developer-only sets st
 Sounds: only the files the app plays (leftovers such as the old bronze sounds stay out), as IMA ADPCM WAVs (adpcm.py).
 
 The packed folder also gets index.json, the list of every set and the SHA-256 of each of its files.
-The same packing makes the copy the website serves to the app (server/seed_sets.py: public/app-sets/),
+The same packing makes the copy the website serves to the app,
 and the app compares the two lists to download only what changed (catalog.py).
 
     python packaging/pack_assets.py  ->  build_assets/sets/ and build_assets/sounds/
