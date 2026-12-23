@@ -273,14 +273,14 @@ class RuleGrammarTests(unittest.TestCase):
         self.assertTrue(all(a["icon"] == f"icons/undertale/{a['id']}.png" for a in ch.values()))
 
     def test_every_live_set_records_a_play_trail(self):
-        """Proof of play for every set: its trail names its own fields, the monotone ones among them."""
+        """Every set's play trail names its own fields, the monotone ones among them."""
         for gid in ("undertale", "fallout1", "ddlc", "oblivion", "xiii", "trackmania"):
             g = tracker.load_game(gid)
             tr = g.get("trail")
             self.assertTrue(tr and tr["fields"], gid)
             self.assertTrue(set(tr["fields"]) <= set(g["fields"]), (gid, set(tr["fields"]) - set(g["fields"])))
             self.assertTrue(set(tr["monotone"]) <= set(tr["fields"]), gid)
-            self.assertLessEqual(len(tr["fields"]), 80, gid)            # what the website keeps of a point
+            self.assertLessEqual(len(tr["fields"]), 80, gid)            # keeps a point small
 
 
 if __name__ == "__main__":

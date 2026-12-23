@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Tests for integrity.py: what the app reports around a game for the website's cheat checks."""
+"""Tests for integrity.py: what the app sees around a game."""
 from __future__ import annotations
 
 import json

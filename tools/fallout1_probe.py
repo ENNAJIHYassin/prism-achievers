@@ -41,7 +41,7 @@ def main() -> int:
     exe = next((p for p in (proc.module_path(n) for n in EXES) if p), None)
     out["exe"] = exe
     if not e.ok:
-        out["note"] = "Unknown build: send this file to Claude."
+        out["note"] = "Unknown build: please open an issue with this file."
     else:
         out["in_game"] = e.in_game()
         out["day"] = e.day()

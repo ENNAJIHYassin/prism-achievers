@@ -10,7 +10,7 @@
   "pointer_size": 4
  },
  "layout": {
-  "source": "A made-up 32-bit game (tests/native/squad_game.c), laid out like published code notes: what `python -m prism tracker locate` confirms on the running game.",
+  "source": "A made-up 32-bit game (tests/native/squad_game.c), with an invented layout: what `python -m prism tracker locate` confirms on the running game.",
   "root": "world",
   "anchor": {
    "object": "squad",
@@ -22,27 +22,27 @@
   "objects": {
    "world": {
     "links": {
-     "level": "0x1d78",
-     "missions": "0x1d7c",
-     "squad": "0x1d90",
-     "player": "0x1da0"
+     "level": "0x140",
+     "missions": "0x148",
+     "squad": "0x154",
+     "player": "0x168"
     }
    },
    "squad": {
     "links": {
-     "stats": "0x1d14"
+     "stats": "0x0a0"
     },
     "fields": {
      "recruits_active": [
-      "0x1fbc",
+      "0x210",
       "u32"
      ],
      "leader_bar": [
-      "0x1fc4",
+      "0x21c",
       "u32"
      ],
      "leader_level": [
-      "0x1fc8",
+      "0x224",
       "u32"
      ]
     },
@@ -59,7 +59,7 @@
    "player": {
     "fields": {
      "player_hp": [
-      "0x2fc",
+      "0x1c8",
       "f32"
      ]
     },
@@ -83,23 +83,23 @@
    "stats": {
     "fields": {
      "mission_kills": [
-      "0x90c",
+      "0x2d4",
       "u32"
      ],
      "mission_time": [
-      "0x918",
+      "0x2e0",
       "f32"
      ],
      "mission_shots": [
-      "0x91c",
+      "0x2e4",
       "u32"
      ],
      "mission_squad_shots": [
-      "0x920",
+      "0x2ec",
       "u32"
      ],
      "mission_medkits": [
-      "0x924",
+      "0x2f4",
       "u32"
      ]
     },
@@ -125,7 +125,7 @@
    "missions": {
     "fields": {
      "objective_flag": [
-      "0x918",
+      "0x1b4",
       "u32"
      ]
     }
@@ -133,11 +133,11 @@
    "level": {
     "fields": {
      "level_id": [
-      "0x460",
+      "0x088",
       "u32"
      ],
      "difficulty": [
-      "0x478",
+      "0x094",
       "u32"
      ]
     },
@@ -270,7 +270,7 @@
      {
       "field": "level_id",
       "op": "==",
-      "value": 1093873731
+      "value": 927674957
      }
     ]
    },

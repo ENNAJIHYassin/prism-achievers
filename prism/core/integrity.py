@@ -1,9 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """What the app can see around a game (cheat tools, mods, changed game files), sent with its unlocks.
 
-Sent with each heartbeat while a game is tracked. The website decides what it means (each set's
-"integrity" rules), so the rules can change without an app update. Only names and hashes leave the
-PC, never file contents:
+Sent while a game is tracked. Only names and hashes leave the PC, never file contents:
 
     tools    cheat tools that are running (Cheat Engine, WeMod, trainers...): names that match our list only
     plugins  the game's active mod list, e.g. Oblivion's Plugins.txt
@@ -20,11 +18,7 @@ path that exists is used:
       "plugin_lists": ["%LOCALAPPDATA%/Oblivion/Plugins.txt", "{proton_local:22330}/Oblivion/Plugins.txt"],
       "dll_dirs": ["{steam_app:Oblivion}/Data/OBSE/Plugins"],
       "file_paths": {"exe": ["{steam_app:Oblivion}/Oblivion.exe"]},
-      ...and the website's own rules: base_plugins, allowed_plugins, cheat_plugins, good_hashes
     }
-
-This is a speed bump, not a wall: someone who edits the app can send anything. The checks a cheater
-can't fake from their own PC are on the website (Steam's playtime and "currently playing").
 """
 from __future__ import annotations
 

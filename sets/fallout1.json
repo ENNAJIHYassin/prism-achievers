@@ -6,7 +6,7 @@
     "kind": "original"
   },
   "steam_appid": 38400,
-  "trail": {"_how": "Proof of play: what the app records every minute while the game runs, and sends with its check-ins; the website checks each unlock against it (trail.py, server/src/proof.ts).", "every_seconds": 60, "fields": ["day", "level", "holodisks", "kills_rat", "kills_super_mutant", "kills_deathclaw", "kills_plant", "vats_blown", "master_blown", "find_water_chip", "map_vaultent", "map_vaultbur", "map_hallded", "map_hotel", "map_watrshd", "map_vaultnec", "map_tardis", "map_foot", "map_fsauser", "map_talkcow", "map_colatruk"], "monotone": ["day", "level", "holodisks", "kills_rat", "kills_super_mutant", "kills_deathclaw", "kills_plant", "vats_blown", "master_blown"]},
+  "trail": {"_how": "What the app notes every minute while the game runs.", "every_seconds": 60, "fields": ["day", "level", "holodisks", "kills_rat", "kills_super_mutant", "kills_deathclaw", "kills_plant", "vats_blown", "master_blown", "find_water_chip", "map_vaultent", "map_vaultbur", "map_hallded", "map_hotel", "map_watrshd", "map_vaultnec", "map_tardis", "map_foot", "map_fsauser", "map_talkcow", "map_colatruk"], "monotone": ["day", "level", "holodisks", "kills_rat", "kills_super_mutant", "kills_deathclaw", "kills_plant", "vats_blown", "master_blown"]},
   "process": {
     "names": [
       "falloutwHR.exe",

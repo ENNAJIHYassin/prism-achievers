@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Find a game's objects from a known memory layout (e.g. RetroAchievements code notes).
+"""Find a game's objects from a known memory layout (e.g. published memory notes).
 
 Instead of hunting values one by one, describe the game's objects once:
   objects: which object points to which (links) and where each field sits (fields)
   anchor:  a few fields of one object the player can read off the screen
 Then:
   1. fingerprint scan: find the anchor object by its fields' values together
-     (e.g. recruits = 3 and, 12 bytes further, charisma level = 4)
+     (e.g. ammo = 24 and, 12 bytes further, lives = 3)
   2. climb to the root object through the known links, and cross-check the root's
      other links (e.g. its player object must hold a sensible health value)
   3. find pointer paths from the game's .exe to the root object

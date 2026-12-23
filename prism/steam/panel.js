@@ -25,7 +25,7 @@
   const rarityName = (p) => (p == null ? null : (RARITY.find(([below]) => p < below) || [0, null])[1]);
   const whenFull = (iso) => new Date(iso).toLocaleString(undefined, {year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
   const when = (iso) => new Date(iso).toLocaleDateString(undefined, {year: 'numeric', month: 'short', day: 'numeric'});
-  // An unlock's date over its time, like the website (site.js unlockStamp): "15th Dec 2026" / "4:29:28 AM".
+  // An unlock's date over its time, like the website: "15th Dec 2026" / "4:29:28 AM".
   const ordinal = (n) => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
   const stamp = (a) => {
     const d = new Date(a.unlocked_at);
