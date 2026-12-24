@@ -58,7 +58,16 @@ in `prism/app/release_key.py`.
 
 ## Making a set
 
-A set is one JSON file in `sets/`: the game, how to read it, and the rules for each achievement.
+The set maker walks you through it, for a game you own: `python -m prism make-set` (Windows:
+`scripts\make_set.bat`). It writes the achievements, finds the values their rules need in the running game,
+tests them live while you play, checks for mistakes, and packs the set with its test reports. The set lists the
+versions of the game it was tested on, and the app reads the game's memory only on those. Your sets are kept
+in `Documents/Prism Achievers sets`, not in this project. It works for games whose values can be found that way;
+others need a reader of their own, like those in `prism/readers/`.
+
+`python -m prism make-set --check FILE` only checks a set file.
+
+A finished set is one JSON file in `sets/`: the game, how to read it, and the rules for each achievement.
 `python -m prism tracker hunt <game>` and `locate <game>` (or `scripts\run_hunt.bat`, `run_locate.bat`)
 help find where a game keeps what a rule needs; `tools/` has the scripts that built the current sets.
 Ideas and new sets are welcome as issues and pull requests.

@@ -30,6 +30,7 @@ from __future__ import annotations
 from prism.core.tiers import NAMES as TIER_NAMES, POINTS as TIER_POINTS, tier_for, points_for  # Silver 5, Gold 15, Diamond 45, Master 100
 import argparse
 import configparser
+import hashlib
 import json
 import os
 import platform
@@ -45,6 +46,7 @@ from pathlib import Path
 
 from prism.core import memreader
 from prism.core import order
+from prism.core import safe_expr
 
 from prism import paths as where  # noqa: E402   (not `paths`: the hunt code uses that name)
 
@@ -176,6 +178,13 @@ def load_game(game_id: str) -> dict:
     return game
 
 
+
+
+def save_set(path: Path, data: dict) -> None:
+    """Writes a set file whole or not at all: a full disk can't leave half of one."""
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    tmp.replace(path)
 
 
 def ensure_master(game: dict) -> dict:
@@ -340,6 +349,29 @@ def save_signature(game: dict, save_dir: Path | None) -> tuple:
 # Reading live memory
 # --------------------------------------------------------------------------
 
+_FINGERPRINTS: dict[tuple, str] = {}
+
+
+def program_fingerprint(path: str | Path | None) -> str | None:
+    """The SHA-256 of a game's program: the same for everyone with the same version of the game."""
+    try:
+        st = os.stat(path)
+        key = (str(path), st.st_size, st.st_mtime_ns)
+        if key not in _FINGERPRINTS:
+            h = hashlib.sha256()
+            with open(path, "rb") as f:
+                while chunk := f.read(1 << 20):
+                    h.update(chunk)
+            _FINGERPRINTS[key] = h.hexdigest()
+        return _FINGERPRINTS[key]
+    except (OSError, TypeError, ValueError):
+        return None
+
+
+def running_program(proc, names: list[str]) -> str | None:
+    """Where the running game's program is on disk."""
+    return next((p for p in (proc.module_path(n) for n in names) if p), None)
+
 def parse_int(v) -> int:
     return int(v, 0) if isinstance(v, str) else int(v)
 
@@ -354,6 +386,7 @@ class LiveGame:
         self.proc = None
         self._next_scan = 0.0
         self._started = time.monotonic()
+        self.other_version = False       # attached to a version the set wasn't tested on (see _is_other_version)
         # A new game session: a new process, a save loaded from the main menu, or (Fallout) a save
         # loaded in game. The run loop treats what the first reads of a session show as imported.
         self.session = 0
@@ -407,10 +440,29 @@ class LiveGame:
         self.proc = memreader.open_process(pid, int(self.spec.get("pointer_size", 8)))
         self.session += 1
         self._in_game = False
+        try:
+            self.other_version = self._is_other_version()
+        except memreader.ProcessGone:
+            self.detach("game closed while starting")
+            return False
         print(f"[{datetime.now():%H:%M:%S}] Attached to {self.game['name']} (pid {pid}), "
               f"checking every {POLL_SECONDS:g}s, read-only.", flush=True)
-        self._setup_engine()
+        if self.other_version:
+            print("  This isn't a version of the game the set was tested on, so its live values aren't read.", flush=True)
+        try:
+            self._setup_engine()
+        except memreader.ProcessGone:
+            self.detach("game closed while starting")
+            return False
         return True
+
+    def _is_other_version(self) -> bool:
+        """A set can list the versions of the game's program its memory routes were tested on ("versions" in
+        "process"). On any other one a route may lead to the wrong place, so nothing is read there."""
+        known = self.spec.get("versions")
+        if not known:
+            return False
+        return program_fingerprint(running_program(self.proc, self.spec["names"])) not in known
 
     def _setup_engine(self) -> None:
         """GameMaker games: identify the version from data.win and load its room names. Oblivion:
@@ -425,9 +477,11 @@ class LiveGame:
         if getattr(self, "xiii", None):
             self.xiii.stop()
         self.xiii = None
+        if self.other_version:
+            return
         if self.game.get("engine") == "xiii":
             from prism.readers import xiii_live
-            self.xiii = xiii_live.Engine(self.proc, store=data_dir() / "xiii.playthrough.json")
+            self.xiii = xiii_live.Engine(self.proc, store=playthrough_path(self.game["id"]))
             print("  XIII: reading kills, pickups and difficulty live." if self.xiii.ok else
                   f"  (XIII's objects couldn't be read: {self.xiii.error}; the log still counts)", flush=True)
         if self.game.get("engine") == "oblivion":
@@ -486,6 +540,8 @@ class LiveGame:
         if not memreader.process_alive(self.proc.pid):   # reads of a closed game can fail quietly
             self.detach()
             return None
+        if getattr(self, "other_version", False):
+            return dict.fromkeys(self.mem_fields)
         values = {}
         xiii = getattr(self, "xiii", None)
         if xiii is not None:              # the XIII engine's own errors, each once (it never raises)
@@ -619,7 +675,7 @@ class LiveGame:
         rule = self._ranges.get(name) if name else None
         if rule:
             try:
-                return bool(eval(rule, {"__builtins__": {}}, {name: v}))
+                return bool(safe_expr.evaluate(rule, {name: v}))
             except Exception:
                 return True
         return True
@@ -697,6 +753,11 @@ class State:
         return data.get(key)
 
 
+def _is_moment(cond: dict) -> bool:
+    """A rule about a value changing, not about what it is."""
+    return "to" in cond or "from" in cond or cond.get("op") in ("increased", "decreased", "changed")
+
+
 def evaluate(cond: dict | None, st: State) -> bool:
     if not cond:
         return False  # rule not written yet (see the achievement's "needs" / "logic_todo")
@@ -712,6 +773,11 @@ def evaluate(cond: dict | None, st: State) -> bool:
     if "any" in cond:
         return any(evaluate(c, st) for c in cond["any"])
     if "not" in cond:
+        # Something the game hasn't shown yet (a menu, a version that isn't read) isn't a "no".
+        # Neither is "it didn't just change", with nothing before it to compare with.
+        if any(st.get(f) is None for f in _fields_in(cond["not"])) or \
+                any(st.get(f, previous=True) is None for f in _fields_in(cond["not"], moments=True)):
+            return False
         return not evaluate(cond["not"], st)
     if "exists" in cond:
         return st.saves.get(cond["exists"]) is not None
@@ -719,7 +785,7 @@ def evaluate(cond: dict | None, st: State) -> bool:
     if value is None:
         return False
     # Transition rules ("the moment X happens"): compare with the previous check.
-    if "to" in cond or "from" in cond or cond.get("op") in ("increased", "decreased", "changed"):
+    if _is_moment(cond):
         prev = st.get(cond["field"], previous=True)
         if prev is None:
             return False
@@ -785,6 +851,11 @@ def progress(cond: dict | None, st: State) -> str:
 # --------------------------------------------------------------------------
 # Unlock storage
 # --------------------------------------------------------------------------
+
+def playthrough_path(game_id: str) -> Path:
+    """What a game's own reader remembers for a whole playthrough (XIII's different enemies)."""
+    return data_dir() / f"{game_id}.playthrough.json"
+
 
 def counters_path(game_id: str) -> Path:
     return data_dir() / f"{game_id}.counters.json"
@@ -1017,16 +1088,17 @@ def _order_of(game: dict) -> tuple[dict, list[dict]]:
     return _ORDER[key][0], _ORDER[key][1]
 
 
-def _fields_in(cond) -> list[str]:
+def _fields_in(cond, moments: bool = False) -> list[str]:
+    """The values a rule looks at; with moments, only those it wants to see change."""
     out = []
     if isinstance(cond, dict):
-        if "field" in cond:
+        if "field" in cond and (not moments or _is_moment(cond)):
             out.append(cond["field"])
         for k in ("all", "any"):
             for c in cond.get(k) or []:
-                out += _fields_in(c)
+                out += _fields_in(c, moments)
         if "not" in cond:
-            out += _fields_in(cond["not"])
+            out += _fields_in(cond["not"], moments)
     return list(dict.fromkeys(out))
 
 
@@ -1395,12 +1467,21 @@ def desktop_notify(title: str, body: str) -> None:
 
 def run_tracker(game: dict, save_override: str | None, notify_user: bool,
                 child: subprocess.Popen | None = None, max_seconds: float | None = None,
-                stop=None, until_closed: bool = False, uploader=None) -> None:
+                stop=None, until_closed: bool = False, uploader=None, observer=None) -> None:
     """Check live memory twice a second and saves whenever they change.
 
     The app (prism/app/tray.py) runs one of these per running game: `stop` (a threading.Event) ends it,
-    `until_closed` ends it when the game closes, and `uploader` is the app's shared sync thread."""
+    `until_closed` ends it when the game closes, and `uploader` is the app's shared sync thread.
+    `observer(state, newly unlocked, unlocks)` is called at every check (the set maker's test report)."""
     live = LiveGame(game, launched_pid=child.pid if child else None)
+    try:
+        _track(live, game, save_override, notify_user, child, max_seconds, stop, until_closed, uploader, observer)
+    finally:
+        live.detach("stopped")              # also on Ctrl+C or an error: some readers have a thread of their own
+
+
+def _track(live: LiveGame, game: dict, save_override, notify_user, child, max_seconds, stop, until_closed, uploader,
+           observer) -> None:
     unlocks = load_unlocks(game["id"])
     counters = load_counters(game["id"])
     if uploader is None:
@@ -1452,10 +1533,15 @@ def run_tracker(game: dict, save_override: str | None, notify_user: bool,
                 print("Carrying on with the game's files only.", flush=True)
             # Attached counts at once, before the first read: a game closing right then (seen live: the
             # app found Undertale again while it was shutting down) still ends this run.
+            first_seen = live.attached and not was_attached
             was_attached = was_attached or live.attached
             mem = live.read_fields() if live.enabled else None
-            if live.attached and not was_attached and notify_user:
-                show_tracking(game, unlocks)       # before any unlock popups from this first tick
+            if first_seen and live.attached and notify_user:
+                if live.other_version and NOTIFY:
+                    NOTIFY(f"This version of {game['name']} isn't supported yet, so its achievements may not unlock. "
+                           "Tell the Prism Achievers team which one you have (Steam, GOG, language).")
+                else:
+                    show_tracking(game, unlocks)   # before any unlock popups from this first tick
         if live.enabled and live.session != mem_session:
             # A new process or a loaded save: what it shows at first was done before, not now.
             mem_session = live.session
@@ -1491,7 +1577,11 @@ def run_tracker(game: dict, save_override: str | None, notify_user: bool,
         if trail_on and tick - last_trail >= game["trail"].get("every_seconds", 60):
             uploader.add_trail(game["id"], trail_point(game, st))
             last_trail = tick
-        if check_and_unlock(game, st, notify_user, unlocks):
+        got = check_and_unlock(game, st, notify_user, unlocks)
+        if observer is not None:
+            st.proc = live.proc                 # the very process the values came from
+            observer(st, got, unlocks)
+        if got:
             if trail_on:
                 uploader.add_trail(game["id"], trail_point(game, st))
                 last_trail = tick
@@ -1838,7 +1928,8 @@ def _is_number(s: str) -> bool:
         return False
 
 
-def cmd_hunt(args) -> None:
+def cmd_hunt(args) -> bool | None:
+    """True once the value was found, passed the restart test and was saved."""
     from prism.authoring import hunter
     hunter.require_numpy()
     game = load_game(args.game)
@@ -1930,7 +2021,7 @@ def cmd_hunt(args) -> None:
         if not paths:
             print("None survived. Your candidates are kept: run with --validate to retry the checks.")
             return
-    _finish_hunt(game, field, type_name, paths, old_pid, psize, main_module, prog_path, save)
+    return _finish_hunt(game, field, type_name, paths, old_pid, psize, main_module, prog_path, save)
 
 
 def _plausible(game, field, value) -> bool:
@@ -1942,7 +2033,7 @@ def _plausible(game, field, value) -> bool:
         for rule in spec.get("checks", []):
             if rule["fields"] == [field]:
                 try:
-                    if not eval(rule["expr"], {"__builtins__": {}}, {field: value}):
+                    if not safe_expr.evaluate(rule["expr"], {field: value}):
                         return False
                 except Exception:
                     pass
@@ -2042,8 +2133,9 @@ def _finish_hunt(game, field, type_name, paths, old_pid, psize, main_module, pro
               "alternates": [{"module": a["module"], "offsets": [hex(o) for o in a["offsets"]]}
                              for a in chosen[1:]]})
     _save_neighbour_fields(proc, data, field, chosen)
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    print(f"Saved to sets/{game['id']}.json. Achievements using '{field}' will now unlock live.")
+    save_set(path, data)
+    print(f"Saved to {path.name}. Achievements using '{field}' will now unlock live.")
+    return True
 
 
 def _save_neighbour_fields(proc, data, field, chosen):
@@ -2067,7 +2159,7 @@ def _save_neighbour_fields(proc, data, field, chosen):
         ok = True
         for rule in spec.get("checks", []):
             try:
-                ok &= bool(eval(rule["expr"], {"__builtins__": {}}, {k: vals[k] for k in rule["fields"]}))
+                ok &= bool(safe_expr.evaluate(rule["expr"], {k: vals[k] for k in rule["fields"]}))
             except Exception:
                 ok = False
         print(f"  Same object ({obj}): " + ", ".join(f"{n}={vals[n]}" for n in routes)
@@ -2147,7 +2239,8 @@ def _show_readout(proc, layout, path, limit=None):
         print(f"    (not found yet: {', '.join(missing)})")
 
 
-def cmd_locate(args) -> None:
+def cmd_locate(args) -> bool | None:
+    """True once the set's values were found, passed the restart test and were saved."""
     from prism.authoring import hunter
     from prism.authoring import locate
     hunter.require_numpy()
@@ -2253,10 +2346,11 @@ def cmd_locate(args) -> None:
                                  for a in alt_fps]})
     if full_layout is not data["layout"]:
         data["layout"]["objects"] = full_layout["objects"]
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    print(f"\nSaved {len(main_fp)} fields to sets/{game['id']}.json. Track it with: python -m prism tracker watch {game['id']}")
+    save_set(path, data)
+    print(f"\nSaved {len(main_fp)} fields to {path.name}. Track it with: python -m prism tracker watch {game['id']}")
     if skipped:
         print(f"Not found yet: {', '.join(skipped)}. Check their layout, then run locate again.")
+    return True
 
 
 def _run_probe(proc, layout, root, status, name, spec):
