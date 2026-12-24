@@ -145,6 +145,26 @@ class Checking(unittest.TestCase):
             self.assertEqual([p.name for p in setfile.programs(games[0]["folder"])], ["old.exe", "launch.exe"])
 
 
+class SaveFolders(unittest.TestCase):
+    def ok(self, **dirs):
+        bad = []
+        setfile._check_files({"sources": {"s": {"format": "lines", "file": "a.txt"}}, "save_dirs": dirs}, bad)
+        return not bad
+
+    def test_a_folder_of_the_games_own(self):
+        for d in ("~/.renpy/DDLC-1", "~/.config/UNDERTALE", "%DOCUMENTS%/My Games/Oblivion/Saves", "%APPDATA%\\Old Game"):
+            self.assertTrue(self.ok(windows=[d]), d)
+        self.assertTrue(self.ok(steam_common="Old Game/System", proton_relative="pfx/drive_c/users/steamuser/Documents/Old"))
+
+    def test_not_everyones_folder_or_a_private_one(self):
+        for d in ("~/.", "~/./", "~//.", "~/. ", "~/.. /x", "~/Documents", "~/Documents/./", "%USERPROFILE%/AppData/Roaming", "%DOCUMENTS%/My Games",
+                  "~/.ssh", "~/.SSH/keys", "%APPDATA%/Mozilla/Firefox", "%APPDATA%/%USERPROFILE%", "~/$HOME", "~/.config"):
+            self.assertFalse(self.ok(windows=[d]), d)
+        self.assertFalse(self.ok(windows="~/Old Game"))                   # read letter by letter otherwise
+        self.assertFalse(self.ok(steam_common="."))
+        self.assertFalse(self.ok(proton_relative="pfx/drive_c/users/steamuser"))
+
+
 class Importing(unittest.TestCase):
     def test_a_set_that_reads_files_is_shown_first(self):
         g = {**copy.deepcopy(GOOD), "sources": {"s": {"format": "ini", "file": "s.ini"}}, "save_dirs": {"windows": ["%APPDATA%/Old"]}}
@@ -194,7 +214,8 @@ class Reports(unittest.TestCase):
         g["fields"]["both"] = {"src": "memory", "derive": {"count_nonzero": ["kills"]}, "verified": True}
         g["achievements"][2]["condition"] = {"field": "both", "op": ">=", "value": 1}
         first = setfile.rule_hash(g["achievements"][2], g)
-        for change in (lambda x: x["fields"]["kills"].update(offsets=["0x1"]), lambda x: x["achievements"][2].update(after=["start"]),
+        for change in (lambda x: x["fields"]["kills"].update(offsets=["0x1"]),
+                       lambda x: x["fields"]["kills"].update(alternates=[{"module": "old.exe", "offsets": ["0x9"]}]), lambda x: x["achievements"][2].update(after=["start"]),
                        lambda x: x["achievements"][2].update(where={"field": "chapter", "in": [2]}),
                        lambda x: x.update(layout={"objects": {"o": {"checks": [{"fields": ["kills"], "expr": "kills < 9"}]}}})):
             other = copy.deepcopy(g)
@@ -210,7 +231,11 @@ class Reports(unittest.TestCase):
             with mock.patch.object(Path, "write_text", side_effect=OSError("No space left")):
                 rec(st, [GOOD["achievements"][0]], {})
                 self.assertIsNone(rec.finish())
+            self.assertIsNone(rec.saved())
             self.assertTrue(rec.finish().exists())                        # space again: nothing was lost
+            with mock.patch.object(Path, "write_text", side_effect=OSError("No space left")):
+                self.assertIsNone(rec.finish())
+            self.assertEqual(len(rec.saved()["unlocks"]), 1)              # what was saved before that still counts
         self.assertIn("couldn't be saved", out.getvalue())
 
     def test_a_set_with_only_save_files_gets_a_report(self):
@@ -317,6 +342,62 @@ class Versions(unittest.TestCase):
         rule = {"not": {"field": "squad", "op": ">", "value": 5}}
         self.assertFalse(tracker.evaluate(rule, tracker.State(g, {}, None, None)))
         self.assertTrue(tracker.evaluate(rule, tracker.State(g, {}, {"squad": 1}, None)))
+
+    def test_nothing_before_isnt_no_change(self):
+        g = self.game()
+        still = {"not": {"any": [{"field": "squad", "op": "changed"}]}}
+        self.assertFalse(tracker.evaluate(still, tracker.State(g, {}, {"squad": 1}, None)))
+        self.assertTrue(tracker.evaluate(still, tracker.State(g, {}, {"squad": 1}, {"squad": 1})))
+        self.assertFalse(tracker.evaluate(still, tracker.State(g, {}, {"squad": 2}, {"squad": 1})))
+
+    def live_test(self, g, answers=("y",), **patches):
+        """test_live on the fake game for a moment, in a workshop of its own."""
+        path, real = self.folder / "fake.json", tracker.run_tracker
+        path.write_text(json.dumps(g))
+        out = io.StringIO()
+        with make_set.workshop(self.folder), mock.patch.object(tracker, "ask", side_effect=answers), \
+             mock.patch.object(tracker, "start_popup", return_value=False), mock.patch.object(tracker, "show_tracking"), \
+             mock.patch.object(tracker, "show_popup", return_value=True), \
+             mock.patch.object(tracker, "run_tracker", lambda *a, **k: real(*a, **k, max_seconds=patches.get("seconds", 1.2))), \
+             contextlib.redirect_stdout(out):
+            make_set.test_live(path)
+        return path, out.getvalue()
+
+    def test_a_save_only_test_knows_its_version(self):
+        saves = self.folder / "home" / "Fake Saves"
+        saves.mkdir(parents=True)
+        (saves / "s.ini").write_text("[a]\nx=1\n")
+        g = {**self.game(), "sources": {"s": {"format": "ini", "file": "s.ini"}},
+             "save_dirs": {k: ["~/Fake Saves"] for k in ("linux", "windows", "macos")},
+             "fields": {"x": {"src": "s", "key": "a.x", "verified": True}}}
+        g["achievements"][0]["condition"] = {"field": "x", "op": ">=", "value": 1}
+        with mock.patch.dict("os.environ", {"HOME": str(self.folder / "home")}):
+            self.live_test(g)
+        self.assertEqual(rep_mark(self.folder), tracker.program_fingerprint(self.exe))
+
+    def test_only_this_sets_playthrough_is_forgotten(self):
+        tests = self.folder / "tests"
+        tests.mkdir()
+        for n in ("fake.playthrough.json", "xiii.playthrough.json", "fake.unlocks.json"):
+            (tests / n).write_text("{}")
+        with make_set.workshop(self.folder):
+            tracker.unlocks_path("fake").write_text(json.dumps({"one": {"unlocked_at": "2026-01-01T00:00:00+00:00"}}))
+        self.live_test(self.game(), seconds=0.1)
+        self.assertFalse((tests / "fake.playthrough.json").exists())
+        self.assertTrue((tests / "xiii.playthrough.json").exists())
+
+    def test_the_set_edited_while_the_question_is_open(self):
+        path = self.folder / "old_game.json"
+        path.write_text(json.dumps(GOOD))
+        mark = tracker.program_fingerprint(path)
+
+        def edit(_q):
+            path.write_text(json.dumps({**GOOD, "name": "Edited meanwhile"}))
+            return "y"
+        with mock.patch.object(tracker, "ask", side_effect=edit), contextlib.redirect_stdout(io.StringIO()):
+            make_set._add_version(path, {"program": {"name": "o", "sha256": "b" * 64, "version": "v"}, "set_sha256": mark})
+        after = json.loads(path.read_text())
+        self.assertEqual((after["name"], len(after["process"]["versions"])), ("Edited meanwhile", 1))
 
     def test_a_failed_save_keeps_the_set(self):
         path = self.folder / "s.json"

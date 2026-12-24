@@ -268,6 +268,13 @@ def find_value(path: Path, name: str) -> None:
         _note_version(path)
 
 
+def _program_of(proc, game: dict) -> str | None:
+    try:
+        return tracker.running_program(proc, game["process"]["names"])
+    except (OSError, memreader.ProcessGone):
+        return None
+
+
 def _program_now(game: dict) -> str | None:
     """The running game's program, or None."""
     names, proc = game["process"]["names"], None
@@ -564,6 +571,7 @@ def one_achievement(path: Path, aid: str) -> None:
 # Testing, checking, sending
 
 def test_live(path: Path) -> None:
+    file_now = tracker.program_fingerprint(path)
     raw = setfile.load(path)
     if not any(a.get("condition") for a in raw["achievements"]):
         print("  No achievement has a rule yet.")
@@ -579,8 +587,7 @@ def test_live(path: Path) -> None:
         print("  The set has no values to read yet.")
         return
     if tracker.load_unlocks(path.stem) and yes("Forget what earlier tests unlocked, and start clean?", True):
-        for f in (tracker.unlocks_path(path.stem), tracker.counters_path(path.stem),
-                  *tracker.data_dir().glob("*.playthrough.json")):       # what a game's own reader remembers
+        for f in (tracker.unlocks_path(path.stem), tracker.counters_path(path.stem), tracker.playthrough_path(path.stem)):
             f.unlink(missing_ok=True)
     for seen in (tracker._SEEN_UNMET, tracker._ARMED):                    # each test starts from what it sees itself
         seen.pop(path.stem, None)
@@ -588,44 +595,55 @@ def test_live(path: Path) -> None:
     print("What's already done when the game starts or a save loads counts as \"imported\", not as tested: do it again live.")
     print("Close the game to finish, or press Ctrl+C here.\n")
     rec = report.Recorder(game, path, path.parent / "reports")
+    if rec.data["set_sha256"] != file_now:
+        print("  The set was changed just now. Start the test again.")
+        return
+    look = 0.0
 
     def watch(st, got, unlocks):
-        if rec.data["program"] is None and st.memory:
-            rec.data["program"] = {}
-            rec.set_program(_program_now(game))
+        nonlocal look
+        if not rec.data["program"] and time.monotonic() >= look:
+            look = time.monotonic() + tracker.PROCESS_SCAN_SECONDS
+            rec.set_program(_program_of(st.proc, game) if st.proc else _program_now(game))
         rec(st, got, unlocks)
     try:
         tracker.run_tracker(game, None, notify_user=True, until_closed=True, uploader=NoUploads(), observer=watch)
     except KeyboardInterrupt:
         print("\nStopped.")
-    saved = rec.finish()
-    if not saved:
+    whole, data = rec.finish(), rec.saved()
+    if not data:
         print("Nothing was seen of the game, so there's no report." if not rec.worth_keeping()
               else "There's no report of this test, so it doesn't count. Free some space, then test again from a clean start.")
         return
-    never = [n for n, v in rec.data["values"].items() if not v["seen"]]
-    live = sum(1 for u in rec.data["unlocks"] if u["live"])
-    print(f"\nTest report saved: reports/{saved.name}")
-    print(f"  {rec.data['seconds'] / 60:.0f} minutes, {live} achievement(s) unlocked live.")
+    if not whole:
+        print("The end of this test couldn't be saved. What was saved before that still counts. Free some space before the next one.")
+    never = [n for n, v in data["values"].items() if not v["seen"]]
+    live = sum(1 for u in data["unlocks"] if u["live"])
+    print(f"\nTest report saved: reports/{rec.path.name}")
+    print(f"  {data['seconds'] / 60:.0f} minutes, {live} achievement(s) unlocked live.")
     if never:
         print(f"  Never seen this time: {', '.join(never)}")
     if live:
-        _add_version(path, rec.data)
-    done = _tested(path, raw)
+        _add_version(path, data)
+    done = _tested(path, setfile.load(path))              # with the version just added
     print(f"  Tested so far: {sum(done.values())} of {len(done)}.")
 
 
 def _add_version(path: Path, tested: dict) -> None:
     """After a test where something unlocked live: does the set list this version of the game?"""
+    same = tested["set_sha256"] == tracker.program_fingerprint(path)      # before reading it: see the check after the question
     data, program = setfile.load(path), tested.get("program") or {}
     versions, mark = data["process"].get("versions") or {}, program.get("sha256")
     if not mark or mark in versions:
         return
-    if tested["set_sha256"] != tracker.program_fingerprint(path):
+    if not same:
         print("  The set changed during the test, so this version of the game isn't added. Test it again.")
         return
     if versions and not yes(f"This is a version of the game the set doesn't list yet ({program['version']}).\n"
                             "Did everything behave as it should? Add it to the set"):
+        return
+    if tested["set_sha256"] != tracker.program_fingerprint(path):         # edited while the question was open
+        print("  The set changed meanwhile, so this version of the game isn't added. Test it again.")
         return
     data["process"]["versions"] = {**versions, mark: program["version"]}
     setfile.save(path, data)

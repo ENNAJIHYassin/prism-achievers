@@ -21,6 +21,13 @@ VALUE_TYPES = ("u8", "i8", "u16", "i16", "u32", "i32", "u64", "i64", "f32", "f64
 STORY_TYPES = ("progression", "win_condition", "missable")
 GUARDS = ("where", "with", "confirm_where")      # what else has to hold for an unlock to count
 MOMENTS = ("increased", "decreased", "changed")
+# Folders under the player's own that hold many programs' files, and ones no game has any business in.
+SHARED_FOLDERS = {"documents", "desktop", "downloads", "my games", "documents/my games", "saved games", "appdata", "appdata/local",
+                  "appdata/locallow", "appdata/roaming", "library", "library/application support", "library/preferences",
+                  ".config", ".local", ".local/share", ".steam", ".var", ".var/app", "pfx", "pfx/drive_c", "pfx/drive_c/users",
+                  "pfx/drive_c/users/steamuser", "pfx/drive_c/users/steamuser/documents"}
+PRIVATE_FOLDERS = {".ssh", ".gnupg", ".aws", ".azure", ".kube", ".docker", "gcloud", "keychains", "credentials", "mozilla", ".mozilla",
+                   "firefox", "chrome", "chromium", "google-chrome", "microsoft", "bravesoftware"}
 SOURCE_FORMATS = ("lines", "ini", "trackmania", "unreal_log", "ddlc_persistent", "oblivion_save")
 VAGUE_EXES = ("game.exe", "launcher.exe", "start.exe", "play.exe", "main.exe")
 NOT_THE_GAME = re.compile(r"unins|setup|install|redist|vc_?red|dxsetup|directx|crash|report|config|settings|dotnet|"
@@ -179,7 +186,7 @@ def used_fields(game: dict) -> set[str]:
 def rule_hash(ach: dict, game: dict) -> str:
     """Changes when what makes an achievement unlock changes: its rule, what goes with it, or how one of its
     values is read. An old test no longer counts then. Its title and text can change freely."""
-    used = {n: {k: v for k, v in game["fields"][n].items() if k not in ("label", "verified", "alternates", "screen_direction")}
+    used = {n: {k: v for k, v in game["fields"][n].items() if k not in ("label", "verified", "screen_direction")}
             for n in fields_of(ach, game)}
     parts = [ach.get("condition"), used, ach.get("after") or [], [ach.get(k) for k in GUARDS],
              {f["src"]: (game.get("sources") or {}).get(f["src"]) for f in used.values() if f.get("src") in (game.get("sources") or {})},
@@ -257,7 +264,19 @@ def _outside(path) -> bool:
     """Does this name a file outside the folder it should stay in?"""
     p = str(path)
     return (not p or PureWindowsPath(p).is_absolute() or PurePosixPath(p).is_absolute() or bool(PureWindowsPath(p).anchor)
-            or ".." in re.split(r"[\\/]", p))
+            or any(s and s != "." and not s.strip(" .") for s in _parts(p)))     # "..", also as Windows reads it: ".. "
+
+
+def _parts(path: str) -> list[str]:
+    return re.split(r"[\\/]", path)
+
+
+def _own_folder(path: str) -> bool:
+    """Is this a folder one game could have for itself, not one that holds everyone's, or private things?"""
+    if _outside(path) or "%" in path or "$" in path:             # those would turn into another place
+        return False
+    parts = [s for s in (s.rstrip(" .").lower() for s in _parts(path)) if s]
+    return bool(parts) and "/".join(parts) not in SHARED_FOLDERS and not PRIVATE_FOLDERS & set(parts)
 
 
 def files_read(game: dict) -> list[str]:
@@ -284,10 +303,10 @@ def _check_files(game: dict, bad: list[str]) -> None:
     for system, folders in dirs.items():
         for d in folders if isinstance(folders, list) else [folders]:
             if system in ("steam_common", "proton_relative"):
-                ok = isinstance(d, str) and not _outside(d)
+                ok = isinstance(folders, str) and _own_folder(d)
             else:                                    # a known place, and a folder of the game's own inside it
                 m = re.match(r"(?:%(?:DOCUMENTS|LOCALAPPDATA|APPDATA|USERPROFILE)%|~)[\\/](.+)", str(d))
-                ok = bool(m) and not _outside(m.group(1))
+                ok = isinstance(folders, list) and bool(m) and _own_folder(m.group(1))
             if not ok:
                 bad.append(f"save folder {d}: must be a folder of the game's own in Documents, AppData or the home folder")
 

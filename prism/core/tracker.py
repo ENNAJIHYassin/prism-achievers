@@ -481,7 +481,7 @@ class LiveGame:
             return
         if self.game.get("engine") == "xiii":
             from prism.readers import xiii_live
-            self.xiii = xiii_live.Engine(self.proc, store=data_dir() / "xiii.playthrough.json")
+            self.xiii = xiii_live.Engine(self.proc, store=playthrough_path(self.game["id"]))
             print("  XIII: reading kills, pickups and difficulty live." if self.xiii.ok else
                   f"  (XIII's objects couldn't be read: {self.xiii.error}; the log still counts)", flush=True)
         if self.game.get("engine") == "oblivion":
@@ -753,6 +753,11 @@ class State:
         return data.get(key)
 
 
+def _is_moment(cond: dict) -> bool:
+    """A rule about a value changing, not about what it is."""
+    return "to" in cond or "from" in cond or cond.get("op") in ("increased", "decreased", "changed")
+
+
 def evaluate(cond: dict | None, st: State) -> bool:
     if not cond:
         return False  # rule not written yet (see the achievement's "needs" / "logic_todo")
@@ -769,7 +774,9 @@ def evaluate(cond: dict | None, st: State) -> bool:
         return any(evaluate(c, st) for c in cond["any"])
     if "not" in cond:
         # Something the game hasn't shown yet (a menu, a version that isn't read) isn't a "no".
-        if any(st.get(f) is None for f in _fields_in(cond["not"])):
+        # Neither is "it didn't just change", with nothing before it to compare with.
+        if any(st.get(f) is None for f in _fields_in(cond["not"])) or \
+                any(st.get(f, previous=True) is None for f in _fields_in(cond["not"], moments=True)):
             return False
         return not evaluate(cond["not"], st)
     if "exists" in cond:
@@ -778,7 +785,7 @@ def evaluate(cond: dict | None, st: State) -> bool:
     if value is None:
         return False
     # Transition rules ("the moment X happens"): compare with the previous check.
-    if "to" in cond or "from" in cond or cond.get("op") in ("increased", "decreased", "changed"):
+    if _is_moment(cond):
         prev = st.get(cond["field"], previous=True)
         if prev is None:
             return False
@@ -844,6 +851,11 @@ def progress(cond: dict | None, st: State) -> str:
 # --------------------------------------------------------------------------
 # Unlock storage
 # --------------------------------------------------------------------------
+
+def playthrough_path(game_id: str) -> Path:
+    """What a game's own reader remembers for a whole playthrough (XIII's different enemies)."""
+    return data_dir() / f"{game_id}.playthrough.json"
+
 
 def counters_path(game_id: str) -> Path:
     return data_dir() / f"{game_id}.counters.json"
@@ -1076,16 +1088,17 @@ def _order_of(game: dict) -> tuple[dict, list[dict]]:
     return _ORDER[key][0], _ORDER[key][1]
 
 
-def _fields_in(cond) -> list[str]:
+def _fields_in(cond, moments: bool = False) -> list[str]:
+    """The values a rule looks at; with moments, only those it wants to see change."""
     out = []
     if isinstance(cond, dict):
-        if "field" in cond:
+        if "field" in cond and (not moments or _is_moment(cond)):
             out.append(cond["field"])
         for k in ("all", "any"):
             for c in cond.get(k) or []:
-                out += _fields_in(c)
+                out += _fields_in(c, moments)
         if "not" in cond:
-            out += _fields_in(cond["not"])
+            out += _fields_in(cond["not"], moments)
     return list(dict.fromkeys(out))
 
 
@@ -1566,6 +1579,7 @@ def _track(live: LiveGame, game: dict, save_override, notify_user, child, max_se
             last_trail = tick
         got = check_and_unlock(game, st, notify_user, unlocks)
         if observer is not None:
+            st.proc = live.proc                 # the very process the values came from
             observer(st, got, unlocks)
         if got:
             if trail_on:

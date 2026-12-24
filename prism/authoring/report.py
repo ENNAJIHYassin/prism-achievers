@@ -29,6 +29,7 @@ class Recorder:
     """Give one to tracker.run_tracker(observer=...), then call finish()."""
 
     def __init__(self, game: dict, set_path: Path, folder: Path, now=time.monotonic):
+        """game must be what's in set_path now: the report says which file was tested."""
         self.game, self._now = game, now
         self.start = now()
         when = datetime.now(timezone.utc)
@@ -103,8 +104,13 @@ class Recorder:
         return True
 
     def finish(self) -> Path | None:
-        """Saves the report. None if there's nothing worth keeping, or it couldn't be saved."""
+        """Saves the report. None if there's nothing worth keeping, or it couldn't be saved. What was saved
+        during the test stays and counts: see saved()."""
         return self.path if self.worth_keeping() and self.save() else None
+
+    def saved(self) -> dict | None:
+        """The report as it is on disk, which is what counts."""
+        return next((d for p, d in load_all(self.path.parent, self.game["id"]) if p == self.path), None)
 
 
 def load_all(folder: Path, set_id: str) -> list[tuple[Path, dict]]:
