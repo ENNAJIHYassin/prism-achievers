@@ -542,7 +542,7 @@
     const part = (cls, title, tip, c, note, list) => list.length ? `<div class="at-part ${cls}" title="${esc(tip)}">${title}
         <span class="c">${c.got}/${c.total}</span>${note ? `<small>${note}</small>` : ''}</div>${list.map(rowHTML).join('')}` : '';
     return part('beat', 'To beat', 'Unlock all of these to beat the game', beat, wins.length > 1 ? 'one ending is enough' : '', rows.filter(story))
-      + part('master', 'To master', 'Unlock these too, and every other achievement in the set, to master the game', more, '', rows.filter((a) => !story(a)));
+      + part('master', 'Also needed to master', 'Unlock these too, and every other achievement in the set, to master the game', more, '', rows.filter((a) => !story(a)));
   }
 
   function rowHTML(a) {
