@@ -400,7 +400,7 @@
     return `<span class="at-status ${p.status}">${STATUS[p.status]}</span>`;
   }
   const BEAT_TIP = 'Beaten: every achievement tagged Main story (the story and an ending; when there are several endings, one is enough).';
-  const MASTER_TIP = 'Mastered: every achievement in the set.';
+  const MASTER_TIP = 'Mastered: these, and the ones to beat the game: every achievement in the set.';
   // One bar in three steps (same as the website): a short Played step, the story to Beaten, the rest to Mastered.
   const kindLabel = (x) => { const k = x.kind === 'dlc' ? 'DLC' : 'Challenges';
     return (x.name || '').toLowerCase().includes(k.toLowerCase().replace(/s$/, '')) ? '' : `<em>${k}</em>`; };
@@ -410,12 +410,12 @@
     const {played, beat, master} = p.steps;
     const pct = (x) => (x.total ? Math.round(100 * x.got / x.total) : 100);
     const steps = [{cls: 'played', flex: '0 0 66px', fill: played ? 100 : 0, label: played ? `<b class="tick">✓</b> Played` : 'Not played'}];
-    // "1/6 to beat · 2/31 to master": Mastered counts the whole base set, so its number reads plainly.
-    const all = {got: (beat ? beat.got : 0) + master.got, total: (beat ? beat.total : 0) + master.total};
+    // "1/6 to beat · 1/45 to master": the second number leaves out the ones to beat, like the headings in the list.
+    const mastered = master.got >= master.total && (!beat || beat.got >= beat.total);
     if (beat) steps.push({cls: 'beaten', flex: 40, fill: pct(beat), tip: BEAT_TIP,
                           label: `<b>${beat.got}/${beat.total}</b> ${beat.got >= beat.total ? 'beaten' : 'to beat'}`});
     steps.push({cls: 'mastered', flex: beat ? 50 : 90, fill: pct(master), tip: MASTER_TIP,
-                label: `<b>${all.got}/${all.total}</b> ${all.got >= all.total ? 'mastered' : 'to master'}`});
+                label: `<b>${master.got}/${master.total}</b> ${mastered ? 'mastered' : 'to master'}`});
     const extra = (p.groups || []).filter((x) => x.kind !== 'base');
     return `<div class="at-sets">${steps.map((x) => `<div class="at-seg ${x.cls}" style="flex:${x.flex}"><div style="width:${x.fill}%"></div></div>`).join('')}</div>
       <div class="at-stepkey">${steps.map((x) => `<span class="${x.cls}" style="flex:${x.flex}"${x.tip ? ` title="${esc(x.tip)}"` : ''}>${x.label}</span>`).join('')}</div>
@@ -542,7 +542,7 @@
     const part = (cls, title, tip, c, note, list) => list.length ? `<div class="at-part ${cls}" title="${esc(tip)}">${title}
         <span class="c">${c.got}/${c.total}</span>${note ? `<small>${note}</small>` : ''}</div>${list.map(rowHTML).join('')}` : '';
     return part('beat', 'To beat', 'Unlock all of these to beat the game', beat, wins.length > 1 ? 'one ending is enough' : '', rows.filter(story))
-      + part('master', 'Also needed to master', 'Unlock these too, and every other achievement in the set, to master the game', more, '', rows.filter((a) => !story(a)));
+      + part('master', 'To master', 'Unlock these too, and every other achievement in the set, to master the game', more, '', rows.filter((a) => !story(a)));
   }
 
   function rowHTML(a) {

@@ -155,8 +155,8 @@ class OpenListUpdates(unittest.TestCase):
 
 
 class BeatAndMasterLabels(OpenListUpdates):
-    """"1/6 beaten · 1/25 mastered" read as if mastering meant 25 achievements: now "1/6 to beat ·
-    2/31 to master", with what counts on hover, and a filter for what's needed to beat the game."""
+    """The bar and the list's headings show the same two counts, "1/6 to beat · 1/25 to master" (the second
+    leaves out the ones to beat), with what counts on hover, and a filter for what's needed to beat the game."""
 
     def test_labels_and_story_filter(self):
         page = self.browser.new_page(viewport={"width": 1400, "height": 900})
@@ -169,7 +169,7 @@ class BeatAndMasterLabels(OpenListUpdates):
         page.wait_for_selector(".at-section .at-stepkey")
         key = page.inner_text(".at-section .at-stepkey")
         self.assertIn("1/6 to beat", key)
-        self.assertIn("2/31 to master", key)
+        self.assertIn("1/25 to master", key)
         self.assertIn("Main story", page.get_attribute(".at-section .at-stepkey .beaten", "title"))
         page.click(".at-section .at-btn")
         # The base set in two parts: the 6 that beat the game, then the 25 also needed to master it.
