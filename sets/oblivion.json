@@ -31,7 +31,10 @@
     {
       "id": "kotn",
       "name": "Knights of the Nine",
-      "kind": "dlc"
+      "kind": "dlc",
+      "origin": {
+       "kind": "original"
+      }
     }
   ],
   "save_dirs": {
