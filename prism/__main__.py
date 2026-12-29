@@ -4,6 +4,7 @@
     python -m prism                       the tray app (--no-tray --seconds N for a test run, --version)
     python -m prism tracker <command>     the tracker: launch, watch, status, list, paths, inspect, reset,
                                           hunt, locate, sync... (python -m prism tracker --help)
+    python -m prism make-set              the set maker: a guided way to make an achievement set
     python -m prism popup --demo 8        sample popups of every tier and rarity
     python -m prism steam-panel run|off   the achievements panel inside Steam
     python -m prism steam-toast probe     developer tools for Steam's own popups and Big Picture
@@ -21,6 +22,7 @@ if __package__ in (None, ""):        # started as a file (prism/__main__.py): ma
 
 COMMANDS = {
     "tracker": "prism.core.tracker",
+    "make-set": "prism.authoring.make_set",
     "popup": "prism.ui.popup",
     "steam-panel": "prism.steam.panel",
     "steam-toast": "prism.steam.toast",

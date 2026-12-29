@@ -21,6 +21,7 @@ import struct
 
 from prism.authoring import hunter
 from prism.core import memreader
+from prism.core import safe_expr
 from prism.authoring.hunter import np, _chunks
 
 FMT = {"u8": "<B", "u16": "<H", "u32": "<I", "i32": "<i", "f32": "<f", "f64": "<d"}
@@ -112,7 +113,10 @@ def check_object(proc, layout: dict, name: str, base: int) -> bool:
             vals[f] = _read(proc, base + _h(off), t)
             if vals[f] is None or (isinstance(vals[f], float) and not math.isfinite(vals[f])):
                 return False
-        if not eval(rule["expr"], {"__builtins__": {}}, vals):  # expressions come from our own game files
+        try:
+            if not safe_expr.evaluate(rule["expr"], vals):
+                return False
+        except (ArithmeticError, KeyError, TypeError, ValueError):
             return False
     return True
 

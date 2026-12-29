@@ -49,7 +49,8 @@ def prerequisites(game: dict) -> dict[str, list[str]]:
     for a in achs:
         if (a.get("condition") or {}).get("all_achievements"):
             continue                                   # a Master: it already needs everything
-        need = list(a.get("after") or [])
+        after = a.get("after")                         # problems() reports what isn't a list of ids
+        need = [p for p in after if isinstance(p, str)] if isinstance(after, list) else []
         s = _step(a.get("condition"))
         if s:
             smaller = [i for v, i in steps.get((_group(a), s[0]), []) if v < s[1]]
@@ -68,7 +69,7 @@ def problems(game: dict) -> list[str]:
         after = a.get("after")
         if a.get("type") in STORY and after is None:
             out.append(f"{a['id']}: a story achievement must say what comes before it (\"after\": [...], or [] for nothing)")
-        if after is not None and not isinstance(after, list):
+        if after is not None and not (isinstance(after, list) and all(isinstance(p, str) for p in after)):
             out.append(f"{a['id']}: \"after\" must be a list of achievement ids")
             continue
         for p in after or []:
