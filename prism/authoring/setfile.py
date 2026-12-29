@@ -28,7 +28,7 @@ SHARED_FOLDERS = {"documents", "desktop", "downloads", "my games", "documents/my
                   "pfx/drive_c/users/steamuser", "pfx/drive_c/users/steamuser/documents"}
 PRIVATE_FOLDERS = {".ssh", ".gnupg", ".aws", ".azure", ".kube", ".docker", "gcloud", "keychains", "credentials", "mozilla", ".mozilla",
                    "firefox", "chrome", "chromium", "google-chrome", "microsoft", "bravesoftware"}
-MALFORMED = (TypeError, KeyError, ValueError, AttributeError, IndexError, RecursionError)
+MALFORMED = (TypeError, KeyError, ValueError, AttributeError, IndexError, RecursionError, ArithmeticError)
 SOURCE_FORMATS = ("lines", "ini", "trackmania", "unreal_log", "ddlc_persistent", "oblivion_save")
 VAGUE_EXES = ("game.exe", "launcher.exe", "start.exe", "play.exe", "main.exe")
 NOT_THE_GAME = re.compile(r"unins|setup|install|redist|vc_?red|dxsetup|directx|crash|report|config|settings|dotnet|"
@@ -385,7 +385,7 @@ def _check_fields(game: dict, bad: list[str]) -> None:
                         bad.append(f"{who}: a route doesn't say which program it starts from")
                     try:
                         [tracker.parse_int(o) for o in route.get("offsets") or []]
-                    except (TypeError, ValueError):
+                    except (TypeError, ValueError, OverflowError):
                         bad.append(f"{who}: a route has an offset that isn't a number")
         elif src == "counter":
             named = f.get("from")

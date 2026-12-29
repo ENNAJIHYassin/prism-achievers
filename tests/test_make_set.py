@@ -186,16 +186,24 @@ class Unfinished(unittest.TestCase):
             for k, v in o.items() if isinstance(o, dict) else enumerate(o) if isinstance(o, list) else ():
                 yield (*at, k)
                 yield from nodes(v, (*at, k))
-        for at in nodes(GOOD):
-            for junk in (None, 1, "x", [], {}, [[]], {"a": 1}, {"field": []}):
-                g = copy.deepcopy(GOOD)
+        base = {**GOOD, "sources": {"s": {"format": "ini", "file": "s.ini"}}, "save_dirs": {"windows": ["%APPDATA%/Old"]}}
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        sent, mine = Path(tmp.name) / "old_game.json", Path(tmp.name) / "mine"
+        for at in nodes(base):
+            for junk in (None, 1, float("inf"), "x", [], {}, [[]], {"a": 1}, {"field": []}):
+                g = copy.deepcopy(base)
                 o = g
                 for k in at[:-1]:
                     o = o[k]
                 o[at[-1]] = junk
                 with self.subTest(at=at, junk=junk):
-                    setfile.check(g)
-                    setfile.unusable(g)
+                    sent.write_text(json.dumps(g))
+                    with contextlib.redirect_stdout(io.StringIO()), mock.patch.object(tracker, "ask", side_effect=[str(sent), "y"]):
+                        make_set.show_check(sent)                         # as --check does
+                        with contextlib.suppress(make_set.Back):
+                            make_set.bring_in(mine)
+                    shutil.rmtree(mine, ignore_errors=True)
         for bad in (1, [["start"]]):
             g = copy.deepcopy(GOOD)
             g["achievements"][1]["after"] = bad

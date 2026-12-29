@@ -191,14 +191,6 @@ def bring_in(folder: Path) -> Path:
     except (OSError, ValueError) as e:
         print(f"  Can't read it: {e}")
         raise Back from None
-    if setfile.files_read(data):
-        print("  This set also reads these files, and what it finds goes into your test reports:")
-        for line in setfile.files_read(data):
-            print(f"    {line}")
-        if not yes("  Are they all the game's own saves? Bring the set in"):
-            raise Back
-    data["id"] = setfile.unique(setfile.slug(str(data.get("id") or data.get("name") or src.stem)),
-                                {p.stem for p in folder.glob("*.json")})
     data.setdefault("fields", {})
     data.setdefault("achievements", [])
     for a in data["achievements"] if isinstance(data["achievements"], list) else []:
@@ -207,6 +199,14 @@ def bring_in(folder: Path) -> Path:
     if (why := setfile.unusable(data)):
         print(f"  This set can't be opened: {why}.")
         raise Back
+    if setfile.files_read(data):
+        print("  This set also reads these files, and what it finds goes into your test reports:")
+        for line in setfile.files_read(data):
+            print(f"    {line}")
+        if not yes("  Are they all the game's own saves? Bring the set in"):
+            raise Back
+    data["id"] = setfile.unique(setfile.slug(str(data.get("id") or data.get("name") or src.stem)),
+                                {p.stem for p in folder.glob("*.json")})
     path = folder / f"{data['id']}.json"
     setfile.save(path, data)
     print(f"  Copied to {path}. The original stays as it was.")
@@ -670,7 +670,8 @@ def show_check(path: Path) -> bool:
         print(f"  Can't read {path.name}: {e}")
         return False
     bad, tips = setfile.check(data, path.name)
-    print(f"\n{data.get('name') or path.stem}: achievements: {len(data.get('achievements') or [])}, values: {len(data.get('fields') or {})}")
+    achs, vals = (len(v) if isinstance(v, (list, dict)) else 0 for v in (data.get("achievements"), data.get("fields")))
+    print(f"\n{data.get('name') or path.stem}: achievements: {achs}, values: {vals}")
     for p in bad:
         print(f"  PROBLEM  {p}")
     for t in tips:
