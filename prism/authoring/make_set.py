@@ -201,6 +201,12 @@ def bring_in(folder: Path) -> Path:
                                 {p.stem for p in folder.glob("*.json")})
     data.setdefault("fields", {})
     data.setdefault("achievements", [])
+    for a in data["achievements"] if isinstance(data["achievements"], list) else []:
+        if isinstance(a, dict):
+            a.setdefault("description", "")
+    if (why := setfile.unusable(data)):
+        print(f"  This set can't be opened: {why}.")
+        raise Back
     path = folder / f"{data['id']}.json"
     setfile.save(path, data)
     print(f"  Copied to {path}. The original stays as it was.")
@@ -421,16 +427,20 @@ def make_rule(path: Path) -> dict:
         names = list(data["fields"])
         i = choose("Which value does it look at?", [_value_line(n, data["fields"][n]) for n in names] + ["+ A new value"])
         name = names[i] if i < len(names) else add_value(path)
-        kinds = ["reaches a number, or more", "changes to an exact number (at that moment)",
-                 "goes up by some amount at once", "goes down", "is exactly a number (goes well with another condition)",
-                 "is a number or less (goes well with another condition)"]
-        k = choose(f"The achievement unlocks when {name}...", kinds)
+        kinds = [(0, "reaches a number, or more"), (1, "changes to an exact number (at that moment)"),
+                 (2, "goes up by some amount at once"), (3, "goes down"),
+                 (4, "is exactly a number (goes well with another condition)"),
+                 (5, "is a number or less (goes well with another condition)")]
+        if not setfile.sees_change(name, setfile.load(path)):              # a total, a record, a save file
+            kinds = [k for k in kinds if k[0] not in (1, 2, 3)]
+        k = kinds[choose(f"The achievement unlocks when {name}...", [text for _, text in kinds])][0]
         if k == 0:
             parts.append({"field": name, "op": ">=", "value": ask_number("Which number")})
         elif k == 1:
             parts.append({"field": name, "to": ask_number("Which number")})
         elif k == 2:
-            by = ask_number("By how much, at least")
+            while (by := ask_number("By how much, at least")) <= 0:
+                print("  Type a number above 0.")
             parts.append({"field": name, "op": "increased", "by": by})
         elif k == 3:
             parts.append({"field": name, "op": "decreased"})
@@ -576,6 +586,9 @@ def test_live(path: Path) -> None:
     if not any(a.get("condition") for a in raw["achievements"]):
         print("  No achievement has a rule yet.")
         return
+    if (unruled := [a["title"] for a in raw["achievements"] if not a.get("condition")]):
+        print(f"  Without a rule yet, so they can't unlock in this test ({len(unruled)}): {', '.join(unruled[:10])}"
+              + ("..." if len(unruled) > 10 else ""))
     outside: list[str] = []
     setfile._check_files(raw, outside)
     if outside:
@@ -701,6 +714,9 @@ def set_menu(path: Path) -> None:
             data = setfile.load(path)
         except (OSError, ValueError) as e:
             print(f"\n{path.name} can't be read: {e}\nFix it in a text editor, then come back.")
+            return
+        if (why := setfile.unusable(data)):
+            print(f"\n{path.name} can't be opened: {why}.\nFix it in a text editor, then come back.")
             return
         achs, vals = data["achievements"], data["fields"]
         ruled = sum(1 for a in achs if a.get("condition"))

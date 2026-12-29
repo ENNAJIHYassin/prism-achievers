@@ -145,6 +145,68 @@ class Checking(unittest.TestCase):
             self.assertEqual([p.name for p in setfile.programs(games[0]["folder"])], ["old.exe", "launch.exe"])
 
 
+class Unfinished(unittest.TestCase):
+    """Sets halfway through, or edited by hand: said in words, never a crash."""
+
+    def test_a_change_needs_a_value_from_memory(self):
+        g = copy.deepcopy(GOOD)
+        self.assertTrue(setfile.sees_change("kills", g))
+        self.assertFalse(setfile.sees_change("all_kills", g))
+        for rule in ({"field": "all_kills", "to": 50}, {"field": "all_kills", "op": "increased"}):
+            g["achievements"][2]["condition"] = rule
+            self.assertIn("waits for all_kills to change", " ".join(setfile.check(g)[0]))
+        g["fields"]["sum"] = {"src": "sum", "of": ["kills", "all_kills"]}
+        self.assertFalse(setfile.sees_change("sum", g))
+        g["fields"]["sum"]["of"] = ["kills", "chapter"]
+        self.assertTrue(setfile.sees_change("sum", g))
+
+    def test_a_total_isnt_offered_changes(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "old_game.json"
+            p.write_text(json.dumps(GOOD))
+            out = io.StringIO()
+            with mock.patch.object(tracker, "ask", side_effect=["3", "2", "50", ""]), contextlib.redirect_stdout(out):
+                self.assertEqual(make_set.make_rule(p), {"field": "all_kills", "op": "==", "value": 50})
+            self.assertNotIn("goes up by", out.getvalue())
+
+    def test_an_achievement_without_a_rule_waits(self):
+        g = copy.deepcopy(GOOD)
+        del g["achievements"][1]["condition"]
+        with tempfile.TemporaryDirectory() as d, make_set.workshop(Path(d)):
+            (Path(d) / "old_game.json").write_text(json.dumps(g))
+            game = tracker.load_game("old_game")
+            st = tracker.State(game, {}, {"chapter": 2, "kills": 0}, None)
+            unlocks: dict = {}
+            with contextlib.redirect_stdout(io.StringIO()):
+                tracker.check_and_unlock(game, st, False, unlocks)
+        self.assertEqual(list(unlocks), ["start"])                        # no Master either: one is still missing
+
+    def test_malformed_sets_are_explained(self):
+        def nodes(o, at=()):
+            for k, v in o.items() if isinstance(o, dict) else enumerate(o) if isinstance(o, list) else ():
+                yield (*at, k)
+                yield from nodes(v, (*at, k))
+        for at in nodes(GOOD):
+            for junk in (None, 1, "x", [], {}, [[]], {"a": 1}, {"field": []}):
+                g = copy.deepcopy(GOOD)
+                o = g
+                for k in at[:-1]:
+                    o = o[k]
+                o[at[-1]] = junk
+                with self.subTest(at=at, junk=junk):
+                    setfile.check(g)
+                    setfile.unusable(g)
+        for bad in (1, [["start"]]):
+            g = copy.deepcopy(GOOD)
+            g["achievements"][1]["after"] = bad
+            self.assertIn("must be a list of achievement ids", " ".join(setfile.check(g)[0]))
+
+    def test_a_set_that_cant_be_opened(self):
+        self.assertIsNone(setfile.unusable(GOOD))
+        self.assertIn("program", setfile.unusable({**GOOD, "process": None}))
+        self.assertIn("achievement 1", setfile.unusable({**GOOD, "achievements": [{"id": "x"}]}))
+
+
 class SaveFolders(unittest.TestCase):
     def ok(self, **dirs):
         bad = []

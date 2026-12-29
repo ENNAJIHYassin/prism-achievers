@@ -173,6 +173,7 @@ def load_game(game_id: str) -> dict:
         sys.exit(f"Unknown game '{game_id}'. Run `python -m prism tracker list` to see supported games.")
     game = ensure_master(json.loads(path.read_text(encoding="utf-8")))
     for a in game["achievements"]:           # points come from the tier only (tiers.py)
+        a.setdefault("condition", None)      # no rule yet: it never unlocks
         a["tier"] = tier_for(a)
         a["points"] = points_for(a)
     return game

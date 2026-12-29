@@ -28,6 +28,7 @@ SHARED_FOLDERS = {"documents", "desktop", "downloads", "my games", "documents/my
                   "pfx/drive_c/users/steamuser", "pfx/drive_c/users/steamuser/documents"}
 PRIVATE_FOLDERS = {".ssh", ".gnupg", ".aws", ".azure", ".kube", ".docker", "gcloud", "keychains", "credentials", "mozilla", ".mozilla",
                    "firefox", "chrome", "chromium", "google-chrome", "microsoft", "bravesoftware"}
+MALFORMED = (TypeError, KeyError, ValueError, AttributeError, IndexError, RecursionError)
 SOURCE_FORMATS = ("lines", "ini", "trackmania", "unreal_log", "ddlc_persistent", "oblivion_save")
 VAGUE_EXES = ("game.exe", "launcher.exe", "start.exe", "play.exe", "main.exe")
 NOT_THE_GAME = re.compile(r"unins|setup|install|redist|vc_?red|dxsetup|directx|crash|report|config|settings|dotnet|"
@@ -158,6 +159,21 @@ def explain(cond, game: dict | None = None) -> str:
             "==": f"{name} is {v}", "!=": f"{name} isn't {v}", "in": f"{name} is one of {v}"}.get(op, f"{name}: ?")
 
 
+def sees_change(name: str, game: dict) -> bool:
+    """Can a rule look at the moment this value changes? Only for values read from memory, and sums of those: of
+    totals, records and save files the tracker only knows what they are now."""
+    todo, seen = [name], set()
+    while todo:
+        n = todo.pop()
+        f = game["fields"].get(n) or {}
+        if f.get("src") == "sum" and n not in seen:
+            todo += f.get("of") or []
+        elif f.get("src") not in ("memory", "sum"):
+            return False
+        seen.add(n)
+    return True
+
+
 def made_from(f: dict) -> list[str]:
     """The other values a value is worked out from, or only counts alongside."""
     out = []
@@ -227,12 +243,19 @@ def _check_rule(cond, game: dict, out: list[str], who: str, depth: int = 0) -> N
             out.append(f"{who}: its rule names an unknown save file, {cond['exists']}")
         return
     name = cond.get("field")
+    if not isinstance(name, str) or not isinstance(cond.get("op", ""), str):
+        out.append(f"{who}: its rule isn't written properly")
+        return
     if name not in game.get("fields", {}):
         out.append(f"{who}: its rule uses a value that isn't in the set, {name}")
         return
+    op = cond.get("op")
+    if tracker._is_moment(cond) and not sees_change(name, game):
+        out.append(f"{who}: its rule waits for {name} to change, which only works for a value read from the game's memory. "
+                   "Compare it with a number instead")
+        return
     if "to" in cond or "from" in cond:
         return
-    op = cond.get("op")
     if op in MOMENTS:
         if "by" in cond and not (_is_number(cond["by"]) and cond["by"] > 0):
             out.append(f"{who}: \"by\" must be a number above 0")
@@ -330,6 +353,19 @@ def _sum_loops(fields: dict) -> list[str]:
     return out
 
 
+def _check_guards(game: dict, bad: list[str]) -> None:
+    """The extra checks a set can ask for: see misplaced() in tracker.py."""
+    confirm = game.get("confirm_files")
+    if confirm and not (isinstance(confirm, dict) and _is_number(confirm.get("hold", 15))):
+        bad.append("\"confirm_files\" isn't written properly")
+    for a in game["achievements"]:
+        for k in GUARDS if isinstance(a, dict) else ():
+            g = a.get(k)
+            if g and not (isinstance(g, dict) and isinstance(g.get("field"), str) and g["field"] in game["fields"]
+                          and (_is_number(g.get("rose_within")) if k == "with" else isinstance(g.get("in"), list))):
+                bad.append(f"\"{a.get('title') or a.get('id')}\": its \"{k}\" isn't written properly")
+
+
 def _check_fields(game: dict, bad: list[str]) -> None:
     fields = game["fields"]
     for name, f in fields.items():
@@ -356,6 +392,12 @@ def _check_fields(game: dict, bad: list[str]) -> None:
             for n in named if isinstance(named, list) else [named] if named is not None else []:
                 if n not in fields:
                     bad.append(f"{who}: counts a value that isn't in the set, {n}")
+            if isinstance(named, list) and f.get("mode") != "distinct":
+                bad.append(f"{who}: can only count one value")
+            if "source" in f and "key" not in f:
+                bad.append(f"{who}: doesn't say what it reads in the file")
+            if f.get("same") is not None and (not isinstance(f["same"], str) or f["same"] not in fields):
+                bad.append(f"{who}: \"same\" names a value that isn't in the set")
             if named is None and "source" not in f:
                 bad.append(f"{who}: doesn't say what it counts")
         elif src == "sum":
@@ -364,6 +406,8 @@ def _check_fields(game: dict, bad: list[str]) -> None:
                     bad.append(f"{who}: adds up a value that isn't in the set, {n}")
         elif src not in (game.get("sources") or {}):
             bad.append(f"{who}: read from an unknown place, {src}")
+        elif "key" not in f:
+            bad.append(f"{who}: doesn't say what it reads in the file")
     bad += [f"value {n}: adds itself up" for n in _sum_loops(fields)]
 
 
@@ -371,6 +415,34 @@ def check(game: dict, file_name: str | None = None) -> tuple[list[str], list[str
     """(problems, advice). A set with problems can't be sent; advice is for the maker to judge."""
     bad: list[str] = []
     tips: list[str] = []
+    try:
+        _check(game, file_name, bad, tips)
+    except MALFORMED as e:                 # a list where a name goes, and so on: what was found before it still shows
+        bad.append(f"part of the file isn't written the way a set is ({type(e).__name__}: {e})")
+    return bad, tips
+
+
+def unusable(game: dict) -> str | None:
+    """Why the set maker can't open this set, e.g. one edited by hand. None if it can."""
+    try:
+        names = game["process"]["names"] if isinstance(game.get("process"), dict) and "names" in game["process"] else None
+        if not isinstance(names, list) or not names or not all(isinstance(n, str) and n for n in names):
+            return "it doesn't name the game's program (its .exe)"
+        for n, f in game["fields"].items():
+            if not isinstance(f, dict) or not isinstance(f.get("src"), str):
+                return f"value {n} isn't filled in"
+        for i, a in enumerate(game["achievements"], 1):
+            if not isinstance(a, dict) or not all(isinstance(a.get(k), str) for k in ("id", "title", "description")):
+                return f"achievement {i} has no id, title or description"
+            explain(a.get("condition"))
+            rule_hash(a, game)
+        files_read(game)
+    except MALFORMED as e:
+        return f"part of it isn't written the way a set is ({type(e).__name__}: {e})"
+    return None
+
+
+def _check(game: dict, file_name: str | None, bad: list[str], tips: list[str]) -> None:
     gid = game.get("id")
     if not isinstance(gid, str) or not ID.match(gid):
         bad.append("the set's id must be lowercase letters, numbers and _ only")
@@ -398,7 +470,7 @@ def check(game: dict, file_name: str | None = None) -> tuple[list[str], list[str
     for k in ("fields", "achievements"):
         if not isinstance(game.get(k), dict if k == "fields" else list):
             bad.append(f"the set has no \"{k}\"")
-            return bad, tips
+            return
     _check_files(game, bad)
     if files_read(game):
         tips.append(f"it reads files, which should all be the game's own: {', '.join(files_read(game))}")
@@ -410,6 +482,7 @@ def check(game: dict, file_name: str | None = None) -> tuple[list[str], list[str
             except (safe_expr.UnsafeExpression, TypeError) as e:
                 bad.append(f"layout: the formula {rule.get('expr')!r} {e}")
     _check_fields(game, bad)
+    _check_guards(game, bad)
 
     achs = [a for a in game["achievements"] if isinstance(a, dict)]
     if len(achs) != len(game["achievements"]):
@@ -491,7 +564,6 @@ def check(game: dict, file_name: str | None = None) -> tuple[list[str], list[str
             bad.append("the set doesn't say which version of the game it works on: test it live once, and it's added")
         for n in sorted(set(game["fields"]) - used):
             tips.append(f"value {n}: no achievement uses it")
-    return bad, tips
 
 
 # --------------------------------------------------------------------------
