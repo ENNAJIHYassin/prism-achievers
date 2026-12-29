@@ -83,7 +83,7 @@ ACHIEVEMENTS = [
     dict(id="nothing_to_fast_forward", title="Nothing to Fast-Forward To", tier="silver", tags=["secret"], origin=OURS,
          description="Try to skip what Monika is saying in Act 3.", condition=either("tried_skip", ">=", 1)),
     dict(id="i_missed_you", title="I Missed You", tier="silver", tags=["secret"], origin=OURS,
-         description="Close the game and come back to Monika four times in Act 3.",
+         description="Close the game and come back to Monika five times in Act 3.",
          condition=either("monika_reload", ">=", 5)),
     dict(id="eye_contact", title="Eye Contact", tier="silver", tags=["luck", "secret"], origin=OURS,
          description="Catch the eyes after writing a poem in Act 2 (a 1 in 6 chance each poem, until you see them).",
