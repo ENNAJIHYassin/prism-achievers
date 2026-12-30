@@ -197,6 +197,11 @@ TOTALS = {"unseen_stabs_total": "unseen_stabs", "medkits_total": "medkits_found"
           "armour_total": "armour_found", "improvised_total": "improvised_kos"}
 
 
+# Not seen unlocking in the running game yet (December 2026: the rest was): the situation takes real play.
+UNSEEN = {"grenade_multi_max", "counter_sniper", "far_knife", "by_a_thread", "clean_level_streak_max", "uninvited_guest",
+          "unarmed_asylum", "silent_camp", "no_heal_streak_max", "improvised_total", "ducks_shot"}
+
+
 def _leaves(c):
     if "field" in c:
         yield c
@@ -249,6 +254,9 @@ def build() -> dict:
              "guns_used", "credits", *(k for k in fields if k.startswith("done_") and not k.endswith("_log"))]
     trail = {"_how": "What the app notes every minute while the game runs.", "every_seconds": 60,
              "fields": ["level", "difficulty", "deaths", *grows, "documents_distinct"], "monotone": grows}
+    for name, fd in fields.items():
+        if not name.endswith("_log"):
+            fd["verified"] = name not in UNSEEN
     out = []
     for i, t, d, tier, ty, cond, *origin in ACHS:
         a = {"id": i, "title": t, "tier": tier, "description": d, "origin": (origin or [REMAKE])[0], "condition": cond,

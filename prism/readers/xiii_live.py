@@ -193,8 +193,8 @@ class Engine:
         self._fist_streak = self._unseen_streak = self._clean_streak = self._sniper_streak = 0
         self._cowboy, self._magnum_reload = 0, None
         self._hook_chain, self._last_hook = 0, None
-        self._armoured: set[int] = set()        # enemies seen wearing a helmet or vest
-        self._stripped: set[int] = set()        # ... and seen without it afterwards
+        self._pieces: dict[int, int] = {}       # enemies' armour: how many pieces each wears
+        self._stripped: set[int] = set()        # ... and who lost one
         self._hp: dict[int, int] = {}           # enemies' health last time (for hits)
         self._armed: dict[int, str] = {}        # what they hold (dropped the moment they die)
         self._object = ("", 0.0)                # the last object in XIII's hand (chair, bottle...), and when
@@ -534,12 +534,13 @@ class Engine:
     # -- who's there -------------------------------------------------------------------------------
     def _forget(self, pawns):
         """What was known about these: they're gone, and the game gives their memory to someone else."""
-        for known in (self._dead, self._stunned, self._alerted, self._armoured, self._stripped):
+        for known in (self._dead, self._stunned, self._alerted, self._stripped):
             known.difference_update(pawns)
         for p in pawns:
             self._hp.pop(p, None)
             self._who.pop(p, None)
             self._armed.pop(p, None)
+            self._pieces.pop(p, None)
 
     def _new_pawns(self, pawns: list[int]):
         """A fresh list of everyone in the level. When XIII himself is new (a level, a save or a checkpoint just
@@ -689,15 +690,15 @@ class Engine:
         return self._flag(ctrl, "hooked") and "physics" in self.off \
             and self.proc.read(player + self.off["physics"], 1)[0] != PHYS_WALKING
 
-    def _wears_armour(self, pawn) -> bool:
-        node = self._u32(pawn + self.off["inventory"])
+    def _armour(self, pawn) -> int:
+        """How many pieces of armour he wears (a helmet, a vest). A vest takes the bullets until it falls apart."""
+        node, pieces = self._u32(pawn + self.off["inventory"]), 0
         for _ in range(32):
             if not node:
-                return False
-            if self._cls(node).lower().startswith(("casque", "gilet")):
-                return True
+                break
+            pieces += self._cls(node).lower().startswith(("casque", "gilet"))
             node = self._u32(node + self.off["inventory"])
-        return False
+        return pieces
 
     def _look_at_pawns(self, player, now):
         off = self.off
@@ -723,11 +724,10 @@ class Engine:
                         if ctrl and self._u32(ctrl + off["enemy"]) == player:
                             self._alerted.add(p)
                             self.run["spotted"] = True
-                    armour = self._wears_armour(p)
-                    if armour:
-                        self._armoured.add(p)
-                    elif p in self._armoured:
+                    pieces = self._armour(p)
+                    if pieces < self._pieces.get(p, 0):
                         self._stripped.add(p)
+                    self._pieces[p] = pieces
                     weapon = self._weapon_of(p)
                     if weapon:
                         self._armed[p] = weapon

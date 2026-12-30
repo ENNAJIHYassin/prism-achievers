@@ -105,7 +105,7 @@
         "stat": "difficulty"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: difficulty"
     },
     "deaths": {
@@ -114,7 +114,7 @@
         "stat": "deaths"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: deaths"
     },
     "untouched_levels": {
@@ -123,7 +123,7 @@
         "stat": "untouched_levels"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: untouched_levels"
     },
     "pacifist_levels": {
@@ -132,7 +132,7 @@
         "stat": "pacifist_levels"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: pacifist_levels"
     },
     "drowned": {
@@ -141,7 +141,7 @@
         "stat": "drowned"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: drowned"
     },
     "unseen_streak_max": {
@@ -150,7 +150,7 @@
         "stat": "unseen_streak_max"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: unseen_streak_max"
     },
     "headshots_level_max": {
@@ -159,7 +159,7 @@
         "stat": "headshots_level_max"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: headshots_level_max"
     },
     "fist_ko_streak_max": {
@@ -168,7 +168,7 @@
         "stat": "fist_ko_streak_max"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: fist_ko_streak_max"
     },
     "clean_kill_streak_max": {
@@ -177,7 +177,7 @@
         "stat": "clean_kill_streak_max"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: clean_kill_streak_max"
     },
     "cowboy_max": {
@@ -186,7 +186,7 @@
         "stat": "cowboy_max"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: cowboy_max"
     },
     "last_bullet_kills": {
@@ -195,7 +195,7 @@
         "stat": "last_bullet_kills"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: last_bullet_kills"
     },
     "sniper_streak_max": {
@@ -204,7 +204,7 @@
         "stat": "sniper_streak_max"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: sniper_streak_max"
     },
     "grenade_multi_max": {
@@ -222,7 +222,7 @@
         "stat": "rocket_multi_max"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: rocket_multi_max"
     },
     "full_armour": {
@@ -231,7 +231,7 @@
         "stat": "full_armour"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: full_armour"
     },
     "hook_chain_max": {
@@ -240,7 +240,7 @@
         "stat": "hook_chain_max"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: hook_chain_max"
     },
     "skills_learned": {
@@ -249,7 +249,7 @@
         "stat": "skills_learned"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: skills_learned"
     },
     "finish_him": {
@@ -258,7 +258,7 @@
         "stat": "finish_him"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: finish_him"
     },
     "last_word": {
@@ -267,7 +267,7 @@
         "stat": "last_word"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: last_word"
     },
     "unseen_levels": {
@@ -276,7 +276,7 @@
         "stat": "unseen_levels"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: unseen_levels"
     },
     "spring_break": {
@@ -285,7 +285,7 @@
         "stat": "spring_break"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: spring_break"
     },
     "punching_bag": {
@@ -294,7 +294,7 @@
         "stat": "punching_bag"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: punching_bag"
     },
     "clean_level_streak_max": {
@@ -348,7 +348,7 @@
         "stat": "hook_kills"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: hook_kills"
     },
     "zipline_kills": {
@@ -357,7 +357,7 @@
         "stat": "zipline_kills"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: zipline_kills"
     },
     "counter_sniper": {
@@ -375,7 +375,7 @@
         "stat": "mongoose_few_heals"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: mongoose_few_heals"
     },
     "crossbow_headshots": {
@@ -384,7 +384,7 @@
         "stat": "crossbow_headshots"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: crossbow_headshots"
     },
     "helicopter_down": {
@@ -393,7 +393,7 @@
         "stat": "helicopter_down"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: helicopter_down"
     },
     "ducks_shot": {
@@ -411,7 +411,7 @@
         "stat": "shark_close"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: shark_close"
     },
     "arms_cache": {
@@ -420,7 +420,7 @@
         "stat": "arms_cache"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: arms_cache"
     },
     "cue_ball_kos": {
@@ -429,7 +429,7 @@
         "stat": "cue_ball_kos"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: cue_ball_kos"
     },
     "hostage_kills": {
@@ -438,7 +438,7 @@
         "stat": "hostage_kills"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: hostage_kills"
     },
     "improvised_kinds": {
@@ -447,7 +447,7 @@
         "stat": "improvised_kinds"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: improvised_kinds"
     },
     "guns_used": {
@@ -456,7 +456,7 @@
         "stat": "guns_used"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: guns_used"
     },
     "far_knife": {
@@ -483,7 +483,7 @@
         "stat": "unseen_stabs"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: unseen_stabs"
     },
     "medkits_found": {
@@ -492,7 +492,7 @@
         "stat": "medkits_found"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: medkits_found"
     },
     "doors_unlocked": {
@@ -501,7 +501,7 @@
         "stat": "doors_unlocked"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: doors_unlocked"
     },
     "armour_found": {
@@ -510,7 +510,7 @@
         "stat": "armour_found"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: armour_found"
     },
     "improvised_kos": {
@@ -519,31 +519,31 @@
         "stat": "improvised_kos"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: improvised_kos"
     },
     "unseen_stabs_total": {
       "src": "counter",
       "from": "unseen_stabs",
-      "verified": false,
+      "verified": true,
       "label": "unseen_stabs, all sessions"
     },
     "medkits_total": {
       "src": "counter",
       "from": "medkits_found",
-      "verified": false,
+      "verified": true,
       "label": "medkits_found, all sessions"
     },
     "doors_total": {
       "src": "counter",
       "from": "doors_unlocked",
-      "verified": false,
+      "verified": true,
       "label": "doors_unlocked, all sessions"
     },
     "armour_total": {
       "src": "counter",
       "from": "armour_found",
-      "verified": false,
+      "verified": true,
       "label": "armour_found, all sessions"
     },
     "improvised_total": {
@@ -555,7 +555,7 @@
     "deaths_total": {
       "src": "counter",
       "from": "deaths",
-      "verified": false,
+      "verified": true,
       "label": "deaths, all sessions"
     },
     "docs_amos01": {
@@ -564,14 +564,14 @@
         "stat": "docs:amos01"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: documents picked up in amos01"
     },
     "docs_amos01_best": {
       "src": "counter",
       "from": "docs_amos01",
       "mode": "max",
-      "verified": false,
+      "verified": true,
       "label": "most documents ever picked up in amos01"
     },
     "docs_kello01b": {
@@ -580,14 +580,14 @@
         "stat": "docs:kello01b"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: documents picked up in kello01b"
     },
     "docs_kello01b_best": {
       "src": "counter",
       "from": "docs_kello01b",
       "mode": "max",
-      "verified": false,
+      "verified": true,
       "label": "most documents ever picked up in kello01b"
     },
     "docs_prock03": {
@@ -596,14 +596,14 @@
         "stat": "docs:prock03"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: documents picked up in prock03"
     },
     "docs_prock03_best": {
       "src": "counter",
       "from": "docs_prock03",
       "mode": "max",
-      "verified": false,
+      "verified": true,
       "label": "most documents ever picked up in prock03"
     },
     "docs_spads02a": {
@@ -612,14 +612,14 @@
         "stat": "docs:spads02a"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: documents picked up in spads02a"
     },
     "docs_spads02a_best": {
       "src": "counter",
       "from": "docs_spads02a",
       "mode": "max",
-      "verified": false,
+      "verified": true,
       "label": "most documents ever picked up in spads02a"
     },
     "docs_palace01": {
@@ -628,14 +628,14 @@
         "stat": "docs:palace01"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: documents picked up in palace01"
     },
     "docs_palace01_best": {
       "src": "counter",
       "from": "docs_palace01",
       "mode": "max",
-      "verified": false,
+      "verified": true,
       "label": "most documents ever picked up in palace01"
     },
     "docs_bateau01": {
@@ -644,14 +644,14 @@
         "stat": "docs:bateau01"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: documents picked up in bateau01"
     },
     "docs_bateau01_best": {
       "src": "counter",
       "from": "docs_bateau01",
       "mode": "max",
-      "verified": false,
+      "verified": true,
       "label": "most documents ever picked up in bateau01"
     },
     "documents_distinct": {
@@ -664,7 +664,7 @@
         "docs_palace01_best",
         "docs_bateau01_best"
       ],
-      "verified": false,
+      "verified": true,
       "label": "different documents found"
     },
     "deaths_total_log": {
@@ -681,7 +681,7 @@
         "stat": "credits"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: credits"
     },
     "credits_log": {
@@ -696,7 +696,7 @@
         "stat": "done:plage01"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: done:plage01"
     },
     "done_plage01_log": {
@@ -711,7 +711,7 @@
         "stat": "done:prock04b"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: done:prock04b"
     },
     "done_prock04b_log": {
@@ -726,7 +726,7 @@
         "stat": "done:sanc03"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: done:sanc03"
     },
     "secs_sanc03": {
@@ -735,7 +735,7 @@
         "stat": "secs:sanc03"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: secs:sanc03"
     },
     "goal_sanc01_0_log": {
@@ -750,7 +750,7 @@
         "stat": "done:sanc01"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: done:sanc01"
     },
     "done_sanc01_log": {
@@ -771,7 +771,7 @@
         "stat": "done:hual01b"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: done:hual01b"
     },
     "done_hual01b_log": {
@@ -792,7 +792,7 @@
         "stat": "done:prock03"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: done:prock03"
     },
     "done_prock03_log": {
@@ -807,7 +807,7 @@
         "stat": "secs:plage01"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: secs:plage01"
     },
     "level": {
@@ -816,7 +816,7 @@
         "stat": "level"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: the map being played now (confirms what only the log records, like a goal within a level)"
     }
   },
