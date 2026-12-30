@@ -648,7 +648,7 @@
         "secret"
       ],
       "origin": "Prism Achievers",
-      "description": "Close the game and come back to Monika four times in Act 3.",
+      "description": "Close the game and come back to Monika five times in Act 3.",
       "condition": {
         "any": [
           {

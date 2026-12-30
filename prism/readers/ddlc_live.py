@@ -6,7 +6,7 @@ persistent file. Everything here comes from DDLC's own script (scripts.rpa, deco
   persistent.clear[i]      the special scenes: 0, 1, 4 Natsuki; 2, 3, 5 Yuri; 6, 7, 8 Sayori; 9 Act 3
   persistent.clearall      every special scene seen (set in Act 4): the good ending
   persistent.monika_kill   Monika's file deleted in Act 3 (ch30_end)
-  persistent.monika_reload one more each time Act 3 starts (ch30_autoload); 5 = came back 4 times
+  persistent.monika_reload one more each time you come back to Act 3 and hear her out (0 on the first visit); 5 = came back 5 times
   persistent.seen_eyes     the eyes scare after an Act 2 poem (1 in 6 per poem until seen)
   persistent.autoload      "postcredits_loop" once the final letter shows
   persistent.yuri_kill     Yuri's weekend: +1 per line up to 1440; +200 whenever the game restarts
