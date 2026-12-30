@@ -550,6 +550,8 @@ class LiveGame:
             for msg in xiii.errors[seen:]:
                 print(f"  (XIII reader problem: {msg})", flush=True)
             self._xiii_errors_shown = len(xiii.errors)
+        if getattr(self, "fallout1", None):
+            self.fallout1.new_check()
         try:
             for name, f in self.mem_fields.items():
                 if "derive" in f:
