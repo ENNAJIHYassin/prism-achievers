@@ -391,7 +391,7 @@ class Engine:
         finished = NEXT.get(prev) == level and now - self.run["started"] > SETTLE
         if finished:
             self.done[prev] = 1
-            if self.run["whole"] is not False:
+            if self.run["whole"] is not False and self.run["clock"] > 0:      # no clock, no time
                 self.secs[prev] = round(self.run["before"] + self.run["clock"], 1)
             if level == CREDITS:
                 self.stats["credits"] = 1
@@ -404,6 +404,8 @@ class Engine:
                     self._bump("unseen_levels")
             if self.run["whole"] is not False:
                 self._challenges(self.run)
+            else:
+                self._clean_levels = self._no_heals = 0      # who knows what happened before the checkpoint
         if level in NOT_LEVELS and prev and prev not in NOT_LEVELS:
             self._clean_levels = self._no_heals = 0  # back to the menu: the run of levels is over
         if level == FIRST_LEVEL and (prev is None or prev in NOT_LEVELS):
@@ -417,7 +419,8 @@ class Engine:
         realistic = run["easiest"] is not None and run["easiest"] >= REALISTIC
         self._clean_levels = self._clean_levels + 1 if realistic and run["deaths"] == 0 else 0
         self._max("clean_level_streak_max", self._clean_levels)
-        if realistic and run.get("end_health") is not None and 0 < run["end_health"] * 100 // FULL_HEALTH <= 5:
+        if realistic and run.get("end_health") is not None and run["end_health"] > 0 \
+                and run["end_health"] * 100 // FULL_HEALTH <= 5:
             self.stats["by_a_thread"] = 1
         if realistic and run["level"] == CLAN_MEETING and not run["spotted"]:
             self.stats["uninvited_guest"] = 1
@@ -552,7 +555,7 @@ class Engine:
             me = [p for p in pawns if self._cls(p) == "XIIIPlayerPawn"]
         except OSError:
             me = []
-        if me and any(p in before for p in me):
+        if me and all(p in before for p in me):
             return
         self._forget(set(pawns))
         for p in pawns:
@@ -751,9 +754,9 @@ class Engine:
                 if self._cls(p) == "Colvert":            # nobody else is after the ducks
                     self._bump("ducks_shot")
                     continue
-                if not player or killer != player or p in self._stunned:
+                if not player or killer != player or (p in self._stunned and dmg in HARMLESS):
                     continue
-                self._down(p, player, dmg, now)
+                self._down(p, player, dmg, now, again=p in self._stunned)
             except OSError:
                 continue
         self._revolver(player, hits, hurt, now)
@@ -779,14 +782,15 @@ class Engine:
             alt = bool(ctrl) and self.proc.read(ctrl + self.off["alt_fire"], 1)[0] != 0
         self._fanning = alt and (left > 0 or self._burst is not None)
         if self._burst is None and shots and before >= FULL_CYLINDER and alt:
-            self._burst = [0, 0, True, now]
+            self._burst = [0, 0, True, now, 0]
         if self._burst is None:
             return
-        run = self._burst                            # [shots, hits, all with the alternate fire, when the last one left]
+        run = self._burst        # [shots, hits, all with the alternate fire, when the last one left, shots not seen to hit yet]
         run[0] += shots
-        # A hit can show a moment after its shot, and two shots into the same man can come in one look: then what
-        # they took off him tells.
-        run[1] += max(hits, min(hurt // REVOLVER_DAMAGE, run[0] - run[1]))
+        # A hit can show a look after its shot, and two shots into the same man can come in one look: then what they
+        # took off him tells, for the rounds that left just now.
+        run[1] += max(hits, min(hurt // REVOLVER_DAMAGE, shots + run[4]))
+        run[4] = 0 if hits else shots
         if shots:
             run[3] = now
             run[2] = run[2] and alt
@@ -803,7 +807,7 @@ class Engine:
         """What XIII did it with. A chair breaks as it hits and a bottle is thrown: the hand is empty by then."""
         w = self._weapon_of(player)
         held, when = self._object
-        return held if held and not w.startswith("deco") and now - when <= BROKEN else w
+        return held if held and w in ("", "fists") and now - when <= BROKEN else w
 
     def _apart(self, a, b) -> float:
         return math.dist(self._at(a), self._at(b)) if "location" in self.off else 0.0
@@ -850,17 +854,9 @@ class Engine:
         ammo = self._u32(wp + off["ammo_type"])
         return bool(ammo) and self._i32(ammo + off["ammo_amount"]) == 0
 
-    def _down(self, victim, player, dmg, now):
-        """XIII took someone down: knocked out or killed."""
-        w = self._weapon(player, now) if player else ""
-        bone = self.objs.name(self._u32(victim + self.off["bone"]))
-        unseen, killed = victim not in self._alerted, dmg not in HARMLESS
-        stabbed = w == "tknife" and dmg in KNIFED and self._apart(player, victim) < ARMS_LENGTH
-        head = killed and (bone in HEAD_BONES or dmg == "DTHeadShot")
-        self._note(kind="kill" if killed else "ko", weapon=w, damage=dmg, bone=bone, unseen=unseen)
+    def _taken_down(self, victim, dmg, w, unseen, killed, stabbed):
+        """What counts the same, knocked out or killed."""
         self.run["downs"] += 1
-        self.run["weapons"].add(w)
-        # Either way
         self._unseen_streak = self._unseen_streak + 1 if unseen else 0
         self._max("unseen_streak_max", self._unseen_streak)
         self._clean_streak += 1
@@ -875,6 +871,18 @@ class Engine:
             self._object = ("", 0.0)                 # one object, one man
         if victim in self._stripped and (dmg in MELEE or stabbed or w == "fists" or w.startswith("deco")):
             self.stats["finish_him"] = 1
+
+    def _down(self, victim, player, dmg, now, again=False):
+        """XIII took someone down: knocked out or killed. (again: knocked out before, and killed now.)"""
+        w = self._weapon(player, now) if player else ""
+        bone = self.objs.name(self._u32(victim + self.off["bone"]))
+        unseen, killed = victim not in self._alerted, dmg not in HARMLESS
+        stabbed = w == "tknife" and dmg in KNIFED and self._apart(player, victim) < ARMS_LENGTH
+        head = killed and (bone in HEAD_BONES or dmg == "DTHeadShot")
+        self._note(kind="kill" if killed else "ko", weapon=w, damage=dmg, bone=bone, unseen=unseen)
+        self.run["weapons"].add(w)
+        if not again:
+            self._taken_down(victim, dmg, w, unseen, killed, stabbed)
         if not killed:
             return
         self._bump("kills")

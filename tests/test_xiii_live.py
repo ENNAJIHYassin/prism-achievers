@@ -332,6 +332,50 @@ class Live(unittest.TestCase):
         again = xiii_live.Engine(self.g, start_thread=False, store=self.store)   # kept when the app restarts
         self.assertEqual(again.read({"stat": "improvised_kinds"}), 2)
 
+    def test_a_gun_drawn_after_a_bottle_is_a_gun(self):
+        self.step(2)
+        self.g.w(self.g.player + 0x280, "<I", self.g.bottle)
+        self.step()
+        self.g.w(self.g.player + 0x280, "<I", self.g.wep)
+        self.g.kill(0)
+        self.step()
+        self.assertEqual((self.stat("improvised_kos"), self.stat("guns_used")), (0, 1))
+
+    def test_knocked_out_and_then_shot(self):
+        self.step(2)
+        self.step(5)
+        self.g.w(self.g.soldiers[0] + 0x350, "<I", self.g.addr["DTStunned"])   # stunned, still breathing
+        self.step()
+        self.assertEqual((self.e.run["downs"], self.stat("kills")), (1, 0))
+        self.g.kill(0)
+        self.step()
+        self.assertEqual((self.e.run["downs"], self.stat("kills")), (1, 1))
+
+    def test_a_level_from_a_checkpoint_breaks_a_streak(self):
+        self.step(2)
+        self.step(5)
+        self.finish_level("Banque01")
+        self.assertEqual(self.e._clean_levels, 1)
+        self.e.run["whole"] = False
+        self.step(5)
+        self.finish_level("Amos01")
+        self.assertEqual(self.e._clean_levels, 0)
+
+    def test_barely_alive(self):
+        self.step(2)
+        self.step(5)
+        self.g.w(self.g.player + 0x2b4, "<i", 1)
+        self.step()
+        self.finish_level("Banque01")
+        self.assertEqual(self.stat("by_a_thread"), 1)
+
+    def test_no_clock_no_time(self):
+        self.e.off.pop("clock")
+        self.step(2)
+        self.step(5)
+        self.finish_level("Banque01")
+        self.assertEqual((self.stat("done:plage01"), self.stat("secs:plage01")), (1, None))
+
     def test_stabs_and_throws(self):
         self.step(2)
         self.g.w(self.g.player + 0x280, "<I", self.g.knife)
@@ -708,17 +752,23 @@ class Live(unittest.TestCase):
         self.e._enter("plage00", self.t)
         self.assertEqual(self.stat("crossbow_headshots"), 0)
 
-    def fan(self, misses=0):
+    def fan(self, misses=0, together=False):
         """The whole cylinder with the alternate fire; each hit shows a look after its shot."""
         self.g.w(self.g.wep + 0x300, "<B", 6)
         self.g.w(self.g.pc + 0x213, "<B", 1)                        # alt fire held
         self.step(0.02)
-        for shot in range(6):
+        hp = self.g.soldiers[0] + 0x2b4
+        self.g.w(hp, "<i", 5000)
+        self.step(0.02)
+        for shot in range(4 if together else 6):
             self.g.w(self.g.wep + 0x300, "<B", 5 - shot)            # one round leaves the cylinder
             self.step(0.02)
             if shot >= misses:
-                hp = self.g.soldiers[0] + 0x2b4                      # ... and hits someone
-                self.g.w(hp, "<i", struct.unpack("<i", self.g.read(hp, 4))[0] - 10)
+                self.g.w(hp, "<i", struct.unpack("<i", self.g.read(hp, 4))[0] - 100)      # ... and hits someone
+            self.step(0.02)
+        if together:
+            self.g.w(self.g.wep + 0x300, "<B", 0)
+            self.g.w(hp, "<i", struct.unpack("<i", self.g.read(hp, 4))[0] - 200)
             self.step(0.02)
         self.step(0.5)
 
@@ -726,6 +776,8 @@ class Live(unittest.TestCase):
         self.step(2)
         self.step(5)
         self.fan(misses=1)
+        self.assertEqual(self.stat("last_word"), 0)
+        self.fan(misses=1, together=True)                               # two hits at once don't make up for a miss
         self.assertEqual(self.stat("last_word"), 0)
         self.fan()
         self.assertEqual(self.stat("last_word"), 1)
