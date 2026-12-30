@@ -14,17 +14,20 @@ the totals (read()) on its own beat.
 Stats (all for this game session; the set's counters add sessions up where it needs a total):
     difficulty, kills, headshots_level_max, fist_ko_streak_max, unseen_streak_max, unseen_stabs,
     clean_kill_streak_max, medkits_found, cowboy_max, last_bullet_kills, sniper_streak_max,
-    grenade_multi_max, rocket_multi_max, lockpicks_used, armour_found, full_armour, hook_chain_max,
+    grenade_multi_max, rocket_multi_max, doors_unlocked, armour_found, full_armour, hook_chain_max,
     improvised_kos, drowned, untouched_levels, pacifist_levels, documents_found, skills_learned,
     finish_him, last_word, unseen_levels; "docs:<map>": documents picked up there (most in one attempt),
     spring_break (every prop in the beach house broken), punching_bag (the FBI gym's bag knocked down),
     deaths, credits (the ending credits reached from the last level), level (the map being played now)
 Levels finished, by map name (read() with "done:<map>" / "secs:<map>"): a level counts as finished when the
-game goes straight from it to another level or to the credits; secs is how long the last life on it took.
+game goes straight from it to the level that follows; secs is how long it took by the game's own clock, from the
+level's start (deaths and checkpoints included). A level loaded from a checkpoint inside it is finished, but not
+timed, and not "untouched", "unseen" or the like.
 """
 from __future__ import annotations
 
 import json
+import math
 import struct
 import threading
 import time
@@ -40,17 +43,27 @@ PROPS = {
     "reload": ("Weapon", "ReloadCount"), "hook": ("XIIIPlayerController", "HookUsed"),
     "ammo_type": ("Weapon", "AmmoType"), "ammo_amount": ("Ammunition", "AmmoAmount"),
     "alt_fire": ("PlayerController", "bAltFire"),
-    "draw_type": ("Actor", "DrawType"), "static_mesh": ("Actor", "StaticMesh"),
+    "static_mesh": ("Actor", "StaticMesh"), "broken_mesh": ("BreakableMover", "BreakedStaticMesh"),
     "tyrol_speed": ("XIIIPlayerController", "fTyrolSpeed"),
+    "holding": ("Pawn", "bPrisonner"),
+    "gunship_health": ("HelicoDeco", "Health"),
+    "location": ("Actor", "Location"), "clock": ("LevelInfo", "TimeSeconds"),
 }
 NEEDED = ("health", "killer", "hit_type", "bone", "weapon", "inventory", "charge")
 OFFSET_AT = 0x34        # UProperty.Offset in this build
+STATE_AT, NODE_AT = 0x0C, 0x1C      # UObject.StateFrame, and in it the state the object is in
+MASK_AT = 0x64          # UBoolProperty: which bit of the word is this one
 SUPER_AT = 0x28         # UStruct.SuperField (parent class)
 TICK = 0.15
 RESCAN = 1.0
+RELEARN = 3.0
 MULTI_WINDOW = 1.0      # kills this close together count as "at once" (one grenade, one rocket)
+AT_START = 800.0         # this close to the level's PlayerStart: the level begins, not a checkpoint inside it
 SETTLE = 4.0            # a level's opening seconds: the scripts set health, give items
-STUNS = {"DTStunned", "DTSureStunned"}
+STUNS = {"DTStunned", "DTSureStunned", "DTDropAfterStun"}
+HARMLESS = STUNS | {"DTFisted"}             # knocked out, not killed (the game sets their health to nothing all the same)
+KNIFED = {"DTH2HBlade", "DTBladeCut", "DTHeadShot"}   # stabbed, hit by a thrown knife, or either one in the head
+ARMS_LENGTH = 140.0                         # closer than this it was in the hand
 HEAD_BONES = {"X Head"}
 MEDKITS = ("medkit", "fullmedkit")          # class names compared in lower case
 ARMOUR = ("casque", "casquemk2", "giletmk1", "giletmk2")
@@ -58,7 +71,7 @@ PHYS_WALKING = 1
 
 STATS = ("difficulty", "kills", "headshots_level_max", "fist_ko_streak_max", "unseen_streak_max", "unseen_stabs",
          "clean_kill_streak_max", "medkits_found", "cowboy_max", "last_bullet_kills", "sniper_streak_max",
-         "grenade_multi_max", "rocket_multi_max", "lockpicks_used", "armour_found", "full_armour", "hook_chain_max",
+         "grenade_multi_max", "rocket_multi_max", "doors_unlocked", "armour_found", "full_armour", "hook_chain_max",
          "improvised_kos", "drowned", "untouched_levels", "pacifist_levels", "documents_found",
          "skills_learned", "finish_him", "last_word", "unseen_levels", "spring_break",
          "punching_bag", "deaths", "credits",
@@ -72,23 +85,61 @@ STATS = ("difficulty", "kills", "headshots_level_max", "fist_ko_streak_max", "un
          "silent_camp",              # the SPADS camp's beige tent cleared unseen
          "crossbow_headshots",       # different enemies killed with a crossbow bolt to the head, this playthrough
          "counter_sniper",           # an enemy sniper killed with your own sniper rifle
+         # What most people walk past
+         "helicopter_down",          # the gunship at Brighton Beach shot down
+         "ducks_shot",               # ducks brought down at Kellownee Lake
+         "shark_close",              # swum right up to one of the sharks off the SPADS island
+         "arms_cache",               # stood on the container with the hidden weapons in the submarine pen
+         "cue_ball_kos",             # someone knocked out with a billiard ball
+         "hostage_kills",            # kills with a hostage held in front
+         "improvised_kinds",         # different kinds of objects someone was taken down with, ever
+         "guns_used",                # different weapons someone was killed with, ever
+         "far_knife",                # the furthest kill with a thrown knife, in metres
+         "no_heal_streak_max",       # levels finished in a row on Realistic or XXX without healing
          "mongoose_few_heals")       # the Mongoose's level finished healing at most MONGOOSE_HEALS times in one attempt
 ASYLUM, CLAN_MEETING, SPADS_CAMP = "prock01a", "sanc02a", "spads02a"
 MONGOOSE = "ssh102b"             # the last level: the fight with the Mongoose (his death is scripted, not a kill)
+FULL_HEALTH = 150                # on every difficulty; the game shows it as 100
 MONGOOSE_HEALS = 5               # medkits used in the attempt that beats him, counted from the last death or load
 FIRST_LEVEL = "plage00"          # a new game starts here: a new playthrough
+BROKEN = 1.5                     # an object breaks or leaves the hand as it hits: it still did it this much later
+# Every kind of object that can be picked up and used on somebody, whichever class it is.
+OBJECTS = {"decochair": "chair", "decobarsit": "stool", "decoashtray": "ashtray", "decobottle": "bottle",
+           "decobottletwo": "bottle", "decobottlethree": "bottle", "decobrik": "brick", "decobroom": "broom",
+           "decobroomprock": "broom", "decocue": "cue", "decowball": "ball", "decoshovelsand": "shovel",
+           "decoshovelsnow": "shovel", "decoglassshard": "glass", "decophone": "phone", "decodart": "dart"}
+GUNS = {"beretta": "9mm", "magnum": "revolver", "miniuzi": "minigun", "fusilpompe": "shotgun", "fusilchasse": "hunting gun",
+        "m16": "assault rifle", "kalash": "kalash", "m60": "m60", "fusilsnipe": "sniper rifle", "arbalete": "crossbow",
+        "arbaletex3": "triple crossbow", "lharpon": "harpoon", "bazook": "bazooka", "tknife": "knife",
+        "grenad": "grenade", "fgrenad": "grenade", "grenadb": "grenade", "fgrenadb": "grenade"}
+SHARKS, PEN = "spads01", "base01"
+LOCKED = {"Locked", "UnLocking"}
+DOOR_REACH = 300.0
+SHARK_REACH = 350.0
+CACHE, CACHE_REACH = (-6180.0, -3210.0, 1100.0), (330.0, 120.0)     # across, up and down
+METRE = 85.0                     # Unreal units: XIII is 150 of them tall
 IMPROVISED = ("fists",)        # plus any "deco..." object
 REALISTIC = 2                    # Realistic or harder (XXX is 3)
 BEACH_HOUSE = "plage01"          # the beach house: its breakable props (BreakableMover)
-GYM = "amos01"                   # FBI headquarters: the punching bag (sandbag mesh "AMsacsable...")
-DT_NONE = 0                      # Actor.DrawType of something no longer drawn (broken, gone)
+GYM = "amos01"                   # FBI headquarters: the punching bag (mesh "AMsacsable...")
 DOCUMENTS = ("xiiidocuments",)
 SKILLS = ("breathskill", "sniperskill", "stunningskill", "sixsenseskill", "dualweaponskill", "firstaidskill",
           "silentwalkskill", "picklockskill")
-MELEE = {"DTFisted", "DTBladeCut", "DTCouDCross"}
+MELEE = {"DTFisted", "DTStunned", "DTSureStunned", "DTH2HBlade", "DTCouDCross"}
 FULL_CYLINDER = 6
 CREDITS = "mapcredits"
-NOT_LEVELS = {"entry", "mapmenu", CREDITS, "empty", "transient"}
+MENU = "mapmenu"
+# The campaign in order, as each map names the next one (MapInfo.NextMapLevelWithUnr).
+CAMPAIGN = ("plage00", "plage01", "banque01", "amos01", "toits01", "hual01a", "hual01b", "hual02", "hual04a", "hual04c",
+            "kello01a", "kello01b", "prock01a", "prock03", "prock04a", "prock04b", "spads01", "spads02a", "spads02b",
+            "base01", "smarin01", "smarin02", "usa01", "usa02", "palace01", "sanc01", "sanc02a", "sanc02b", "sanc03",
+            "ssh101a", "ssh101b", "ssh101c", "ssh102b", "bateau01", CREDITS)
+LEVELS = set(CAMPAIGN) - {CREDITS}
+NEXT = dict(zip(CAMPAIGN, CAMPAIGN[1:]))
+NOT_LEVELS = {MENU, CREDITS}
+# Nobody to fight: the opening on the beach and the boat at the end. Finishing these
+# unhurt, unseen or without killing says nothing.
+NO_ENEMIES = {"plage00", "bateau01"}
 
 
 class Engine:
@@ -99,6 +150,8 @@ class Engine:
         self.playthrough = self._load_playthrough()
         self.stats = {k: 0 for k in STATS}
         self.stats["crossbow_headshots"] = len(self.playthrough["crossbow"])
+        self.stats["improvised_kinds"] = len(self.playthrough["objects"])
+        self.stats["guns_used"] = len(self.playthrough["guns"])
         self.events: list[dict] = []          # recent, for debugging (kept short)
         self.errors: list[str] = []           # each different error once (the tracker prints them to app.log)
         self.done: dict[str, int] = {}        # maps finished this session
@@ -109,13 +162,15 @@ class Engine:
         self.docs: dict[str, int] = {}
         self._docs_attempt = 0
         self.secs: dict[str, float] = {}      # map -> seconds the finishing life took
-        self._body_since = 0.0                # when the current player body appeared (a load or a respawn)
+        self._start = None                    # where the level begins, and the object with its clock
+        self._clock_of = None
         self._lock = threading.Lock()
         self.objs = unreal_objects.Objects(proc)
         self.ok = self.objs.ok
         self.error = self.objs.error
         if not self.ok:
             return
+        self._learned = 0.0
         try:
             self._learn()
         except (OSError, struct.error, KeyError) as e:
@@ -128,7 +183,7 @@ class Engine:
         self._alerted: set[int] = set()
         self._last_scan = 0.0
         self._inv: dict[str, int] | None = None
-        self._player = None
+        self._player = self._alive = None
         self._health = None
         self._recent = {"DTGrenaded": [], "DTRocketed": []}
         self._fist_streak = self._unseen_streak = self._clean_streak = self._sniper_streak = 0
@@ -137,8 +192,14 @@ class Engine:
         self._armoured: set[int] = set()        # enemies seen wearing a helmet or vest
         self._stripped: set[int] = set()        # ... and seen without it afterwards
         self._hp: dict[int, int] = {}           # enemies' health last time (for hits)
+        self._armed: dict[int, str] = {}        # what they hold (dropped the moment they die)
+        self._object = ("", 0.0)                # the last object in XIII's hand (chair, bottle...), and when
+        self._scene: dict[str, list[int]] = {}  # this level's doors, sharks, gunship
+        self._doors: dict[int, str] = {}        # each door's state last time
+        self._gunship: dict[int, int] = {}
         self._who: dict[int, str] = {}          # each enemy's own name, taken while it's alive
         self._burst = None                      # revolver alt-fire run: [shots, hits, clean]
+        self._no_heals = 0                      # ... and without healing
         self._clean_levels = 0                  # levels finished in a row without dying (Realistic+)
         self._stop = threading.Event()
         if start_thread:
@@ -150,40 +211,55 @@ class Engine:
             data = json.loads(self.store.read_text(encoding="utf-8")) if self.store else {}
         except (OSError, ValueError):
             data = {}
-        return {"crossbow": set(data.get("crossbow", []))}
+        return {k: set(data.get(k, [])) for k in ("crossbow", "objects", "guns")}
 
     def _save_playthrough(self):
         if not self.store:
             return
         try:
             tmp = self.store.with_suffix(".tmp")
-            tmp.write_text(json.dumps({"crossbow": sorted(self.playthrough["crossbow"])}), encoding="utf-8")
+            tmp.write_text(json.dumps({k: sorted(v) for k, v in self.playthrough.items()}), encoding="utf-8")
             tmp.replace(self.store)
         except OSError:
             pass
 
     def _new_playthrough(self):
-        self.playthrough = {"crossbow": set()}
+        self.playthrough["crossbow"] = set()         # the other collections are for good
         self.stats["crossbow_headshots"] = 0
         self._save_playthrough()
 
     # -- setup -----------------------------------------------------------------------------------
     def _learn(self):
+        """Classes and where their properties are. The game only loads what a level needs, so this is done again
+        whenever classes turn up that weren't there before (attached at the menu, there isn't even a door)."""
         rows = self.objs.describe(self.objs.headers())
-        self.class_name = {a: n for a, n, c, o in rows if c == "Class"}
-        self.names_of = {a: n for a, n, c, o in rows}
-        self.off = {}
+        names = {a: n for a, n, c, o in rows if c == "Class"}
+        off, mask = {}, {}
         for a, n, c, o in rows:
             if c.endswith("Property"):
                 for k, (cls, prop) in PROPS.items():
                     if o == cls and n == prop:
-                        self.off[k] = self.objs.u32(a + OFFSET_AT)
-        missing = [k for k in NEEDED if k not in self.off]
+                        off[k] = self.objs.u32(a + OFFSET_AT)
+                        if c == "BoolProperty":
+                            mask[k] = self.objs.u32(a + MASK_AT)
+        missing = [k for k in NEEDED if k not in off]
         if missing:
             raise KeyError(f"properties not found: {missing}")
-        self.pawn_classes = {a for a in self.class_name if self._is_a(a, "Pawn")}
+        self.class_name, self.off, self.mask = names, off, mask
+        self.pawn_classes = {a for a in names if self._is_a(a, "Pawn")}
         # The menu and credits maps may run a plain GameInfo or another subclass: any of them names the map.
-        self.game_classes = {a for a in self.class_name if self._is_a(a, "GameInfo")}
+        self.game_classes = {a for a in names if self._is_a(a, "GameInfo")}
+
+    def _learn_more(self, heads, now):
+        cls_at = self.objs.layout["obj_class"]
+        seen = {int.from_bytes(h[cls_at:cls_at + 4], "little") for h in heads.values()}
+        if seen - {0} <= self.class_name.keys() or now - self._learned < RELEARN:
+            return
+        self._learned = now
+        try:
+            self._learn()
+        except (OSError, struct.error, KeyError):
+            pass                             # in the middle of loading: what was known stays, next time again
 
     def _is_a(self, cls: int, base: str) -> bool:
         for _ in range(32):
@@ -221,6 +297,15 @@ class Engine:
                 return self.objs.name(self._u32(obj + self.objs.layout["obj_name"])).lower()
             obj = outer
         return ""
+
+    def _state(self, obj) -> str:
+        """The script state an object is in ("Locked", "Dying")."""
+        frame = self._u32(obj + STATE_AT)
+        node = self._u32(frame + NODE_AT) if frame else 0
+        return self.objs.name(self._u32(node + self.objs.layout["obj_name"])) if node else ""
+
+    def _at(self, obj) -> tuple[float, float, float]:
+        return struct.unpack("<3f", self.proc.read(obj + self.off["location"], 12))
 
     # -- the loop --------------------------------------------------------------------------------
     def _loop(self):
@@ -277,79 +362,201 @@ class Engine:
         self._docs_attempt = 0
         self.run = {"level": level, "started": time.monotonic(), "damaged": False, "kills": 0, "headshots": 0,
                     "spotted": False, "deaths": 0, "medkits_used": 0, "hardest": None, "easiest": None,
-                    "weapons": set(), "body_shots": 0, "downs": 0, "attempt_heals": 0}
+                    "weapons": set(), "body_shots": 0, "downs": 0, "attempt_heals": 0,
+                    "whole": None,          # played from the level's start? (None: not known yet)
+                    "clock": 0.0,           # the game's own clock when last seen on this map...
+                    "before": 0.0}          # ...and what earlier lives took: a checkpoint starts it at 0 again
+
+    def _map(self, games) -> tuple[str, int]:
+        """The map being played and its game object: the newest one that names a map. While the next level loads, only the
+        engine's own empty map ("entry") is there for a moment: that isn't leaving the level."""
+        for game in reversed(games):
+            level = self._top(game)
+            if level in LEVELS or level in NOT_LEVELS or level.startswith(("dm_", "ctf_", "sb_")):
+                return (level if level in LEVELS or level == CREDITS else MENU), game     # multiplayer: not the story
+        return "", 0
 
     def _enter(self, level, now):
-        """A new map is being played. Coming straight from another level means that one was finished;
-        the same map again is a reload after dying (the run goes on); the menu ends it unfinished."""
+        """A new map is being played. Coming straight from the level before it means that one was finished;
+        the same map again is a reload after dying (the run goes on); the menu, or a save from anywhere else,
+        ends it unfinished."""
         prev = self.run["level"]
         if level == prev:
             return
-        finished = bool(prev) and prev not in NOT_LEVELS and (level not in NOT_LEVELS or level == CREDITS) \
-            and now - self.run["started"] > SETTLE
+        finished = NEXT.get(prev) == level and now - self.run["started"] > SETTLE
         if finished:
             self.done[prev] = 1
-            self.secs[prev] = round(now - (self._body_since or self.run["started"]), 1)
+            if self.run["whole"] is not False:
+                self.secs[prev] = round(self.run["before"] + self.run["clock"], 1)
             if level == CREDITS:
                 self.stats["credits"] = 1
-            if not self.run["damaged"]:
-                self._bump("untouched_levels")
-            if self.run["kills"] == 0:
-                self._bump("pacifist_levels")
-            if not self.run["spotted"]:
-                self._bump("unseen_levels")
-            self._challenges(self.run)
+            if prev not in NO_ENEMIES and self.run["whole"] is not False:
+                if not self.run["damaged"]:
+                    self._bump("untouched_levels")
+                if self.run["kills"] == 0:
+                    self._bump("pacifist_levels")
+                if not self.run["spotted"]:
+                    self._bump("unseen_levels")
+            if self.run["whole"] is not False:
+                self._challenges(self.run)
         if level in NOT_LEVELS and prev and prev not in NOT_LEVELS:
-            self._clean_levels = 0                   # back to the menu: the run of levels is over
+            self._clean_levels = self._no_heals = 0  # back to the menu: the run of levels is over
         if level == FIRST_LEVEL and (prev is None or prev in NOT_LEVELS):
             self._new_playthrough()                  # a new game from the menu
         self._reset_run(level)
         self.run["started"] = now
+        self._player = None                          # look at XIII afresh: where he starts, what he carries
 
     def _challenges(self, run):
         """A finished level run. Only runs played wholly on Realistic or XXX count for the Realistic ones."""
         realistic = run["easiest"] is not None and run["easiest"] >= REALISTIC
         self._clean_levels = self._clean_levels + 1 if realistic and run["deaths"] == 0 else 0
         self._max("clean_level_streak_max", self._clean_levels)
-        if realistic and run.get("end_health") is not None and 0 < run["end_health"] <= 5:
+        if realistic and run.get("end_health") is not None and 0 < run["end_health"] * 100 // FULL_HEALTH <= 5:
             self.stats["by_a_thread"] = 1
         if realistic and run["level"] == CLAN_MEETING and not run["spotted"]:
             self.stats["uninvited_guest"] = 1
         if realistic and run["level"] == ASYLUM and run["downs"] >= 5 and \
                 all(w in IMPROVISED or w.startswith("deco") for w in run["weapons"]):
             self.stats["unarmed_asylum"] = 1
-        if realistic and run["level"] == SPADS_CAMP and not run["spotted"] and run["kills"] >= 1:
+        self._no_heals = self._no_heals + 1 if realistic and run["medkits_used"] == 0 and run["downs"] >= 3 else 0
+        self._max("no_heal_streak_max", self._no_heals)
+        if realistic and run["level"] == SPADS_CAMP and not run["spotted"] and run["downs"] >= 1:
             self.stats["silent_camp"] = 1
         if run["level"] == MONGOOSE and run["attempt_heals"] <= MONGOOSE_HEALS:     # any difficulty
             self.stats["mongoose_few_heals"] = 1
 
+    # -- the level's start and its clock -----------------------------------------------------------
+    def _level_info(self, heads, level):
+        """Where this level begins (its PlayerStart) and the object that keeps its clock."""
+        if level in NOT_LEVELS or not {"location", "clock"} <= self.off.keys():
+            self._start = self._clock_of = None
+            return
+        cls_at, self._start, self._clock_of = self.objs.layout["obj_class"], None, None
+        for a, h in heads.items():
+            kind = self.class_name.get(int.from_bytes(h[cls_at:cls_at + 4], "little"), "")
+            if kind == "PlayerStart" and self._top(a) == level:
+                self._start = self._at(a)
+            elif kind == "LevelInfo" and self._top(a) == level:
+                self._clock_of = a
+
+    def _new_life(self, player):
+        """XIII has a new body: the level begins, or he's back at its start or at a checkpoint. A level started over
+        is a new attempt at it; one that was loaded from a checkpoint inside it isn't played from the start."""
+        r, at_start = self.run, True
+        if self._top(player) != r["level"]:              # the next level's body, before the level itself is noticed
+            return
+        self._clock_of = None                            # a new map object keeps it now: found at the next scan
+        if self._start and "location" in self.off:
+            at_start = math.dist(self._at(player), self._start) < AT_START
+        if not at_start:
+            if r["whole"] is None:
+                r["whole"] = False
+            r["before"] += r["clock"]
+        elif r["whole"] is not None:
+            deaths, started = r["deaths"], r["started"]
+            self._reset_run(r["level"])
+            self.run.update(deaths=deaths, started=started)
+        self.run["clock"] = 0.0
+        if at_start:
+            self.run["whole"] = True
+
+    # -- doors, sharks, the gunship, the hidden weapons ---------------------------------------------
+    def _level_scene(self, heads, level):
+        wanted = {"Porte": "doors", "LiftDoor": "doors"}
+        if level == SHARKS:
+            wanted["Shark"] = "sharks"
+        elif level == BEACH_HOUSE:
+            wanted["HelicoDeco"] = "gunship"
+        cls_at, scene = self.objs.layout["obj_class"], {"doors": [], "sharks": [], "gunship": []}
+        for a, h in heads.items():
+            what = wanted.get(self.class_name.get(int.from_bytes(h[cls_at:cls_at + 4], "little"), ""))
+            if what and self._top(a) == level:
+                scene[what].append(a)
+        if set(scene["doors"]) != set(self._scene.get("doors", [])):
+            self._doors = {}                         # another map, or this one loaded again
+        self._scene = scene
+
+    def _look_around(self, player):
+        """What's near XIII, or what he did to it."""
+        off, level = self.off, self.run["level"]
+        if "location" not in off:
+            return
+        here = self._at(player)
+        for d in self._scene.get("doors", []):
+            state = self._state(d)
+            was, self._doors[d] = self._doors.get(d), state
+            # Picked with a lockpick or opened with its key: a script opening one far away doesn't count.
+            if was in LOCKED and state and state not in LOCKED and math.dist(here, self._at(d)) < DOOR_REACH:
+                self._bump("doors_unlocked")
+        for a in self._scene.get("sharks", []):
+            if math.dist(here, self._at(a)) < SHARK_REACH:
+                self.stats["shark_close"] = 1
+        for a in self._scene.get("gunship", []):
+            if "gunship_health" in off:
+                hp = self._i32(a + off["gunship_health"])
+                if hp <= 0 < self._gunship.get(a, 0):
+                    self.stats["helicopter_down"] = 1
+                self._gunship[a] = hp
+        if level == PEN and "physics" in off and self.proc.read(player + off["physics"], 1)[0] == PHYS_WALKING \
+                and math.dist(here[:2], CACHE[:2]) < CACHE_REACH[0] and abs(here[2] - CACHE[2]) < CACHE_REACH[1]:
+            self.stats["arms_cache"] = 1
+
     # -- breakable props ---------------------------------------------------------------------------
     def _props(self, heads, level):
-        """Spring break and the punching bag: props in one map that stop being drawn once broken."""
+        """Spring break and the punching bag: what's been broken in one map. The game swaps a broken shutter for a
+        broken-looking one; the bag, once hit, leaks its sand ("Opening") until it hangs empty ("Open")."""
         off, cls_at = self.off, self.objs.layout["obj_class"]
-        if "draw_type" not in off or level not in (BEACH_HOUSE, GYM):
+        if "static_mesh" not in off or level not in (BEACH_HOUSE, GYM):
             return
         kind = lambda h: self.class_name.get(int.from_bytes(h[cls_at:cls_at + 4], "little"), "")   # noqa: E731
         try:
-            if level == BEACH_HOUSE:
-                movers = [a for a, h in heads.items() if kind(h) == "BreakableMover" and self._top(a) == BEACH_HOUSE]
-                if movers and all(self.proc.read(a + off["draw_type"], 1)[0] == DT_NONE for a in movers):
+            if level == BEACH_HOUSE and "broken_mesh" in off:
+                things = [a for a, h in heads.items() if kind(h) == "BreakableMover" and self._top(a) == BEACH_HOUSE]
+                if things and all(self._u32(a + off["static_mesh"]) == self._u32(a + off["broken_mesh"]) for a in things):
                     self.stats["spring_break"] = 1
-            elif "static_mesh" in off:
+            elif level == GYM:
                 for a, h in heads.items():
-                    if not kind(h).endswith("Mover"):
+                    if kind(h) != "SMActorRotating" or self._top(a) != GYM:
                         continue
                     mesh = self._u32(a + off["static_mesh"])
                     name = self.objs.name(self._u32(mesh + self.objs.layout["obj_name"])).lower() if mesh else ""
-                    drawn = self.proc.read(a + off["draw_type"], 1)[0] != DT_NONE
-                    if name.startswith("amsacsable"):
-                        self._bag_seen = True
-                        if not drawn:
-                            self.stats["punching_bag"] = 1
-                    elif name.startswith("sacsablaoff") and drawn and getattr(self, "_bag_seen", False):
-                        self.stats["punching_bag"] = 1          # the knocked-down bag is showing
+                    if name.startswith("amsacsable") and self._state(a) in ("Opening", "Open"):
+                        self.stats["punching_bag"] = 1
         except OSError:
             pass
+
+    # -- who's there -------------------------------------------------------------------------------
+    def _forget(self, pawns):
+        """What was known about these: they're gone, and the game gives their memory to someone else."""
+        for known in (self._dead, self._stunned, self._alerted, self._armoured, self._stripped):
+            known.difference_update(pawns)
+        for p in pawns:
+            self._hp.pop(p, None)
+            self._who.pop(p, None)
+            self._armed.pop(p, None)
+
+    def _new_pawns(self, pawns: list[int]):
+        """A fresh list of everyone in the level. When XIII himself is new (a level, a save or a checkpoint just
+        loaded, or the app only started now), the bodies already lying there aren't new kills."""
+        before = set(self._pawns)
+        self._pawns = pawns
+        self._forget(before - set(pawns))
+        try:
+            me = [p for p in pawns if self._cls(p) == "XIIIPlayerPawn"]
+        except OSError:
+            me = []
+        if me and any(p in before for p in me):
+            return
+        self._forget(set(pawns))
+        for p in pawns:
+            try:
+                if self._i32(p + self.off["health"]) <= 0:
+                    self._dead.add(p)
+                elif self.class_name.get(self._u32(p + self.off["hit_type"]), "") in STUNS:
+                    self._stunned.add(p)
+            except OSError:
+                continue
 
     # -- one look at the game --------------------------------------------------------------------
     def step(self, now: float):
@@ -358,13 +565,13 @@ class Engine:
             self._last_scan = now
             cls_at = self.objs.layout["obj_class"]
             heads = self.objs.headers()
-            self._pawns = [a for a, h in heads.items()
-                           if int.from_bytes(h[cls_at:cls_at + 4], "little") in self.pawn_classes]
+            self._learn_more(heads, now)
+            self._new_pawns([a for a, h in heads.items()
+                             if int.from_bytes(h[cls_at:cls_at + 4], "little") in self.pawn_classes])
             games = [a for a, h in heads.items()
                      if int.from_bytes(h[cls_at:cls_at + 4], "little") in self.game_classes]
-            if games:
-                game = games[-1]                     # the newest: old maps linger until cleaned up
-                level = self._top(game)
+            level, game = self._map(games)           # the newest: old maps linger until cleaned up
+            if level:
                 with self._lock:
                     if "difficulty" in off:
                         self.stats["difficulty"] = self.proc.read(game + off["difficulty"], 1)[0]
@@ -374,12 +581,15 @@ class Engine:
                         r = self.run
                         r["easiest"] = d if r["easiest"] is None else min(r["easiest"], d)
                     self._props(heads, level)
+                    self._level_scene(heads, level)
+                self._level_info(heads, level)
         player = None
         for p in self._pawns:
             try:
                 if self._cls(p) == "XIIIPlayerPawn" and self._i32(p + off["health"]) > 0:
                     player = p
-                    break
+                    if self._top(p) == self.run["level"]:    # not one left over from the map before
+                        break
             except OSError:
                 continue
         with self._lock:
@@ -392,11 +602,20 @@ class Engine:
             self._player, self._health, self._last_hook, self._hook_chain = player, None, 0, 0
             self._inv = None                     # a new body (respawn, new map): take its inventory as is
             if player:
-                self._body_since = now
+                self._new_life(player)
                 self.run["attempt_heals"] = 0    # a new attempt: heals count again from here
                 self._docs_attempt = 0
         if not player:
             return
+        self._alive = player                     # the body XIII was last alive in
+        if self._clock_of:
+            t = struct.unpack("<f", self.proc.read(self._clock_of + self.off["clock"], 4))[0]
+            if t >= self.run["clock"]:                   # less: the next level's, before its scan
+                self.run["clock"] = t
+        held = self._weapon_of(player)
+        if held.startswith("deco"):
+            self._object = (held, now)
+        self._look_around(player)
         settled = now - self.run["started"] > SETTLE
         hp = self._i32(player + off["health"])
         if hp > 0:
@@ -438,8 +657,6 @@ class Engine:
                     if level:
                         self._docs_attempt += n
                         self.docs[level] = max(self.docs.get(level, 0), self._docs_attempt)
-            if "lockpick" in self._inv and inv.get("lockpick", 0) < self._inv["lockpick"]:
-                self._bump("lockpicks_used", self._inv["lockpick"] - inv.get("lockpick", 0))
         skills = sum(1 for k in SKILLS if k in inv)
         self._max("skills_learned", skills)
         if any(k.startswith("casque") for k in inv) and any(k.startswith("gilet") for k in inv):
@@ -479,6 +696,9 @@ class Engine:
                     hits += 1
                 self._hp[p] = hp
                 if hp > 0:
+                    if p in self._dead:                  # someone new where a body used to be
+                        self._forget([p])
+                        self._hp[p] = hp
                     if p not in self._who:
                         self._who[p] = self.objs.name(self._u32(p + self.objs.layout["obj_name"]))
                     if player and "controller" in off and "enemy" in off:
@@ -491,24 +711,32 @@ class Engine:
                         self._armoured.add(p)
                     elif p in self._armoured:
                         self._stripped.add(p)
+                    weapon = self._weapon_of(p)
+                    if weapon:
+                        self._armed[p] = weapon
                     if dmg in STUNS and p not in self._stunned and self._u32(p + off["killer"]) in (player, 0):
                         self._stunned.add(p)
-                        self._knockout(player)
+                        self._down(p, player, dmg, now)
                     continue
                 if p in self._dead:
                     continue
                 self._dead.add(p)
                 killer = self._u32(p + off["killer"])
                 if self._cls(p) == "XIIIPlayerPawn":
+                    if p != self._alive or dmg == "Suicided":
+                        continue                         # the game clearing him away as a level ends
                     if dmg == "DTDrowned":
                         self.stats["drowned"] = 1
                     self.run["deaths"] += 1
                     self._bump("deaths")
                     self._note(kind="death", damage=dmg)
                     continue
-                if not player or killer != player:
+                if self._cls(p) == "Colvert":            # nobody else is after the ducks
+                    self._bump("ducks_shot")
                     continue
-                self._kill(p, player, dmg, now)
+                if not player or killer != player or p in self._stunned:
+                    continue
+                self._down(p, player, dmg, now)
             except OSError:
                 continue
         self._revolver(player, hits=hits)
@@ -543,9 +771,25 @@ class Engine:
                     self.stats["last_word"] = 1
                 self._burst = None
 
-    def _weapon(self, player) -> str:
-        w = self._u32(player + self.off["weapon"])
+    def _weapon_of(self, pawn) -> str:
+        w = self._u32(pawn + self.off["weapon"])
         return self._cls(w).lower() if w else ""
+
+    def _weapon(self, player, now) -> str:
+        """What XIII did it with. A chair breaks as it hits and a bottle is thrown: the hand is empty by then."""
+        w = self._weapon_of(player)
+        held, when = self._object
+        return held if held and not w.startswith("deco") and now - when <= BROKEN else w
+
+    def _apart(self, a, b) -> float:
+        return math.dist(self._at(a), self._at(b)) if "location" in self.off else 0.0
+
+    def _collect(self, what: str, stat: str, kind: str | None):
+        """One more different kind of something, kept for good."""
+        if kind and kind not in self.playthrough[what]:
+            self.playthrough[what].add(kind)
+            self.stats[stat] = len(self.playthrough[what])
+            self._save_playthrough()
 
     def _situational(self, victim, player, w, dmg, bone):
         """What XIII was doing when he got the kill: hanging from the hook, on a zip line, two guns..."""
@@ -564,9 +808,12 @@ class Engine:
                 self.playthrough["crossbow"].add(key)
                 self.stats["crossbow_headshots"] = len(self.playthrough["crossbow"])
                 self._save_playthrough()
-        vw = self._u32(victim + off["weapon"])
-        if w == "fusilsnipe" and vw and self._cls(vw).lower() == "fusilsnipe":
+        if w == "fusilsnipe" and self._armed.get(victim, "").startswith("fusilsnipe"):
             self.stats["counter_sniper"] = 1
+        if "holding" in off and self._u32(player + off["holding"]) & self.mask.get("holding", 0):
+            self._bump("hostage_kills")
+        if w == "tknife" and dmg in KNIFED:
+            self._max("far_knife", int(self._apart(player, victim) / METRE))
 
     def _out_of_revolver_ammo(self, player) -> bool:
         """The revolver's very last bullet: its cylinder is empty and there's no spare ammo left either
@@ -580,55 +827,49 @@ class Engine:
         ammo = self._u32(wp + off["ammo_type"])
         return bool(ammo) and self._i32(ammo + off["ammo_amount"]) == 0
 
-    def _knockout(self, player):
-        w = self._weapon(player) if player else ""
-        self._note(kind="ko", weapon=w)
-        self.run["downs"] += 1
-        self.run["weapons"].add(w)
-        if w == "fists":
-            self._fist_streak += 1
-            self._max("fist_ko_streak_max", self._fist_streak)
-        else:
-            self._fist_streak = 0
-        if w.startswith("deco"):
-            self._bump("improvised_kos")
-
-    def _kill(self, victim, player, dmg, now):
-        w = self._weapon(player)
+    def _down(self, victim, player, dmg, now):
+        """XIII took someone down: knocked out or killed."""
+        w = self._weapon(player, now) if player else ""
         bone = self.objs.name(self._u32(victim + self.off["bone"]))
-        unseen = victim not in self._alerted
-        self._note(kind="kill", weapon=w, damage=dmg, bone=bone, unseen=unseen)
-        self._bump("kills")
-        self.run["kills"] += 1
+        unseen, killed = victim not in self._alerted, dmg not in HARMLESS
+        stabbed = w == "tknife" and dmg in KNIFED and self._apart(player, victim) < ARMS_LENGTH
+        head = killed and (bone in HEAD_BONES or dmg == "DTHeadShot")
+        self._note(kind="kill" if killed else "ko", weapon=w, damage=dmg, bone=bone, unseen=unseen)
         self.run["downs"] += 1
         self.run["weapons"].add(w)
-        if bone in HEAD_BONES or dmg == "DTHeadShot":
-            self.run["headshots"] += 1
-            self._max("headshots_level_max", self.run["headshots"])
-        else:
-            self.run["body_shots"] += 1
-        if w == "fists" or dmg == "DTFisted":
-            self._fist_streak += 1
-            self._max("fist_ko_streak_max", self._fist_streak)
-        else:
-            self._fist_streak = 0
-        if w.startswith("deco"):
-            self._bump("improvised_kos")
+        # Either way
         self._unseen_streak = self._unseen_streak + 1 if unseen else 0
         self._max("unseen_streak_max", self._unseen_streak)
-        if unseen and dmg == "DTBladeCut":
-            self._bump("unseen_stabs")
-        self._situational(victim, player, w, dmg, bone)
-        if victim in self._stripped and (dmg in MELEE or w == "fists" or w.startswith("deco")):
-            self.stats["finish_him"] = 1
         self._clean_streak += 1
         self._max("clean_kill_streak_max", self._clean_streak)
+        self._fist_streak = self._fist_streak + 1 if w == "fists" and not killed else 0
+        self._max("fist_ko_streak_max", self._fist_streak)
+        if w.startswith("deco"):
+            self._bump("improvised_kos")
+            self._collect("objects", "improvised_kinds", OBJECTS.get(w))
+            if w == "decowball":
+                self._bump("cue_ball_kos")
+            self._object = ("", 0.0)                 # one object, one man
+        if victim in self._stripped and (dmg in MELEE or stabbed or w == "fists" or w.startswith("deco")):
+            self.stats["finish_him"] = 1
+        if not killed:
+            return
+        self._bump("kills")
+        self.run["kills"] += 1
+        self.run["body_shots"] += not head
+        if head:
+            self.run["headshots"] += 1
+            self._max("headshots_level_max", self.run["headshots"])
+        if unseen and stabbed:
+            self._bump("unseen_stabs")
+        self._situational(victim, player, w, dmg, bone)
+        self._collect("guns", "guns_used", {"DTGrenaded": "grenade", "DTRocketed": "bazooka"}.get(dmg) or GUNS.get(w))
         self._sniper_streak = self._sniper_streak + 1 if w == "fusilsnipe" else 0
         self._max("sniper_streak_max", self._sniper_streak)
         if w == "magnum":
             self._cowboy += 1
             self._max("cowboy_max", self._cowboy)
-            if (bone in HEAD_BONES or dmg == "DTHeadShot") and self._out_of_revolver_ammo(player):
+            if head and self._out_of_revolver_ammo(player):
                 self._bump("last_bullet_kills")          # a headshot with the very last revolver bullet
         for kind, stat in (("DTGrenaded", "grenade_multi_max"), ("DTRocketed", "rocket_multi_max")):
             if dmg == kind:
