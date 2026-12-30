@@ -145,6 +145,20 @@ class TestLive(unittest.TestCase):
             self.assertEqual(L.Engine(FakeGame(build)).read({"says": [0, 0]}), 0)          # no one is talking
             self.assertEqual(L.Engine(FakeGame(build)).read({"carries": [3]}), 0)          # empty bag
 
+    def test_one_look_at_the_inventory_per_check(self):
+        g = FakeGame(items=((3, 1, L.WORN), (8, 1, 0x1000000)))
+        e, looks = L.Engine(g), []
+        read = e._read_items
+        e._read_items = lambda: looks.append(1) or read()
+        rules = ({"wears": [3]}, {"holds": [8]}, {"carries": [3, 8]})
+        e.new_check()
+        self.assertEqual([e.read(r) for r in rules], [1, 1, 2])
+        self.assertEqual(len(looks), 1)
+        g.put(0x123450 + 44, struct.pack("<i", 1))       # the pistol is dropped: the next check sees it
+        e.new_check()
+        self.assertEqual([e.read(r) for r in rules], [1, 0, 1])
+        self.assertEqual(len(looks), 2)
+
     def test_unknown_build(self):
         g = FakeGame()
         g.put(L.BUILDS["1.2"]["getvar"], b"\x90" * 16)

@@ -68,6 +68,7 @@ class Engine:
         self.build = None
         self.a: dict = {}
         self._loads, self._last = 0, None
+        self._sharing, self._bag = False, None    # one look at the inventory per check (see new_check())
         self._settled_from = None             # when the game last came into view (see playing())
         for name, a in BUILDS.items():
             try:
@@ -175,16 +176,26 @@ class Engine:
     def _u32(self, addr: int) -> int:
         return struct.unpack("<I", self.proc.read(addr, 4))[0]
 
+    def new_check(self) -> None:
+        """Called before each round of reads: the rules about items then share one look at the inventory."""
+        self._sharing, self._bag = True, None
+
     def items(self) -> list[tuple[int, int, int]]:
         """What the player carries: (item number, how many, the item's flags), bags not opened."""
+        if self._bag is None or not self._sharing:
+            self._bag = self._read_items()
+        return self._bag
+
+    def _read_items(self) -> list[tuple[int, int, int]]:
         dude = self._u32(self.a["dude"])
-        n, ptr = self._i32(dude + 44), self._u32(dude + 52)
+        n, _, ptr = struct.unpack("<iiI", self.proc.read(dude + 44, 12))
         if not ptr or not 0 < n < 1000:
             return []
         out = []
         for obj, qty in struct.iter_unpack("<Ii", self.proc.read(ptr, 8 * n)):
             if obj:
-                out.append((self._i32(obj + 100), qty, self._u32(obj + 36)))
+                head = self.proc.read(obj, 104)         # an object's flags are 36 bytes in, its number 100
+                out.append((struct.unpack_from("<i", head, 100)[0], qty, struct.unpack_from("<I", head, 36)[0]))
         return out
 
     def player(self, what: str) -> int:
