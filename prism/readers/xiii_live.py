@@ -7,7 +7,7 @@ Everything comes from what the game itself keeps on each character and item:
     Pawn.Weapon, Actor.Inventory (a chain), Inventory.Charge  what the player holds and carries
     Controller.Enemy                                          a guard that has spotted the player
     GameInfo.Difficulty                                       0 Arcade, 1 Normal, 2 Realistic, 3 XXX
-    XIIIPlayerController.HookUsed, Actor.Physics              grappling hook swings
+    XIIIPlayerController.bHooked, Hook.HookPoint, Actor.Physics   grappling hook swings
 Bodies only stay a moment, so a background thread looks several times a second; the tracker reads
 the totals (read()) on its own beat.
 
@@ -40,11 +40,11 @@ PROPS = {
     "bone": ("Pawn", "LastBoneHit"), "weapon": ("Pawn", "Weapon"), "controller": ("Pawn", "Controller"),
     "inventory": ("Actor", "Inventory"), "physics": ("Actor", "Physics"), "charge": ("Inventory", "Charge"),
     "enemy": ("Controller", "Enemy"), "difficulty": ("GameInfo", "Difficulty"),
-    "reload": ("Weapon", "ReloadCount"), "hook": ("XIIIPlayerController", "HookUsed"),
+    "reload": ("Weapon", "ReloadCount"), "hooked": ("XIIIPlayerController", "bHooked"),
+    "hook_point": ("Hook", "HookPoint"),
     "ammo_type": ("Weapon", "AmmoType"), "ammo_amount": ("Ammunition", "AmmoAmount"),
-    "alt_fire": ("PlayerController", "bAltFire"),
+    "alt_fire": ("Controller", "bAltFire"),
     "static_mesh": ("Actor", "StaticMesh"), "broken_mesh": ("BreakableMover", "BreakedStaticMesh"),
-    "tyrol_speed": ("XIIIPlayerController", "fTyrolSpeed"),
     "holding": ("Pawn", "bPrisonner"),
     "gunship_health": ("HelicoDeco", "Health"),
     "location": ("Actor", "Location"), "clock": ("LevelInfo", "TimeSeconds"),
@@ -55,6 +55,7 @@ STATE_AT, NODE_AT = 0x0C, 0x1C      # UObject.StateFrame, and in it the state th
 MASK_AT = 0x64          # UBoolProperty: which bit of the word is this one
 SUPER_AT = 0x28         # UStruct.SuperField (parent class)
 TICK = 0.15
+QUICK = 0.02             # while the revolver's alternate fire is held: it shoots every 0.15 s
 RESCAN = 1.0
 RELEARN = 3.0
 MULTI_WINDOW = 1.0      # kills this close together count as "at once" (one grenade, one rocket)
@@ -68,6 +69,7 @@ HEAD_BONES = {"X Head"}
 MEDKITS = ("medkit", "fullmedkit")          # class names compared in lower case
 ARMOUR = ("casque", "casquemk2", "giletmk1", "giletmk2")
 PHYS_WALKING = 1
+APART = 100.0            # two hooks closer than this are the same one
 
 STATS = ("difficulty", "kills", "headshots_level_max", "fist_ko_streak_max", "unseen_streak_max", "unseen_stabs",
          "clean_kill_streak_max", "medkits_found", "cowboy_max", "last_bullet_kills", "sniper_streak_max",
@@ -127,6 +129,8 @@ SKILLS = ("breathskill", "sniperskill", "stunningskill", "sixsenseskill", "dualw
           "silentwalkskill", "picklockskill")
 MELEE = {"DTFisted", "DTStunned", "DTSureStunned", "DTH2HBlade", "DTCouDCross"}
 FULL_CYLINDER = 6
+REVOLVER_DAMAGE = 60     # a round takes 100 off a man, less from an arm or a leg
+LANDED = 0.3             # by then the last shot has hit someone or missed
 CREDITS = "mapcredits"
 MENU = "mapmenu"
 # The campaign in order, as each map names the next one (MapInfo.NextMapLevelWithUnr).
@@ -188,7 +192,7 @@ class Engine:
         self._recent = {"DTGrenaded": [], "DTRocketed": []}
         self._fist_streak = self._unseen_streak = self._clean_streak = self._sniper_streak = 0
         self._cowboy, self._magnum_reload = 0, None
-        self._hook_chain, self._last_hook = 0, 0
+        self._hook_chain, self._last_hook = 0, None
         self._armoured: set[int] = set()        # enemies seen wearing a helmet or vest
         self._stripped: set[int] = set()        # ... and seen without it afterwards
         self._hp: dict[int, int] = {}           # enemies' health last time (for hits)
@@ -198,6 +202,7 @@ class Engine:
         self._doors: dict[int, str] = {}        # each door's state last time
         self._gunship: dict[int, int] = {}
         self._who: dict[int, str] = {}          # each enemy's own name, taken while it's alive
+        self._fanning = False                   # the revolver's alternate fire held down: look more often
         self._burst = None                      # revolver alt-fire run: [shots, hits, clean]
         self._no_heals = 0                      # ... and without healing
         self._clean_levels = 0                  # levels finished in a row without dying (Realistic+)
@@ -317,7 +322,7 @@ class Engine:
                 pass                       # the game moved memory around (a level loading): next tick
             except Exception as e:         # never take the tracker down, but say what went wrong, once
                 self._report(e)
-            self._stop.wait(max(0.0, TICK - (time.monotonic() - t)))
+            self._stop.wait(max(0.0, (QUICK if self._fanning else TICK) - (time.monotonic() - t)))
 
     def _report(self, e: Exception):
         import traceback
@@ -561,7 +566,7 @@ class Engine:
     # -- one look at the game --------------------------------------------------------------------
     def step(self, now: float):
         off = self.off
-        if now - self._last_scan > RESCAN:
+        if now - self._last_scan > RESCAN and not self._fanning:
             self._last_scan = now
             cls_at = self.objs.layout["obj_class"]
             heads = self.objs.headers()
@@ -599,7 +604,7 @@ class Engine:
     def _look_at_player(self, player, now):
         off = self.off
         if player != self._player:
-            self._player, self._health, self._last_hook, self._hook_chain = player, None, 0, 0
+            self._player, self._health, self._last_hook, self._hook_chain = player, None, None, 0
             self._inv = None                     # a new body (respawn, new map): take its inventory as is
             if player:
                 self._new_life(player)
@@ -625,11 +630,13 @@ class Engine:
             self._clean_streak = 0
         self._health = hp
         # What's carried: item class -> charge.
-        inv, node = {}, self._u32(player + off["inventory"])
+        inv, node, grapple = {}, self._u32(player + off["inventory"]), 0
         for _ in range(64):
             if not node:
                 break
             c = self._cls(node).lower()
+            if c == "hook":
+                grapple = node
             inv[c] = max(inv.get(c, 0), self._i32(node + off["charge"]))
             if c == "magnum" and "reload" in off:
                 r = self.proc.read(node + off["reload"], 1)[0]
@@ -662,16 +669,25 @@ class Engine:
         if any(k.startswith("casque") for k in inv) and any(k.startswith("gilet") for k in inv):
             self.stats["full_armour"] = 1
         self._inv = inv
-        # Grappling hook: hooks reached one after another without landing.
-        if "hook" in off and self.objs.layout.get("obj_outer") is not None:
-            ctrl = self._u32(player + off["controller"]) if "controller" in off else 0
-            hook = self._u32(ctrl + off["hook"]) if ctrl else 0
-            if "physics" in off and self.proc.read(player + off["physics"], 1)[0] == PHYS_WALKING:
-                self._hook_chain = 0
-            elif hook and hook != self._last_hook:
-                self._hook_chain += 1
-                self._max("hook_chain_max", self._hook_chain)
-            self._last_hook = hook or self._last_hook
+        # Grappling hook: from one hook to another without landing. The first one doesn't count: it's no swing yet.
+        if "physics" in off and self.proc.read(player + off["physics"], 1)[0] == PHYS_WALKING:
+            self._hook_chain, self._last_hook = 0, None
+        elif self._on_hook(player) and grapple and "hook_point" in off:
+            point = struct.unpack("<3f", self.proc.read(grapple + off["hook_point"], 12))
+            if self._last_hook is None or math.dist(point, self._last_hook) > APART:
+                if self._last_hook is not None:
+                    self._hook_chain += 1
+                    self._max("hook_chain_max", self._hook_chain)
+                self._last_hook = point
+
+    def _flag(self, obj, name) -> bool:
+        return bool(obj and name in self.off and self._u32(obj + self.off[name]) & self.mask.get(name, 0))
+
+    def _on_hook(self, player) -> bool:
+        """Hanging from the grappling hook, off the ground."""
+        ctrl = self._u32(player + self.off["controller"]) if "controller" in self.off else 0
+        return self._flag(ctrl, "hooked") and "physics" in self.off \
+            and self.proc.read(player + self.off["physics"], 1)[0] != PHYS_WALKING
 
     def _wears_armour(self, pawn) -> bool:
         node = self._u32(pawn + self.off["inventory"])
@@ -685,7 +701,7 @@ class Engine:
 
     def _look_at_pawns(self, player, now):
         off = self.off
-        hits = 0
+        hits = hurt = 0
         for p in self._pawns:
             try:
                 if p == player:
@@ -694,6 +710,7 @@ class Engine:
                 dmg = self.class_name.get(self._u32(p + off["hit_type"]), "")
                 if hp < self._hp.get(p, hp):
                     hits += 1
+                    hurt += self._hp[p] - hp
                 self._hp[p] = hp
                 if hp > 0:
                     if p in self._dead:                  # someone new where a body used to be
@@ -739,11 +756,12 @@ class Engine:
                 self._down(p, player, dmg, now)
             except OSError:
                 continue
-        self._revolver(player, hits=hits)
+        self._revolver(player, hits, hurt, now)
 
-    def _revolver(self, player, hits):
+    def _revolver(self, player, hits, hurt, now):
         """Last word: empty a full revolver with the alternate fire, every shot hitting someone: the
         rounds that left the cylinder since the last look, against the enemies hit in that time."""
+        self._fanning = False
         if not player or "reload" not in self.off:
             self._burst = None
             return
@@ -759,17 +777,23 @@ class Engine:
         if "alt_fire" in self.off and "controller" in self.off:
             ctrl = self._u32(player + self.off["controller"])
             alt = bool(ctrl) and self.proc.read(ctrl + self.off["alt_fire"], 1)[0] != 0
+        self._fanning = alt and (left > 0 or self._burst is not None)
         if self._burst is None and shots and before >= FULL_CYLINDER and alt:
-            self._burst = [0, 0, True]
-        if self._burst is not None and shots:
-            self._burst[0] += shots
-            self._burst[1] += hits
-            if not alt or hits < shots:
-                self._burst[2] = False
-            if left == 0:
-                if self._burst[2] and self._burst[0] >= FULL_CYLINDER:
-                    self.stats["last_word"] = 1
-                self._burst = None
+            self._burst = [0, 0, True, now]
+        if self._burst is None:
+            return
+        run = self._burst                            # [shots, hits, all with the alternate fire, when the last one left]
+        run[0] += shots
+        # A hit can show a moment after its shot, and two shots into the same man can come in one look: then what
+        # they took off him tells.
+        run[1] += max(hits, min(hurt // REVOLVER_DAMAGE, run[0] - run[1]))
+        if shots:
+            run[3] = now
+            run[2] = run[2] and alt
+        if left == 0 and now - run[3] > LANDED or left > before:
+            if run[2] and run[0] >= FULL_CYLINDER and run[1] >= run[0]:
+                self.stats["last_word"] = 1
+            self._burst = None
 
     def _weapon_of(self, pawn) -> str:
         w = self._u32(pawn + self.off["weapon"])
@@ -795,10 +819,9 @@ class Engine:
         """What XIII was doing when he got the kill: hanging from the hook, on a zip line, two guns..."""
         off = self.off
         ctrl = self._u32(player + off["controller"]) if "controller" in off else 0
-        if ctrl and "hook" in off and self._u32(ctrl + off["hook"]) and "physics" in off \
-                and self.proc.read(player + off["physics"], 1)[0] != PHYS_WALKING:
+        if self._on_hook(player):
             self._bump("hook_kills")
-        if ctrl and "tyrol_speed" in off and struct.unpack("<f", self.proc.read(ctrl + off["tyrol_speed"], 4))[0] > 0:
+        if ctrl and self._state(ctrl) == "Tyroling":     # (his speed on the line stays set after the ride)
             self._bump("zipline_kills")
         if w.startswith("arbalete") and (bone in HEAD_BONES or dmg == "DTHeadShot"):
             # Each enemy once per playthrough: reloading and killing the same guard again adds nothing.
@@ -810,7 +833,7 @@ class Engine:
                 self._save_playthrough()
         if w == "fusilsnipe" and self._armed.get(victim, "").startswith("fusilsnipe"):
             self.stats["counter_sniper"] = 1
-        if "holding" in off and self._u32(player + off["holding"]) & self.mask.get("holding", 0):
+        if self._flag(player, "holding"):
             self._bump("hostage_kills")
         if w == "tknife" and dmg in KNIFED:
             self._max("far_knife", int(self._apart(player, victim) / METRE))

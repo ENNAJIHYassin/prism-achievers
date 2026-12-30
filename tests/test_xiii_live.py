@@ -13,10 +13,10 @@ PROPS = [("Pawn", "Health", "IntProperty", 0x2b4), ("Pawn", "PawnKiller", "Objec
          ("Actor", "Inventory", "ObjectProperty", 0x90),
          ("Inventory", "Charge", "IntProperty", 0x208), ("Controller", "Enemy", "ObjectProperty", 0x200),
          ("GameInfo", "Difficulty", "ByteProperty", 0x1f0), ("Weapon", "ReloadCount", "ByteProperty", 0x300),
-         ("PlayerController", "bAltFire", "ByteProperty", 0x213), ("Actor", "StaticMesh", "ObjectProperty", 0xc0), ("BreakableMover", "BreakedStaticMesh", "ObjectProperty", 0x1f0),
+         ("Controller", "bAltFire", "ByteProperty", 0x213), ("Actor", "StaticMesh", "ObjectProperty", 0xc0), ("BreakableMover", "BreakedStaticMesh", "ObjectProperty", 0x1f0),
          ("Pawn", "bPrisonner", "BoolProperty", 0x1f8), ("HelicoDeco", "Health", "IntProperty", 0x1f0),
-         ("XIIIPlayerController", "HookUsed", "ObjectProperty", 0x220),
-         ("XIIIPlayerController", "fTyrolSpeed", "FloatProperty", 0x224), ("Actor", "Physics", "ByteProperty", 0x38),
+         ("XIIIPlayerController", "bHooked", "BoolProperty", 0x220),
+         ("Hook", "HookPoint", "StructProperty", 0xe0), ("Actor", "Physics", "ByteProperty", 0x38),
          ("Weapon", "AmmoType", "ObjectProperty", 0x310), ("Ammunition", "AmmoAmount", "IntProperty", 0x40),
          ("Actor", "Location", "StructProperty", 0xb0), ("LevelInfo", "TimeSeconds", "FloatProperty", 0x1f8)]
 SKILLS = ["BreathSkill", "SniperSkill", "StunningSkill", "SixSenseSkill", "DualWeaponSkill", "FirstAidSkill",
@@ -39,7 +39,7 @@ class FakeXIII(T.FakeUnreal):
         A = lambda r: self.BASE + r                                         # noqa: E731
         extra = list(SUPER) + [p[1] for p in PROPS] + [p[2] for p in PROPS] + \
             ["X Head", "X Spine1", "Plage01", "Banque01", "PRock01a", "MyLevel", "Player0", "Game0", "Medkit0", "Wep0", "Fists0", "Helmet0",
-             "PC0", "Docs0", "Ammo0", "BM0", "BM1", "Boss0", "Knife0", "Hook0", "FloatProperty", "StructProperty", "BoolProperty", "StaticMesh", "State", "MeshOk", "MeshKC", "AMsacsable1", "Locked", "UnLocking", "PlayerTriggerToggle", "Closed", "Opening", "Door0", "Bag0", "Heli0", "Duck0", "Shark0", "Amos01", "SPADS01", "Bottle0", "Ball0", "Sniper0", "Start0", "Clock0", "Bow0", "Plage00", "MapCredits", "MapMenu", "SSH102b", "Amos01", "PRock03", "Bateau01", "Entry"] + [f"S{k}" for k in SKILLS] + \
+             "PC0", "Docs0", "Ammo0", "BM0", "BM1", "Boss0", "Knife0", "Hook0", "FloatProperty", "StructProperty", "BoolProperty", "StaticMesh", "State", "MeshOk", "MeshKC", "AMsacsable1", "Locked", "UnLocking", "PlayerTriggerToggle", "Closed", "Opening", "Tyroling", "PlayerWalking", "Door0", "Bag0", "Heli0", "Duck0", "Shark0", "Amos01", "SPADS01", "Bottle0", "Ball0", "Sniper0", "Start0", "Clock0", "Bow0", "Plage00", "MapCredits", "MapMenu", "SSH102b", "Amos01", "PRock03", "Bateau01", "Entry"] + [f"S{k}" for k in SKILLS] + \
             [f"Soldier{i}" for i in range(8)] + [f"IA{i}" for i in range(8)]
         for n in extra:
             if n not in self.names:
@@ -90,7 +90,8 @@ class FakeXIII(T.FakeUnreal):
         self.start = obj("Start0", "PlayerStart", "MyLevel", 0x100)
         self.clock = obj("Clock0", "LevelInfo", "MyLevel", 0x300)
         self.mesh = {n: obj(n, "StaticMesh", "Engine") for n in ("MeshOk", "MeshKC", "AMsacsable1")}
-        self.states = {n: obj(n, "State", "Engine") for n in ("Locked", "UnLocking", "PlayerTriggerToggle", "Closed", "Opening")}
+        self.states = {n: obj(n, "State", "Engine") for n in ("Locked", "UnLocking", "PlayerTriggerToggle", "Closed", "Opening", "Tyroling",
+                                                               "PlayerWalking")}
         self.door = obj("Door0", "Porte", "MyLevel", 0x300)
         self.bag = obj("Bag0", "SMActorRotating", "MyLevel", 0x300)
         self.heli = obj("Heli0", "HelicoDeco", "MyLevel", 0x300)
@@ -125,12 +126,13 @@ class FakeXIII(T.FakeUnreal):
         self.w(self.player + 0x1f0, "<I", self.pc)
         self.w(self.boss + 0x2b4, "<i", 300)
         self.w(self.player + 0x38, "<B", 1)                           # walking
-        self.w(addr["bPrisonner"] + 0x64, "<I", 0x400)                  # its bit
+        self.w(addr["bPrisonner"] + 0x64, "<I", 0x400)                  # which bit each one is
+        self.w(addr["bHooked"] + 0x64, "<I", 0x20)
         for m in self.movers:
             self.w(m + 0xc0, "<I", self.mesh["MeshOk"])
             self.w(m + 0x1f0, "<I", self.mesh["MeshKC"])               # what it looks like broken
         self.w(self.bag + 0xc0, "<I", self.mesh["AMsacsable1"])
-        for o, st in ((self.door, "Locked"), (self.bag, "Closed")):
+        for o, st in ((self.door, "Locked"), (self.bag, "Closed"), (self.pc, "PlayerWalking")):
             frame = A(self.alloc(0x40))
             self.w(o + 0xc, "<I", frame)
             self.state(o, st)
@@ -504,16 +506,35 @@ class Live(unittest.TestCase):
     def test_kill_while_hooked_and_on_a_zipline(self):
         self.step(2)
         self.step(5)
-        self.g.w(self.g.pc + 0x220, "<I", self.g.hook)                 # hanging from the hook
+        self.g.w(self.g.pc + 0x220, "<I", 0x20)                        # hanging from the hook
         self.g.w(self.g.player + 0x38, "<B", 2)                        # off the ground
         self.g.kill(0)
         self.step()
         self.assertEqual(self.stat("hook_kills"), 1)
-        self.g.w(self.g.pc + 0x220, "<I", 0)
-        self.g.w(self.g.pc + 0x224, "<f", 900.0)                       # sliding down a zip line
+        self.g.w(self.g.pc + 0x220, "<I", 0)                           # let go, still in the air
         self.g.kill(1)
         self.step()
+        self.assertEqual((self.stat("hook_kills"), self.stat("zipline_kills")), (1, 0))
+        self.g.state(self.g.pc, "Tyroling")                            # sliding down a zip line
+        self.g.kill(2)
+        self.step()
+        self.g.state(self.g.pc, "PlayerWalking")
+        self.g.kill(3)
+        self.step()
         self.assertEqual(self.stat("zipline_kills"), 1)
+
+    def test_swinging_from_hook_to_hook(self):
+        self.g.w(self.g.player + 0x90, "<I", self.g.hook)              # the grapple, in his pockets
+        self.step(2)
+        self.g.w(self.g.pc + 0x220, "<I", 0x20)
+        self.g.w(self.g.player + 0x38, "<B", 2)
+        for x in (1000.0, 1000.0, 2000.0, 1000.0, 2000.0):             # the same hook again is no swing
+            self.g.w(self.g.hook + 0xe0, "<3f", x, 0.0, 900.0)
+            self.step()
+        self.assertEqual(self.stat("hook_chain_max"), 3)
+        self.g.w(self.g.player + 0x38, "<B", 1)                        # landed: from scratch
+        self.step()
+        self.assertEqual(self.e._hook_chain, 0)
 
     # The Mongoose: his death is scripted (not a kill), so the challenge is about his level, SSH102b.
     def mongoose_fight(self, medkits=4, fullmedkits=3):
@@ -687,17 +708,27 @@ class Live(unittest.TestCase):
         self.e._enter("plage00", self.t)
         self.assertEqual(self.stat("crossbow_headshots"), 0)
 
+    def fan(self, misses=0):
+        """The whole cylinder with the alternate fire; each hit shows a look after its shot."""
+        self.g.w(self.g.wep + 0x300, "<B", 6)
+        self.g.w(self.g.pc + 0x213, "<B", 1)                        # alt fire held
+        self.step(0.02)
+        for shot in range(6):
+            self.g.w(self.g.wep + 0x300, "<B", 5 - shot)            # one round leaves the cylinder
+            self.step(0.02)
+            if shot >= misses:
+                hp = self.g.soldiers[0] + 0x2b4                      # ... and hits someone
+                self.g.w(hp, "<i", struct.unpack("<i", self.g.read(hp, 4))[0] - 10)
+            self.step(0.02)
+        self.step(0.5)
+
     def test_last_word(self):
         self.step(2)
         self.step(5)
-        self.g.w(self.g.pc + 0x213, "<B", 1)                        # alt fire held
-        for shot in range(6):
-            self.g.w(self.g.wep + 0x300, "<B", 5 - shot)            # one round leaves the cylinder
-            s = self.g.soldiers[shot]
-            self.g.w(s + 0x2b4, "<i", 60)                            # ... and hits someone
-            self.step()
+        self.fan(misses=1)
+        self.assertEqual(self.stat("last_word"), 0)
+        self.fan()
         self.assertEqual(self.stat("last_word"), 1)
-
 
 if __name__ == "__main__":
     unittest.main()
