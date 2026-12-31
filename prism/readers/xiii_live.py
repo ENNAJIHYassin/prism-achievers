@@ -139,7 +139,8 @@ SKILLS = ("breathskill", "sniperskill", "stunningskill", "sixsenseskill", "dualw
           "silentwalkskill", "picklockskill")
 PROJECTOR = "xiiimover11"         # FBI headquarters' machines, by their names in the map
 GADGETS = {PROJECTOR, "xiiimover8", "xiiimovervartime1", "xiiimovervartime2", "xiiimovervartime3", "xiiimovervartime5"}
-ON_HEAD, HEAD_WIDE = 75.0, 120.0     # XIII this far above him and no further to the side: he landed on him
+ON_HEAD, HEAD_WIDE = 75.0, 120.0     # XIII this far above him and no further to the side, ...
+FALLING = 10.0                       # ... and this much lower than a look ago: he landed on him
 MELEE = {"DTFisted", "DTStunned", "DTSureStunned", "DTH2HBlade", "DTCouDCross"}
 FULL_CYLINDER = 6
 REVOLVER_DAMAGE = 60     # a round takes 100 off a man, less from an arm or a leg
@@ -670,7 +671,8 @@ class Engine:
             self._inv = None                     # a new body (respawn, new map): take its inventory as is
             if player:
                 self._new_life(player)
-                self.run.update(attempt_heals=0, fight=False, dazed=0, steamed=False)    # a new attempt: from here again
+                if self._top(player) == self.run["level"]:       # (not the next level's body, seen before the level is)
+                    self.run.update(attempt_heals=0, fight=False, dazed=0, steamed=False)    # a new attempt: from here again
                 self._path, self._dazed = [], False
                 self._docs_attempt = 0
         if not player:
@@ -917,8 +919,9 @@ class Engine:
         return bool(ammo) and self._i32(ammo + off["ammo_amount"]) == 0
 
     def _landed_on(self, victim, dmg) -> bool:
-        """Knocked out by XIII coming down on his head: he was right above him, now or a look ago."""
-        if dmg != "DTSureStunned" or "location" not in self.off:
+        """Knocked out by XIII coming down on his head: he was right above him, now or a look ago, and falling
+        (standing on a ledge up there, he threw something)."""
+        if dmg != "DTSureStunned" or len(self._path) < 2 or self._path[0][2] - self._path[1][2] < FALLING:
             return False
         v = self._at(victim)
         return any(at[2] - v[2] > ON_HEAD and math.dist(at[:2], v[:2]) < HEAD_WIDE for at in self._path)

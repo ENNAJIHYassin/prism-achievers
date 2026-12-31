@@ -848,6 +848,18 @@ class Live(unittest.TestCase):
         self.land_on(2, side=400)                                      # from a ledge, some way off
         self.assertEqual((self.stat("jump_kos"), self.stat("fist_ko_streak_max")), (1, 2))
 
+    def test_a_bottle_thrown_from_a_ledge_is_no_landing(self):
+        self.step(2)
+        self.step(5)
+        self.g.w(self.g.soldiers[0] + 0xb0, "<3f", 0.0, 0.0, 0.0)
+        self.g.w(self.g.player + 0xb0, "<3f", 10.0, 0.0, 140.0)
+        self.g.w(self.g.player + 0x280, "<I", self.g.bottle)
+        self.step()
+        self.step()
+        self.g.kill(0, dmg="DTSureStunned")
+        self.step()
+        self.assertEqual((self.stat("jump_kos"), self.stat("improvised_kos")), (0, 1))
+
     def test_fbi_machines(self):
         self.step(2)
         self.finish_level("Banque01")
@@ -904,6 +916,20 @@ class Live(unittest.TestCase):
         self.assertEqual(self.stat("mongoose_no_steam"), 0)
         self.finish_level("Bateau01")
         self.assertEqual(self.stat("mongoose_no_steam"), 1)
+
+    def test_the_next_levels_body_comes_before_the_level(self):
+        self.finish_level("SSH102b")
+        self.step(5)
+        self.mongoose("STA_Phase01_A_HideOut")
+        self.e.run["attempt_heals"] = 9
+        top = self.e._top
+        self.e._top = lambda a: "bateau01" if a == self.g.player else top(a)
+        self.e._player = None
+        self.e._look_at_player(self.g.player, self.t)
+        self.e._top = top
+        self.assertEqual((self.e.run["fight"], self.e.run["attempt_heals"]), (True, 9))
+        self.finish_level("Bateau01")
+        self.assertEqual((self.stat("mongoose_no_steam"), self.stat("mongoose_few_heals")), (1, 0))
 
     def test_keep_your_cool_needs_the_whole_fight(self):
         self.g.state(self.g.mind, "STA_Phase03_B_FreeFight")           # the app started in the middle of it
