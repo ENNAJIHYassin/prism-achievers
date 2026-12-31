@@ -7,8 +7,65 @@
     "from": "remake"
   },
   "steam_appid": 1170760,
-  "confirm_files": {"hold": 15},
-  "trail": {"_how": "What the app notes every minute while the game runs.", "every_seconds": 60, "fields": ["level", "difficulty", "deaths", "unseen_stabs_total", "medkits_total", "lockpicks_total", "armour_total", "improvised_total", "deaths_total", "docs_amos01_best", "docs_kello01b_best", "docs_prock03_best", "docs_spads02a_best", "docs_palace01_best", "docs_bateau01_best", "documents_distinct", "deaths_total_log", "credits", "done_plage01", "done_prock04b", "done_sanc03", "done_sanc01", "done_hual01b", "done_prock03"], "monotone": ["unseen_stabs_total", "medkits_total", "lockpicks_total", "armour_total", "improvised_total", "deaths_total", "docs_amos01_best", "docs_kello01b_best", "docs_prock03_best", "docs_spads02a_best", "docs_palace01_best", "docs_bateau01_best", "deaths_total_log", "credits", "done_plage01", "done_prock04b", "done_sanc03", "done_sanc01", "done_hual01b", "done_prock03"]},
+  "confirm_files": {
+    "hold": 15
+  },
+  "trail": {
+    "_how": "What the app notes every minute while the game runs.",
+    "every_seconds": 60,
+    "fields": [
+      "level",
+      "difficulty",
+      "deaths",
+      "unseen_stabs_total",
+      "medkits_total",
+      "doors_total",
+      "armour_total",
+      "improvised_total",
+      "deaths_total",
+      "docs_amos01_best",
+      "docs_kello01b_best",
+      "docs_prock03_best",
+      "docs_spads02a_best",
+      "docs_palace01_best",
+      "docs_bateau01_best",
+      "deaths_total_log",
+      "improvised_kinds",
+      "guns_used",
+      "credits",
+      "done_plage01",
+      "done_prock04b",
+      "done_sanc03",
+      "done_sanc01",
+      "done_hual01b",
+      "done_prock03",
+      "documents_distinct"
+    ],
+    "monotone": [
+      "unseen_stabs_total",
+      "medkits_total",
+      "doors_total",
+      "armour_total",
+      "improvised_total",
+      "deaths_total",
+      "docs_amos01_best",
+      "docs_kello01b_best",
+      "docs_prock03_best",
+      "docs_spads02a_best",
+      "docs_palace01_best",
+      "docs_bateau01_best",
+      "deaths_total_log",
+      "improvised_kinds",
+      "guns_used",
+      "credits",
+      "done_plage01",
+      "done_prock04b",
+      "done_sanc03",
+      "done_sanc01",
+      "done_hual01b",
+      "done_prock03"
+    ]
+  },
   "process": {
     "names": [
       "XIII.exe"
@@ -42,21 +99,13 @@
     }
   },
   "fields": {
-    "level": {
-      "src": "memory",
-      "xiii": {
-        "stat": "level"
-      },
-      "verified": false,
-      "label": "live: the map being played now (confirms what only the log records, like a goal within a level)"
-    },
     "difficulty": {
       "src": "memory",
       "xiii": {
         "stat": "difficulty"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: difficulty"
     },
     "deaths": {
@@ -65,7 +114,7 @@
         "stat": "deaths"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: deaths"
     },
     "untouched_levels": {
@@ -74,7 +123,7 @@
         "stat": "untouched_levels"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: untouched_levels"
     },
     "pacifist_levels": {
@@ -83,7 +132,7 @@
         "stat": "pacifist_levels"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: pacifist_levels"
     },
     "drowned": {
@@ -92,7 +141,7 @@
         "stat": "drowned"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: drowned"
     },
     "unseen_streak_max": {
@@ -101,7 +150,7 @@
         "stat": "unseen_streak_max"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: unseen_streak_max"
     },
     "headshots_level_max": {
@@ -110,7 +159,7 @@
         "stat": "headshots_level_max"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: headshots_level_max"
     },
     "fist_ko_streak_max": {
@@ -119,7 +168,7 @@
         "stat": "fist_ko_streak_max"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: fist_ko_streak_max"
     },
     "clean_kill_streak_max": {
@@ -128,7 +177,7 @@
         "stat": "clean_kill_streak_max"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: clean_kill_streak_max"
     },
     "cowboy_max": {
@@ -137,7 +186,7 @@
         "stat": "cowboy_max"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: cowboy_max"
     },
     "last_bullet_kills": {
@@ -146,7 +195,7 @@
         "stat": "last_bullet_kills"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: last_bullet_kills"
     },
     "sniper_streak_max": {
@@ -155,7 +204,7 @@
         "stat": "sniper_streak_max"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: sniper_streak_max"
     },
     "grenade_multi_max": {
@@ -173,7 +222,7 @@
         "stat": "rocket_multi_max"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: rocket_multi_max"
     },
     "full_armour": {
@@ -182,7 +231,7 @@
         "stat": "full_armour"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: full_armour"
     },
     "hook_chain_max": {
@@ -191,7 +240,7 @@
         "stat": "hook_chain_max"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: hook_chain_max"
     },
     "skills_learned": {
@@ -200,7 +249,7 @@
         "stat": "skills_learned"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: skills_learned"
     },
     "finish_him": {
@@ -209,7 +258,7 @@
         "stat": "finish_him"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: finish_him"
     },
     "last_word": {
@@ -218,7 +267,7 @@
         "stat": "last_word"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: last_word"
     },
     "unseen_levels": {
@@ -227,7 +276,7 @@
         "stat": "unseen_levels"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: unseen_levels"
     },
     "spring_break": {
@@ -236,7 +285,7 @@
         "stat": "spring_break"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: spring_break"
     },
     "punching_bag": {
@@ -245,7 +294,7 @@
         "stat": "punching_bag"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: punching_bag"
     },
     "clean_level_streak_max": {
@@ -299,7 +348,7 @@
         "stat": "hook_kills"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: hook_kills"
     },
     "zipline_kills": {
@@ -308,7 +357,7 @@
         "stat": "zipline_kills"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: zipline_kills"
     },
     "counter_sniper": {
@@ -326,7 +375,7 @@
         "stat": "mongoose_few_heals"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: mongoose_few_heals"
     },
     "crossbow_headshots": {
@@ -335,8 +384,98 @@
         "stat": "crossbow_headshots"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: crossbow_headshots"
+    },
+    "helicopter_down": {
+      "src": "memory",
+      "xiii": {
+        "stat": "helicopter_down"
+      },
+      "type": "u32",
+      "verified": true,
+      "label": "live: helicopter_down"
+    },
+    "ducks_shot": {
+      "src": "memory",
+      "xiii": {
+        "stat": "ducks_shot"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: ducks_shot"
+    },
+    "shark_close": {
+      "src": "memory",
+      "xiii": {
+        "stat": "shark_close"
+      },
+      "type": "u32",
+      "verified": true,
+      "label": "live: shark_close"
+    },
+    "arms_cache": {
+      "src": "memory",
+      "xiii": {
+        "stat": "arms_cache"
+      },
+      "type": "u32",
+      "verified": true,
+      "label": "live: arms_cache"
+    },
+    "cue_ball_kos": {
+      "src": "memory",
+      "xiii": {
+        "stat": "cue_ball_kos"
+      },
+      "type": "u32",
+      "verified": true,
+      "label": "live: cue_ball_kos"
+    },
+    "hostage_kills": {
+      "src": "memory",
+      "xiii": {
+        "stat": "hostage_kills"
+      },
+      "type": "u32",
+      "verified": true,
+      "label": "live: hostage_kills"
+    },
+    "improvised_kinds": {
+      "src": "memory",
+      "xiii": {
+        "stat": "improvised_kinds"
+      },
+      "type": "u32",
+      "verified": true,
+      "label": "live: improvised_kinds"
+    },
+    "guns_used": {
+      "src": "memory",
+      "xiii": {
+        "stat": "guns_used"
+      },
+      "type": "u32",
+      "verified": true,
+      "label": "live: guns_used"
+    },
+    "far_knife": {
+      "src": "memory",
+      "xiii": {
+        "stat": "far_knife"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: far_knife"
+    },
+    "no_heal_streak_max": {
+      "src": "memory",
+      "xiii": {
+        "stat": "no_heal_streak_max"
+      },
+      "type": "u32",
+      "verified": false,
+      "label": "live: no_heal_streak_max"
     },
     "unseen_stabs": {
       "src": "memory",
@@ -344,7 +483,7 @@
         "stat": "unseen_stabs"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: unseen_stabs"
     },
     "medkits_found": {
@@ -353,17 +492,17 @@
         "stat": "medkits_found"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: medkits_found"
     },
-    "lockpicks_used": {
+    "doors_unlocked": {
       "src": "memory",
       "xiii": {
-        "stat": "lockpicks_used"
+        "stat": "doors_unlocked"
       },
       "type": "u32",
-      "verified": false,
-      "label": "live: lockpicks_used"
+      "verified": true,
+      "label": "live: doors_unlocked"
     },
     "armour_found": {
       "src": "memory",
@@ -371,7 +510,7 @@
         "stat": "armour_found"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: armour_found"
     },
     "improvised_kos": {
@@ -380,31 +519,31 @@
         "stat": "improvised_kos"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: improvised_kos"
     },
     "unseen_stabs_total": {
       "src": "counter",
       "from": "unseen_stabs",
-      "verified": false,
+      "verified": true,
       "label": "unseen_stabs, all sessions"
     },
     "medkits_total": {
       "src": "counter",
       "from": "medkits_found",
-      "verified": false,
+      "verified": true,
       "label": "medkits_found, all sessions"
     },
-    "lockpicks_total": {
+    "doors_total": {
       "src": "counter",
-      "from": "lockpicks_used",
-      "verified": false,
-      "label": "lockpicks_used, all sessions"
+      "from": "doors_unlocked",
+      "verified": true,
+      "label": "doors_unlocked, all sessions"
     },
     "armour_total": {
       "src": "counter",
       "from": "armour_found",
-      "verified": false,
+      "verified": true,
       "label": "armour_found, all sessions"
     },
     "improvised_total": {
@@ -416,7 +555,7 @@
     "deaths_total": {
       "src": "counter",
       "from": "deaths",
-      "verified": false,
+      "verified": true,
       "label": "deaths, all sessions"
     },
     "docs_amos01": {
@@ -425,14 +564,14 @@
         "stat": "docs:amos01"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: documents picked up in amos01"
     },
     "docs_amos01_best": {
       "src": "counter",
       "from": "docs_amos01",
       "mode": "max",
-      "verified": false,
+      "verified": true,
       "label": "most documents ever picked up in amos01"
     },
     "docs_kello01b": {
@@ -441,14 +580,14 @@
         "stat": "docs:kello01b"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: documents picked up in kello01b"
     },
     "docs_kello01b_best": {
       "src": "counter",
       "from": "docs_kello01b",
       "mode": "max",
-      "verified": false,
+      "verified": true,
       "label": "most documents ever picked up in kello01b"
     },
     "docs_prock03": {
@@ -457,14 +596,14 @@
         "stat": "docs:prock03"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: documents picked up in prock03"
     },
     "docs_prock03_best": {
       "src": "counter",
       "from": "docs_prock03",
       "mode": "max",
-      "verified": false,
+      "verified": true,
       "label": "most documents ever picked up in prock03"
     },
     "docs_spads02a": {
@@ -473,14 +612,14 @@
         "stat": "docs:spads02a"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: documents picked up in spads02a"
     },
     "docs_spads02a_best": {
       "src": "counter",
       "from": "docs_spads02a",
       "mode": "max",
-      "verified": false,
+      "verified": true,
       "label": "most documents ever picked up in spads02a"
     },
     "docs_palace01": {
@@ -489,14 +628,14 @@
         "stat": "docs:palace01"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: documents picked up in palace01"
     },
     "docs_palace01_best": {
       "src": "counter",
       "from": "docs_palace01",
       "mode": "max",
-      "verified": false,
+      "verified": true,
       "label": "most documents ever picked up in palace01"
     },
     "docs_bateau01": {
@@ -505,14 +644,14 @@
         "stat": "docs:bateau01"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: documents picked up in bateau01"
     },
     "docs_bateau01_best": {
       "src": "counter",
       "from": "docs_bateau01",
       "mode": "max",
-      "verified": false,
+      "verified": true,
       "label": "most documents ever picked up in bateau01"
     },
     "documents_distinct": {
@@ -525,7 +664,7 @@
         "docs_palace01_best",
         "docs_bateau01_best"
       ],
-      "verified": false,
+      "verified": true,
       "label": "different documents found"
     },
     "deaths_total_log": {
@@ -542,7 +681,7 @@
         "stat": "credits"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: credits"
     },
     "credits_log": {
@@ -557,7 +696,7 @@
         "stat": "done:plage01"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: done:plage01"
     },
     "done_plage01_log": {
@@ -572,7 +711,7 @@
         "stat": "done:prock04b"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: done:prock04b"
     },
     "done_prock04b_log": {
@@ -587,7 +726,7 @@
         "stat": "done:sanc03"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: done:sanc03"
     },
     "secs_sanc03": {
@@ -596,20 +735,8 @@
         "stat": "secs:sanc03"
       },
       "type": "u32",
-      "verified": false,
-      "label": "live: secs:sanc03"
-    },
-    "done_sanc03_log": {
-      "src": "log",
-      "key": "done:sanc03",
       "verified": true,
-      "label": "done:sanc03 (log)"
-    },
-    "secs_sanc03_log": {
-      "src": "log",
-      "key": "secs:sanc03",
-      "verified": false,
-      "label": "secs:sanc03 (log)"
+      "label": "live: secs:sanc03"
     },
     "goal_sanc01_0_log": {
       "src": "log",
@@ -623,7 +750,7 @@
         "stat": "done:sanc01"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: done:sanc01"
     },
     "done_sanc01_log": {
@@ -644,7 +771,7 @@
         "stat": "done:hual01b"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: done:hual01b"
     },
     "done_hual01b_log": {
@@ -665,7 +792,7 @@
         "stat": "done:prock03"
       },
       "type": "u32",
-      "verified": false,
+      "verified": true,
       "label": "live: done:prock03"
     },
     "done_prock03_log": {
@@ -673,12 +800,34 @@
       "key": "done:prock03",
       "verified": true,
       "label": "done:prock03 (log)"
+    },
+    "secs_plage01": {
+      "src": "memory",
+      "xiii": {
+        "stat": "secs:plage01"
+      },
+      "type": "u32",
+      "verified": true,
+      "label": "live: secs:plage01"
+    },
+    "level": {
+      "src": "memory",
+      "xiii": {
+        "stat": "level"
+      },
+      "type": "u32",
+      "verified": true,
+      "label": "live: the map being played now (confirms what only the log records, like a goal within a level)"
     }
   },
   "achievements": [
     {
       "id": "that_was_easy",
-      "after": ["expert_pilot", "not_so_secret_now", "infiltration_completed"],
+      "after": [
+        "expert_pilot",
+        "not_so_secret_now",
+        "infiltration_completed"
+      ],
       "title": "That was easy!",
       "tier": "silver",
       "description": "Finish the campaign on any difficulty.",
@@ -742,7 +891,9 @@
         "difficulty"
       ],
       "icon": "icons/xiii/made_it.png",
-      "tags": []
+      "tags": [
+        "difficulty"
+      ]
     },
     {
       "id": "authentic_xiii_agent",
@@ -779,7 +930,9 @@
         "difficulty"
       ],
       "icon": "icons/xiii/authentic_xiii_agent.png",
-      "tags": []
+      "tags": [
+        "difficulty"
+      ]
     },
     {
       "id": "untouchable",
@@ -796,13 +949,16 @@
         "untouched_levels"
       ],
       "icon": "icons/xiii/untouchable.png",
-      "tags": []
+      "tags": [
+        "skill",
+        "no_hit"
+      ]
     },
     {
       "id": "pacifist",
       "title": "Pacifist",
       "tier": "silver",
-      "description": "Finish a level without killing anyone.",
+      "description": "Finish a level without killing anyone (knocking them out is fine).",
       "origin": "XIII (2020) remake",
       "condition": {
         "field": "pacifist_levels",
@@ -813,7 +969,9 @@
         "pacifist_levels"
       ],
       "icon": "icons/xiii/pacifist.png",
-      "tags": []
+      "tags": [
+        "restriction"
+      ]
     },
     {
       "id": "get_good",
@@ -840,7 +998,9 @@
         "deaths_total_log"
       ],
       "icon": "icons/xiii/get_good.png",
-      "tags": []
+      "tags": [
+        "secret"
+      ]
     },
     {
       "id": "davy_jones_locker",
@@ -857,7 +1017,9 @@
         "drowned"
       ],
       "icon": "icons/xiii/davy_jones_locker.png",
-      "tags": []
+      "tags": [
+        "secret"
+      ]
     },
     {
       "id": "stealth_master",
@@ -874,7 +1036,9 @@
         "unseen_streak_max"
       ],
       "icon": "icons/xiii/stealth_master.png",
-      "tags": []
+      "tags": [
+        "skill"
+      ]
     },
     {
       "id": "headhunter",
@@ -891,7 +1055,9 @@
         "headshots_level_max"
       ],
       "icon": "icons/xiii/headhunter.png",
-      "tags": []
+      "tags": [
+        "skill"
+      ]
     },
     {
       "id": "tough_guy",
@@ -908,7 +1074,9 @@
         "fist_ko_streak_max"
       ],
       "icon": "icons/xiii/tough_guy.png",
-      "tags": []
+      "tags": [
+        "restriction"
+      ]
     },
     {
       "id": "join_the_creed",
@@ -925,13 +1093,16 @@
         "unseen_stabs_total"
       ],
       "icon": "icons/xiii/join_the_creed.png",
-      "tags": []
+      "tags": [
+        "skill",
+        "grind"
+      ]
     },
     {
       "id": "invincible",
       "title": "Invincible",
       "tier": "silver",
-      "description": "Eliminate 10 enemies without taking damage.",
+      "description": "Eliminate 10 enemies in a row without taking damage.",
       "origin": "XIII (2020) remake",
       "condition": {
         "field": "clean_kill_streak_max",
@@ -942,7 +1113,9 @@
         "clean_kill_streak_max"
       ],
       "icon": "icons/xiii/invincible.png",
-      "tags": []
+      "tags": [
+        "no_hit"
+      ]
     },
     {
       "id": "medic",
@@ -959,7 +1132,9 @@
         "medkits_total"
       ],
       "icon": "icons/xiii/medic.png",
-      "tags": []
+      "tags": [
+        "collectible"
+      ]
     },
     {
       "id": "authentic_cowboy",
@@ -976,7 +1151,9 @@
         "cowboy_max"
       ],
       "icon": "icons/xiii/authentic_cowboy.png",
-      "tags": []
+      "tags": [
+        "skill"
+      ]
     },
     {
       "id": "do_you_feel_lucky",
@@ -993,7 +1170,9 @@
         "last_bullet_kills"
       ],
       "icon": "icons/xiii/do_you_feel_lucky.png",
-      "tags": []
+      "tags": [
+        "skill"
+      ]
     },
     {
       "id": "sniper_expert",
@@ -1010,7 +1189,9 @@
         "sniper_streak_max"
       ],
       "icon": "icons/xiii/sniper_expert.png",
-      "tags": []
+      "tags": [
+        "skill"
+      ]
     },
     {
       "id": "boom_all_dead",
@@ -1027,24 +1208,28 @@
         "grenade_multi_max"
       ],
       "icon": "icons/xiii/boom_all_dead.png",
-      "tags": []
+      "tags": [
+        "skill"
+      ]
     },
     {
       "id": "open_sesame",
       "title": "Open sesame",
       "tier": "silver",
-      "description": "Unlock 15 doors.",
+      "description": "Unlock 15 doors, with a lockpick or their key.",
       "origin": "XIII (2020) remake",
       "condition": {
-        "field": "lockpicks_total",
+        "field": "doors_total",
         "op": ">=",
         "value": 15
       },
       "needs": [
-        "lockpicks_total"
+        "doors_total"
       ],
       "icon": "icons/xiii/open_sesame.png",
-      "tags": []
+      "tags": [
+        "grind"
+      ]
     },
     {
       "id": "monster_kill",
@@ -1061,7 +1246,9 @@
         "rocket_multi_max"
       ],
       "icon": "icons/xiii/monster_kill.png",
-      "tags": []
+      "tags": [
+        "skill"
+      ]
     },
     {
       "id": "hard_to_kill",
@@ -1078,7 +1265,9 @@
         "armour_total"
       ],
       "icon": "icons/xiii/hard_to_kill.png",
-      "tags": []
+      "tags": [
+        "collectible"
+      ]
     },
     {
       "id": "i_am_a_tank_now",
@@ -1095,7 +1284,9 @@
         "full_armour"
       ],
       "icon": "icons/xiii/i_am_a_tank_now.png",
-      "tags": []
+      "tags": [
+        "collectible"
+      ]
     },
     {
       "id": "friendly_neighbourhood",
@@ -1112,7 +1303,9 @@
         "hook_chain_max"
       ],
       "icon": "icons/xiii/friendly_neighbourhood.png",
-      "tags": []
+      "tags": [
+        "skill"
+      ]
     },
     {
       "id": "bar_fighter",
@@ -1129,7 +1322,9 @@
         "improvised_total"
       ],
       "icon": "icons/xiii/bar_fighter.png",
-      "tags": []
+      "tags": [
+        "grind"
+      ]
     },
     {
       "id": "pass_out",
@@ -1164,7 +1359,9 @@
     },
     {
       "id": "expert_pilot",
-      "after": ["pass_out"],
+      "after": [
+        "pass_out"
+      ],
       "title": "Expert Pilot",
       "tier": "silver",
       "description": "Escape the canyons on a jet.",
@@ -1200,49 +1397,33 @@
       "description": "Complete the Sanctuary cliff section in under 3 minutes.",
       "origin": "XIII (2020) remake",
       "condition": {
-        "any": [
+        "all": [
           {
-            "all": [
-              {
-                "field": "done_sanc03",
-                "op": "==",
-                "value": 1
-              },
-              {
-                "field": "secs_sanc03",
-                "op": "<",
-                "value": 180
-              }
-            ]
+            "field": "done_sanc03",
+            "op": "==",
+            "value": 1
           },
           {
-            "all": [
-              {
-                "field": "done_sanc03_log",
-                "op": "==",
-                "value": 1
-              },
-              {
-                "field": "secs_sanc03_log",
-                "op": "<",
-                "value": 180
-              }
-            ]
+            "field": "secs_sanc03",
+            "op": "<",
+            "value": 180
           }
         ]
       },
       "needs": [
         "done_sanc03",
-        "done_sanc03_log",
-        "secs_sanc03",
-        "secs_sanc03_log"
+        "secs_sanc03"
       ],
       "icon": "icons/xiii/get_to_the_choppa.png",
-      "tags": []
+      "tags": [
+        "speedrun"
+      ]
     },
     {
       "id": "not_so_secret_now",
-      "after": ["pass_out"],
+      "after": [
+        "pass_out"
+      ],
       "title": "Not so secret now",
       "tier": "silver",
       "description": "Find the secret entrance to the Sanctuary.",
@@ -1280,11 +1461,18 @@
         "story"
       ],
       "type": "progression",
-      "confirm_where": {"field": "level", "in": ["sanc01"]}
+      "confirm_where": {
+        "field": "level",
+        "in": [
+          "sanc01"
+        ]
+      }
     },
     {
       "id": "infiltration_completed",
-      "after": ["pass_out"],
+      "after": [
+        "pass_out"
+      ],
       "title": "Infiltration Completed",
       "tier": "silver",
       "description": "Find a way into Emerald Base.",
@@ -1322,7 +1510,12 @@
         "story"
       ],
       "type": "progression",
-      "confirm_where": {"field": "level", "in": ["hual01b"]}
+      "confirm_where": {
+        "field": "level",
+        "in": [
+          "hual01b"
+        ]
+      }
     },
     {
       "id": "yet_another_mystery",
@@ -1339,7 +1532,10 @@
         "documents_distinct"
       ],
       "icon": "icons/xiii/yet_another_mystery.png",
-      "tags": []
+      "tags": [
+        "collectible",
+        "missable"
+      ]
     },
     {
       "id": "amateur_investigator",
@@ -1356,7 +1552,10 @@
         "documents_distinct"
       ],
       "icon": "icons/xiii/amateur_investigator.png",
-      "tags": []
+      "tags": [
+        "collectible",
+        "missable"
+      ]
     },
     {
       "id": "private_eye",
@@ -1373,7 +1572,10 @@
         "documents_distinct"
       ],
       "icon": "icons/xiii/private_eye.png",
-      "tags": []
+      "tags": [
+        "collectible",
+        "missable"
+      ]
     },
     {
       "id": "i_know_too_much",
@@ -1390,7 +1592,10 @@
         "documents_distinct"
       ],
       "icon": "icons/xiii/i_know_too_much.png",
-      "tags": []
+      "tags": [
+        "collectible",
+        "missable"
+      ]
     },
     {
       "id": "now_i_understand",
@@ -1417,7 +1622,10 @@
         "skills_learned"
       ],
       "icon": "icons/xiii/now_i_understand.png",
-      "tags": []
+      "tags": [
+        "collectible",
+        "missable"
+      ]
     },
     {
       "id": "spring_break",
@@ -1434,7 +1642,10 @@
         "spring_break"
       ],
       "icon": "icons/xiii/spring_break.png",
-      "tags": []
+      "tags": [
+        "secret",
+        "missable"
+      ]
     },
     {
       "id": "sting_like_a_bee",
@@ -1451,7 +1662,10 @@
         "punching_bag"
       ],
       "icon": "icons/xiii/sting_like_a_bee.png",
-      "tags": []
+      "tags": [
+        "secret",
+        "missable"
+      ]
     },
     {
       "id": "finish_him",
@@ -1468,7 +1682,9 @@
         "finish_him"
       ],
       "icon": "icons/xiii/finish_him.png",
-      "tags": []
+      "tags": [
+        "skill"
+      ]
     },
     {
       "id": "last_word",
@@ -1485,7 +1701,9 @@
         "last_word"
       ],
       "icon": "icons/xiii/last_word.png",
-      "tags": []
+      "tags": [
+        "skill"
+      ]
     },
     {
       "id": "total_recall",
@@ -1502,7 +1720,10 @@
         "skills_learned"
       ],
       "icon": "icons/xiii/total_recall.png",
-      "tags": []
+      "tags": [
+        "collectible",
+        "missable"
+      ]
     },
     {
       "id": "hostage_situation",
@@ -1539,8 +1760,15 @@
         "goal_prock03_1_log"
       ],
       "icon": "icons/xiii/hostage_situation.png",
-      "tags": [],
-      "confirm_where": {"field": "level", "in": ["prock03"]}
+      "tags": [
+        "story"
+      ],
+      "confirm_where": {
+        "field": "level",
+        "in": [
+          "prock03"
+        ]
+      }
     },
     {
       "id": "ghost",
@@ -1557,7 +1785,148 @@
         "unseen_levels"
       ],
       "icon": "icons/xiii/ghost.png",
-      "tags": []
+      "tags": [
+        "skill",
+        "restriction"
+      ]
+    },
+    {
+      "id": "off_season",
+      "title": "Off-Season",
+      "tier": "gold",
+      "description": "Shoot down the gunship that chases you along Brighton Beach.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "helicopter_down",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "helicopter_down"
+      ],
+      "icon": "icons/xiii/off_season.png",
+      "tags": [
+        "skill",
+        "missable"
+      ]
+    },
+    {
+      "id": "duck_season",
+      "title": "Duck Season",
+      "tier": "silver",
+      "description": "Bring down a duck at Kellownee Lake.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "ducks_shot",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "ducks_shot"
+      ],
+      "icon": "icons/xiii/duck_season.png",
+      "tags": [
+        "secret",
+        "missable"
+      ]
+    },
+    {
+      "id": "do_not_feed",
+      "title": "Do Not Feed",
+      "tier": "silver",
+      "description": "Swim right up to one of the sharks off the SPADS island.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "shark_close",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "shark_close"
+      ],
+      "icon": "icons/xiii/do_not_feed.png",
+      "tags": [
+        "secret",
+        "missable"
+      ]
+    },
+    {
+      "id": "combination_shot",
+      "title": "Combination Shot",
+      "tier": "silver",
+      "description": "Knock someone out with a billiard ball at the Bristol Suites.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "cue_ball_kos",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "cue_ball_kos"
+      ],
+      "icon": "icons/xiii/combination_shot.png",
+      "tags": [
+        "secret",
+        "missable"
+      ]
+    },
+    {
+      "id": "human_shield",
+      "title": "Human Shield",
+      "tier": "silver",
+      "description": "Kill an enemy while holding someone hostage.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "hostage_kills",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "hostage_kills"
+      ],
+      "icon": "icons/xiii/human_shield.png",
+      "tags": [
+        "skill"
+      ]
+    },
+    {
+      "id": "top_shelf",
+      "title": "Top Shelf",
+      "tier": "gold",
+      "description": "Swing up to the weapons hidden on top of the containers in the submarine pen.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "arms_cache",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "arms_cache"
+      ],
+      "icon": "icons/xiii/top_shelf.png",
+      "tags": [
+        "secret",
+        "missable"
+      ]
+    },
+    {
+      "id": "whatevers_handy",
+      "title": "Whatever's Handy",
+      "tier": "gold",
+      "description": "Take people down with 5 different kinds of objects: chairs, bottles, brooms, bricks...",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "improvised_kinds",
+        "op": ">=",
+        "value": 5
+      },
+      "needs": [
+        "improvised_kinds"
+      ],
+      "icon": "icons/xiii/whatevers_handy.png",
+      "tags": [
+        "collectible"
+      ]
     },
     {
       "id": "iron_will",
@@ -1576,7 +1945,7 @@
       "icon": "icons/xiii/iron_will.png",
       "tags": [
         "difficulty",
-        "skill"
+        "no_hit"
       ],
       "group": "challenges"
     },
@@ -1597,7 +1966,7 @@
       "icon": "icons/xiii/uninvited_guest.png",
       "tags": [
         "difficulty",
-        "skill"
+        "restriction"
       ],
       "group": "challenges"
     },
@@ -1618,7 +1987,7 @@
       "icon": "icons/xiii/unarmed_and_dangerous.png",
       "tags": [
         "difficulty",
-        "skill"
+        "restriction"
       ],
       "group": "challenges"
     },
@@ -1638,8 +2007,8 @@
       ],
       "icon": "icons/xiii/mongoose_hunt.png",
       "tags": [
-        "difficulty",
-        "skill"
+        "skill",
+        "restriction"
       ],
       "group": "challenges"
     },
@@ -1660,7 +2029,7 @@
       "icon": "icons/xiii/by_a_thread.png",
       "tags": [
         "difficulty",
-        "skill"
+        "luck"
       ],
       "group": "challenges"
     },
@@ -1681,7 +2050,7 @@
       "icon": "icons/xiii/silent_camp.png",
       "tags": [
         "difficulty",
-        "skill"
+        "restriction"
       ],
       "group": "challenges"
     },
@@ -1701,7 +2070,6 @@
       ],
       "icon": "icons/xiii/tarzan.png",
       "tags": [
-        "difficulty",
         "skill"
       ],
       "group": "challenges"
@@ -1722,7 +2090,6 @@
       ],
       "icon": "icons/xiii/death_from_above.png",
       "tags": [
-        "difficulty",
         "skill"
       ],
       "group": "challenges"
@@ -1743,8 +2110,8 @@
       ],
       "icon": "icons/xiii/robin_hood.png",
       "tags": [
-        "difficulty",
-        "skill"
+        "skill",
+        "grind"
       ],
       "group": "challenges"
     },
@@ -1764,8 +2131,98 @@
       ],
       "icon": "icons/xiii/counter_sniper.png",
       "tags": [
-        "difficulty",
         "skill"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "full_arsenal",
+      "title": "Full Arsenal",
+      "tier": "diamond",
+      "description": "Kill someone with each of the game's 15 weapons, from the throwing knife to the bazooka.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "guns_used",
+        "op": ">=",
+        "value": 15
+      },
+      "needs": [
+        "guns_used"
+      ],
+      "icon": "icons/xiii/full_arsenal.png",
+      "tags": [
+        "collectible"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "cold_turkey",
+      "title": "Cold Turkey",
+      "tier": "gold",
+      "description": "Finish 3 levels in a row on Realistic or XXX without healing, taking down at least 3 enemies in each.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "no_heal_streak_max",
+        "op": ">=",
+        "value": 3
+      },
+      "needs": [
+        "no_heal_streak_max"
+      ],
+      "icon": "icons/xiii/cold_turkey.png",
+      "tags": [
+        "difficulty",
+        "restriction"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "circus_act",
+      "title": "Circus Act",
+      "tier": "gold",
+      "description": "Kill an enemy with a throwing knife from 15 metres away.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "far_knife",
+        "op": ">=",
+        "value": 15
+      },
+      "needs": [
+        "far_knife"
+      ],
+      "icon": "icons/xiii/circus_act.png",
+      "tags": [
+        "skill"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "getaway_driver",
+      "title": "Getaway Driver",
+      "tier": "gold",
+      "description": "Drive away from Brighton Beach within 5 minutes of waking up.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "all": [
+          {
+            "field": "done_plage01",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "field": "secs_plage01",
+            "op": "<",
+            "value": 300
+          }
+        ]
+      },
+      "needs": [
+        "done_plage01",
+        "secs_plage01"
+      ],
+      "icon": "icons/xiii/getaway_driver.png",
+      "tags": [
+        "speedrun"
       ],
       "group": "challenges"
     }
