@@ -120,6 +120,12 @@ ACHS = [
      on("arms_cache"), OURS),
     ("whatevers_handy", "Whatever's Handy", "Take people down with 5 different kinds of objects: chairs, bottles, brooms, "
      "bricks...", "gold", None, f("improvised_kinds", ">=", 5), OURS),
+    ("heads_up", "Heads Up", "Knock someone out by landing on his head.", "silver", None, on("jump_kos"), OURS),
+    ("movie_night", "Movie Night", "Turn on the projector at FBI headquarters.", "silver", None, on("fbi_projector"), OURS),
+    ("tech_support", "Tech Support", "Use all 4 computers, the telex and the projector at FBI headquarters.", "gold", None,
+     f("fbi_gadgets", ">=", 6), OURS),
+    ("let_off_some_steam", "Let Off Some Steam", "Daze the Mongoose with the missiles' steam 3 times in one fight.", "gold",
+     None, f("mongoose_dazed_max", ">=", 3), OURS),
 ]
 
 # Challenges (their own set: points, but not part of the Master): XIII's own moments and gadgets.
@@ -137,6 +143,8 @@ CHALLENGES = [
     ("mongoose_hunt", "Five Pills and a Prayer",
      "Beat the Mongoose healing at most 5 times (counted from your last death or load).", "diamond",
      on("mongoose_few_heals")),
+    ("keep_your_cool", "Keep Your Cool", "Beat the Mongoose without getting caught in the missiles' steam yourself (counted "
+     "from your last death or load).", "gold", on("mongoose_no_steam")),
     ("by_a_thread", "By a Thread", "Finish a level on Realistic or XXX with 5 health or less.", "gold", on("by_a_thread")),
     ("silent_camp", "Beige Tent", "Clear the SPADS around the beige tent on Realistic or XXX without the camp ever "
      "spotting you.", "gold", on("silent_camp")),
@@ -169,6 +177,8 @@ TAGS = {
     "last_word": ["skill"], "total_recall": ["collectible", "missable"], "hostage_situation": ["story"],
     "ghost": ["skill", "restriction"], "off_season": ["skill", "missable"], "duck_season": ["secret", "missable"],
     "do_not_feed": ["secret", "missable"], "combination_shot": ["secret", "missable"], "human_shield": ["skill"],
+    "heads_up": ["secret", "skill"], "movie_night": ["secret", "missable"], "tech_support": ["secret", "missable"],
+    "let_off_some_steam": ["secret", "skill"], "keep_your_cool": ["skill", "no_hit"],
     "top_shelf": ["secret", "missable"], "whatevers_handy": ["collectible"],
     "iron_will": ["difficulty", "no_hit"], "uninvited_guest": ["difficulty", "restriction"],
     "unarmed_and_dangerous": ["difficulty", "restriction"], "mongoose_hunt": ["skill", "restriction"],
@@ -192,7 +202,7 @@ LIVE = ["difficulty", "deaths", "untouched_levels", "pacifist_levels", "drowned"
         "clean_level_streak_max", "by_a_thread", "uninvited_guest", "unarmed_asylum", "silent_camp", "hook_kills",
         "zipline_kills", "counter_sniper", "mongoose_few_heals", "crossbow_headshots", "helicopter_down", "ducks_shot",
         "shark_close", "arms_cache", "cue_ball_kos", "hostage_kills", "improvised_kinds", "guns_used", "far_knife",
-        "no_heal_streak_max"]
+        "no_heal_streak_max", "jump_kos", "fbi_projector", "fbi_gadgets", "mongoose_dazed_max", "mongoose_no_steam"]
 TOTALS = {"unseen_stabs_total": "unseen_stabs", "medkits_total": "medkits_found", "doors_total": "doors_unlocked",
           "armour_total": "armour_found", "improvised_total": "improvised_kos"}
 
