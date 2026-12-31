@@ -130,6 +130,7 @@ SKILLS = ("breathskill", "sniperskill", "stunningskill", "sixsenseskill", "dualw
 MELEE = {"DTFisted", "DTStunned", "DTSureStunned", "DTH2HBlade", "DTCouDCross"}
 FULL_CYLINDER = 6
 REVOLVER_DAMAGE = 60     # a round takes 100 off a man, less from an arm or a leg
+HIT_SHOWS = 0.1          # (the next round leaves 0.15 s after it)
 LANDED = 0.3             # by then the last shot has hit someone or missed
 CREDITS = "mapcredits"
 MENU = "mapmenu"
@@ -406,8 +407,10 @@ class Engine:
                 self._challenges(self.run)
             else:
                 self._clean_levels = self._no_heals = 0      # who knows what happened before the checkpoint
-        if level in NOT_LEVELS and prev and prev not in NOT_LEVELS:
-            self._clean_levels = self._no_heals = 0  # back to the menu: the run of levels is over
+            if prev == MONGOOSE and self.run["attempt_heals"] <= MONGOOSE_HEALS:
+                self.stats["mongoose_few_heals"] = 1         # any difficulty, and from a checkpoint too: one attempt
+        if prev in LEVELS and (not finished or level in NOT_LEVELS):
+            self._clean_levels = self._no_heals = 0  # left unfinished, or back to the menu: the run of levels is over
         if level == FIRST_LEVEL and (prev is None or prev in NOT_LEVELS):
             self._new_playthrough()                  # a new game from the menu
         self._reset_run(level)
@@ -431,21 +434,18 @@ class Engine:
         self._max("no_heal_streak_max", self._no_heals)
         if realistic and run["level"] == SPADS_CAMP and not run["spotted"] and run["downs"] >= 1:
             self.stats["silent_camp"] = 1
-        if run["level"] == MONGOOSE and run["attempt_heals"] <= MONGOOSE_HEALS:     # any difficulty
-            self.stats["mongoose_few_heals"] = 1
 
     # -- the level's start and its clock -----------------------------------------------------------
     def _level_info(self, heads, level):
         """Where this level begins (its PlayerStart) and the object that keeps its clock."""
-        if level in NOT_LEVELS or not {"location", "clock"} <= self.off.keys():
-            self._start = self._clock_of = None
-            return
         cls_at, self._start, self._clock_of = self.objs.layout["obj_class"], None, None
+        if level in NOT_LEVELS:
+            return
         for a, h in heads.items():
             kind = self.class_name.get(int.from_bytes(h[cls_at:cls_at + 4], "little"), "")
-            if kind == "PlayerStart" and self._top(a) == level:
+            if kind == "PlayerStart" and "location" in self.off and self._top(a) == level:
                 self._start = self._at(a)
-            elif kind == "LevelInfo" and self._top(a) == level:
+            elif kind == "LevelInfo" and "clock" in self.off and self._top(a) == level:
                 self._clock_of = a
 
     def _new_life(self, player):
@@ -616,7 +616,8 @@ class Engine:
                 self._docs_attempt = 0
         if not player:
             return
-        self._alive = player                     # the body XIII was last alive in
+        if self._top(player) == self.run["level"]:
+            self._alive = player                 # the body XIII was last alive in (not one left over from another map)
         if self._clock_of:
             t = struct.unpack("<f", self.proc.read(self._clock_of + self.off["clock"], 4))[0]
             if t >= self.run["clock"]:                   # less: the next level's, before its scan
@@ -782,15 +783,17 @@ class Engine:
             alt = bool(ctrl) and self.proc.read(ctrl + self.off["alt_fire"], 1)[0] != 0
         self._fanning = alt and (left > 0 or self._burst is not None)
         if self._burst is None and shots and before >= FULL_CYLINDER and alt:
-            self._burst = [0, 0, True, now, 0]
+            self._burst = [0, 0, True, now, []]
         if self._burst is None:
             return
-        run = self._burst        # [shots, hits, all with the alternate fire, when the last one left, shots not seen to hit yet]
+        run = self._burst        # [shots, hits, all with the alternate fire, when the last one left, not landed yet]
         run[0] += shots
-        # A hit can show a look after its shot, and two shots into the same man can come in one look: then what they
-        # took off him tells, for the rounds that left just now.
-        run[1] += max(hits, min(hurt // REVOLVER_DAMAGE, shots + run[4]))
-        run[4] = 0 if hits else shots
+        run[4] += [now] * shots
+        # A hit can show a little after its shot, and two shots into the same man can come in one look: then what they
+        # took off him tells how many. A shot that a look HIT_SHOWS later still hasn't landed is a miss.
+        landed = min(max(hits, hurt // REVOLVER_DAMAGE), len(run[4]))
+        run[1] += landed
+        run[4] = [t for t in run[4][:len(run[4]) - landed] if now - t < HIT_SHOWS]
         if shots:
             run[3] = now
             run[2] = run[2] and alt

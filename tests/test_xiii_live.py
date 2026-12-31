@@ -752,35 +752,72 @@ class Live(unittest.TestCase):
         self.e._enter("plage00", self.t)
         self.assertEqual(self.stat("crossbow_headshots"), 0)
 
-    def fan(self, misses=0, together=False):
-        """The whole cylinder with the alternate fire; each hit shows a look after its shot."""
+    def fan(self, *looks):
+        """The whole cylinder with the alternate fire, a round every 0.15 s. Each look: (rounds gone, damage seen,
+        seconds since the look before)."""
+        hp = self.g.soldiers[0] + 0x2b4
+        self.g.w(hp, "<i", 5000)
         self.g.w(self.g.wep + 0x300, "<B", 6)
         self.g.w(self.g.pc + 0x213, "<B", 1)                        # alt fire held
         self.step(0.02)
-        hp = self.g.soldiers[0] + 0x2b4
-        self.g.w(hp, "<i", 5000)
-        self.step(0.02)
-        for shot in range(4 if together else 6):
-            self.g.w(self.g.wep + 0x300, "<B", 5 - shot)            # one round leaves the cylinder
-            self.step(0.02)
-            if shot >= misses:
-                self.g.w(hp, "<i", struct.unpack("<i", self.g.read(hp, 4))[0] - 100)      # ... and hits someone
-            self.step(0.02)
-        if together:
-            self.g.w(self.g.wep + 0x300, "<B", 0)
-            self.g.w(hp, "<i", struct.unpack("<i", self.g.read(hp, 4))[0] - 200)
-            self.step(0.02)
+        left = 6
+        for rounds, damage, wait in looks:
+            left -= rounds
+            self.g.w(self.g.wep + 0x300, "<B", left)
+            self.g.w(hp, "<i", struct.unpack("<i", self.g.read(hp, 4))[0] - damage)
+            self.step(wait)
         self.step(0.5)
+        return self.stat("last_word")
 
     def test_last_word(self):
         self.step(2)
         self.step(5)
-        self.fan(misses=1)
-        self.assertEqual(self.stat("last_word"), 0)
-        self.fan(misses=1, together=True)                               # two hits at once don't make up for a miss
-        self.assertEqual(self.stat("last_word"), 0)
-        self.fan()
-        self.assertEqual(self.stat("last_word"), 1)
+        late, miss = [(1, 0, .13), (0, 100, .02)], [(1, 0, .02), (0, 0, .13)]      # its hit shows a look later, or never
+        self.assertEqual(self.fan(*miss, *late * 5), 0)
+        self.assertEqual(self.fan(*miss, *late * 3, (2, 200, .15)), 0)             # two at once don't make up for a miss
+        self.assertEqual(self.fan(*late * 5, *miss), 0)
+        self.assertEqual(self.fan(*late * 6), 1)
+
+    def test_last_word_with_hits_seen_together(self):
+        self.step(2)
+        self.step(5)
+        # An empty look between a shot and its hit, which then comes together with the next one's.
+        self.assertEqual(self.fan(*[(1, 100, .15)] * 3, (1, 0, .02), (0, 0, .02), (1, 200, .12), (1, 100, .15)), 1)
+
+    def test_leaving_a_level_unfinished_breaks_a_streak(self):
+        self.step(2)
+        self.step(5)
+        self.finish_level("Banque01")
+        self.assertEqual(self.e._clean_levels, 1)
+        self.step(5)
+        self.finish_level("PRock01a")                                  # another save, loaded in the middle of the bank
+        self.assertEqual((self.e._clean_levels, self.e._no_heals), (0, 0))
+
+    def test_a_checkpoint_is_one_without_the_clock_too(self):
+        self.e.off.pop("clock")
+        self.g.w(self.g.player + 0xb0, "<3f", 5000.0, 0.0, 0.0)
+        self.step(2)
+        self.step(5)
+        self.finish_level("Banque01")
+        self.assertEqual([self.stat(k) for k in ("untouched_levels", "pacifist_levels", "unseen_levels")], [0, 0, 0])
+
+    def test_five_pills_from_a_checkpoint(self):
+        self.finish_level("SSH102b")
+        self.g.w(self.g.player + 0xb0, "<3f", 5000.0, 0.0, 0.0)
+        self.e._player, self.e.run["whole"] = None, None
+        self.step(5)
+        self.assertIs(self.e.run["whole"], False)
+        self.finish_level("Bateau01")
+        self.assertEqual(self.stat("mongoose_few_heals"), 1)
+
+    def test_a_player_left_over_from_another_map(self):
+        self.step(2)
+        mine = self.e._alive
+        self.assertEqual(mine, self.g.player)
+        top = self.e._top
+        self.e._top = lambda a: "banque01" if a == self.g.soldiers[0] else top(a)
+        self.e._look_at_player(self.g.soldiers[0], self.t)             # alive, but somewhere else
+        self.assertEqual(self.e._alive, mine)
 
 if __name__ == "__main__":
     unittest.main()
