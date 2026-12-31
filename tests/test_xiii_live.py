@@ -920,7 +920,7 @@ class Live(unittest.TestCase):
     def test_the_next_levels_body_comes_before_the_level(self):
         self.finish_level("SSH102b")
         self.step(5)
-        self.mongoose("STA_Phase01_A_HideOut")
+        self.mongoose("STA_Phase01_A_HideOut", "STA_Phase01_C_VaporTrouble")
         self.e.run["attempt_heals"] = 9
         top = self.e._top
         self.e._top = lambda a: "bateau01" if a == self.g.player else top(a)
@@ -928,6 +928,7 @@ class Live(unittest.TestCase):
         self.e._look_at_player(self.g.player, self.t)
         self.e._top = top
         self.assertEqual((self.e.run["fight"], self.e.run["attempt_heals"]), (True, 9))
+        self.assertTrue(self.e._dazed)                                 # the same puff of steam isn't a second one
         self.finish_level("Bateau01")
         self.assertEqual((self.stat("mongoose_no_steam"), self.stat("mongoose_few_heals")), (1, 0))
 

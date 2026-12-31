@@ -673,7 +673,8 @@ class Engine:
                 self._new_life(player)
                 if self._top(player) == self.run["level"]:       # (not the next level's body, seen before the level is)
                     self.run.update(attempt_heals=0, fight=False, dazed=0, steamed=False)    # a new attempt: from here again
-                self._path, self._dazed = [], False
+                    self._dazed = False
+                self._path = []
                 self._docs_attempt = 0
         if not player:
             return
