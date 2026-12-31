@@ -18,7 +18,10 @@ PROPS = [("Pawn", "Health", "IntProperty", 0x2b4), ("Pawn", "PawnKiller", "Objec
          ("XIIIPlayerController", "bHooked", "BoolProperty", 0x220),
          ("Hook", "HookPoint", "StructProperty", 0xe0), ("Actor", "Physics", "ByteProperty", 0x38),
          ("Weapon", "AmmoType", "ObjectProperty", 0x310), ("Ammunition", "AmmoAmount", "IntProperty", 0x40),
-         ("Actor", "Location", "StructProperty", 0xb0), ("LevelInfo", "TimeSeconds", "FloatProperty", 0x1f8)]
+         ("Actor", "Location", "StructProperty", 0xb0), ("LevelInfo", "TimeSeconds", "FloatProperty", 0x1f8),
+         ("Pawn", "SpeedFactorLimit", "FloatProperty", 0x2f0), ("Mover", "KeyNum", "ByteProperty", 0x1e0)]
+MACHINES = ["XIIIMover8", "XIIIMover11", "XIIIMoverVarTime1", "XIIIMoverVarTime2", "XIIIMoverVarTime3", "XIIIMoverVarTime5",
+            "XIIIMover3"]                                               # (the last one is a drawer)
 SKILLS = ["BreathSkill", "SniperSkill", "StunningSkill", "SixSenseSkill", "DualWeaponSkill", "FirstAidSkill",
           "SilentWalkSkill", "PickLockSkill"]
 SUPER = {"Actor": "Object", "Pawn": "Actor", "XIIIPawn": "Pawn", "XIIIPlayerPawn": "XIIIPawn", "BaseSoldier": "Pawn",
@@ -31,7 +34,11 @@ SUPER = {"Actor": "Object", "Pawn": "Actor", "XIIIPawn": "Pawn", "XIIIPlayerPawn
          "PlayerStart": "Actor", "Porte": "Mover", "SMActorRotating": "Actor", "HelicoDeco": "Actor", "Colvert": "Pawn", "Shark": "Pawn",
          "DTH2HBlade": "DamageType", "DTHeadShot": "DamageType", "DTSureStunned": "DamageType", "DecoBottle": "Weapon",
          "DecoWBall": "Weapon", "FusilSnipe": "Weapon", "LevelInfo": "Info", "Suicided": "DamageType", "fell": "DamageType",
+         "XIIIMover": "Mover", "XIIIMoverVarTime": "XIIIMover", "MangousteSSH1Controller": "IAController",
          "Prock01a": "Object", "Sanc02a": "Object", "Ammunition": "Inventory", **{k: "Inventory" for k in SKILLS}}
+
+
+MIND = ["STA_init", "STA_Phase01_A_HideOut", "STA_Phase01_C_VaporTrouble", "STA_Phase02_E_Vapor", "STA_Phase03_B_FreeFight"]
 
 
 class FakeXIII(T.FakeUnreal):
@@ -39,7 +46,7 @@ class FakeXIII(T.FakeUnreal):
         A = lambda r: self.BASE + r                                         # noqa: E731
         extra = list(SUPER) + [p[1] for p in PROPS] + [p[2] for p in PROPS] + \
             ["X Head", "X Spine1", "Plage01", "Banque01", "PRock01a", "MyLevel", "Player0", "Game0", "Medkit0", "Wep0", "Fists0", "Helmet0",
-             "PC0", "Docs0", "Ammo0", "BM0", "BM1", "Boss0", "Knife0", "Hook0", "FloatProperty", "StructProperty", "BoolProperty", "StaticMesh", "State", "MeshOk", "MeshKC", "AMsacsable1", "Locked", "UnLocking", "PlayerTriggerToggle", "Closed", "Opening", "Tyroling", "PlayerWalking", "Door0", "Bag0", "Heli0", "Duck0", "Shark0", "Amos01", "SPADS01", "Bottle0", "Ball0", "Sniper0", "Start0", "Clock0", "Bow0", "Plage00", "MapCredits", "MapMenu", "SSH102b", "Amos01", "PRock03", "Bateau01", "Entry"] + [f"S{k}" for k in SKILLS] + \
+             "PC0", "Docs0", "Ammo0", "BM0", "BM1", "Boss0", "Knife0", "Hook0", "FloatProperty", "StructProperty", "BoolProperty", "StaticMesh", "State", "MeshOk", "MeshKC", "AMsacsable1", "Locked", "UnLocking", "PlayerTriggerToggle", "Closed", "Opening", "Tyroling", "PlayerWalking", "Door0", "Bag0", "Heli0", "Duck0", "Shark0", "Amos01", "SPADS01", "Bottle0", "Ball0", "Sniper0", "Start0", "Clock0", "Bow0", "Plage00", "MapCredits", "MapMenu", "SSH102b", "Amos01", "PRock03", "Bateau01", "Entry", *MACHINES, "Mind0", *MIND] + [f"S{k}" for k in SKILLS] + \
             [f"Soldier{i}" for i in range(8)] + [f"IA{i}" for i in range(8)]
         for n in extra:
             if n not in self.names:
@@ -85,13 +92,15 @@ class FakeXIII(T.FakeUnreal):
         self.docs = obj("Docs0", "XIIIDocuments", "MyLevel", 0x300)
         self.ammo = obj("Ammo0", "Ammunition", "MyLevel", 0x100)
         self.movers = [obj(f"BM{i}", "BreakableMover", "MyLevel", 0x300) for i in range(2)]
+        self.machines = {n: obj(n, n.rstrip("0123456789"), "MyLevel", 0x300) for n in MACHINES}
+        self.mind = obj("Mind0", "MangousteSSH1Controller", "MyLevel", 0x300)
         self.boss = obj("Boss0", "MangousteSSH1", "MyLevel", 0x600)
         self.knife = obj("Knife0", "TKnife", "MyLevel", 0x300)
         self.start = obj("Start0", "PlayerStart", "MyLevel", 0x100)
         self.clock = obj("Clock0", "LevelInfo", "MyLevel", 0x300)
         self.mesh = {n: obj(n, "StaticMesh", "Engine") for n in ("MeshOk", "MeshKC", "AMsacsable1")}
         self.states = {n: obj(n, "State", "Engine") for n in ("Locked", "UnLocking", "PlayerTriggerToggle", "Closed", "Opening", "Tyroling",
-                                                               "PlayerWalking")}
+                                                               "PlayerWalking", *MIND)}
         self.door = obj("Door0", "Porte", "MyLevel", 0x300)
         self.bag = obj("Bag0", "SMActorRotating", "MyLevel", 0x300)
         self.heli = obj("Heli0", "HelicoDeco", "MyLevel", 0x300)
@@ -125,6 +134,7 @@ class FakeXIII(T.FakeUnreal):
         self.w(self.ammo + 0x40, "<i", 18)                             # spare revolver ammo
         self.w(self.player + 0x1f0, "<I", self.pc)
         self.w(self.boss + 0x2b4, "<i", 300)
+        self.w(self.player + 0x2f0, "<f", 1.0)
         self.w(self.player + 0x38, "<B", 1)                           # walking
         self.w(addr["bPrisonner"] + 0x64, "<I", 0x400)                  # which bit each one is
         self.w(addr["bHooked"] + 0x64, "<I", 0x20)
@@ -132,7 +142,7 @@ class FakeXIII(T.FakeUnreal):
             self.w(m + 0xc0, "<I", self.mesh["MeshOk"])
             self.w(m + 0x1f0, "<I", self.mesh["MeshKC"])               # what it looks like broken
         self.w(self.bag + 0xc0, "<I", self.mesh["AMsacsable1"])
-        for o, st in ((self.door, "Locked"), (self.bag, "Closed"), (self.pc, "PlayerWalking")):
+        for o, st in ((self.door, "Locked"), (self.bag, "Closed"), (self.pc, "PlayerWalking"), (self.mind, "STA_init")):
             frame = A(self.alloc(0x40))
             self.w(o + 0xc, "<I", frame)
             self.state(o, st)
@@ -816,6 +826,99 @@ class Live(unittest.TestCase):
         self.step(5)
         self.finish_level("Banque01")
         self.assertEqual([self.stat(k) for k in ("untouched_levels", "pacifist_levels", "unseen_levels")], [0, 0, 0])
+
+    def land_on(self, i, above=140.0, side=10.0):
+        x, y, z = 300.0 * i, 500.0, 0.0
+        self.g.w(self.g.soldiers[i] + 0xb0, "<3f", x, y, z)
+        self.g.w(self.g.player + 0xb0, "<3f", x + side, y, z + above)
+        self.step()
+        self.g.w(self.g.player + 0xb0, "<3f", x + side, y, z + 20)      # he slides off as the man goes down
+        self.g.kill(i, dmg="DTSureStunned", bone="X Spine1")
+        self.step()
+
+    def test_heads_up(self):
+        self.g.w(self.g.player + 0x280, "<I", self.g.fists)
+        self.step(2)
+        self.step(5)
+        self.land_on(0)
+        self.assertEqual((self.stat("jump_kos"), self.stat("fist_ko_streak_max"), self.stat("kills")), (1, 0, 0))
+        self.assertEqual(self.e.run["downs"], 1)
+        self.assertEqual(self.e.run["weapons"], set())                 # nothing in his hand did it
+        self.land_on(1, above=20)                                      # face to face: a blow
+        self.land_on(2, side=400)                                      # from a ledge, some way off
+        self.assertEqual((self.stat("jump_kos"), self.stat("fist_ko_streak_max")), (1, 2))
+
+    def test_fbi_machines(self):
+        self.step(2)
+        self.finish_level("Banque01")
+        self.step(5)
+        self.finish_level("Amos01")
+        self.step(2)
+        self.assertEqual((self.stat("fbi_gadgets"), self.stat("fbi_projector")), (0, 0))
+        press = lambda n, k=1: (self.g.w(self.g.machines[n] + 0x1e0, "<B", k), self.step())     # noqa: E731
+        press("XIIIMover3")                                            # a drawer
+        press("XIIIMoverVarTime1")
+        press("XIIIMoverVarTime1", 0)                                  # switched back: used all the same
+        self.assertEqual((self.stat("fbi_gadgets"), self.stat("fbi_projector")), (1, 0))
+        press("XIIIMover11")
+        self.assertEqual((self.stat("fbi_gadgets"), self.stat("fbi_projector")), (2, 1))
+        for n in ("XIIIMover8", "XIIIMoverVarTime2", "XIIIMoverVarTime3", "XIIIMoverVarTime5"):
+            press(n)
+        self.assertEqual(self.stat("fbi_gadgets"), 6)
+
+    def mongoose(self, *doing):
+        for d in doing:
+            self.g.state(self.g.mind, d)
+            self.step()
+
+    def steamed(self):
+        for limit in (0.5, 1.0):
+            self.g.w(self.g.player + 0x2f0, "<f", limit)
+            self.step()
+
+    def test_dazing_the_mongoose(self):
+        self.finish_level("SSH102b")
+        self.step(5)
+        hide, daze = "STA_Phase01_A_HideOut", "STA_Phase01_C_VaporTrouble"
+        self.mongoose(hide, daze, daze, hide, daze)                    # twice: once took two looks
+        self.assertEqual(self.stat("mongoose_dazed_max"), 2)
+        self.die()
+        self.g.state(self.g.mind, "STA_init")
+        self.retry()
+        self.mongoose(hide, daze, hide)                                # a new fight counts from nothing
+        self.assertEqual(self.stat("mongoose_dazed_max"), 2)
+        self.mongoose("STA_Phase02_E_Vapor", hide, daze)
+        self.assertEqual(self.stat("mongoose_dazed_max"), 3)
+
+    def test_keep_your_cool(self):
+        self.finish_level("SSH102b")
+        self.step(5)
+        self.steamed()                                                 # not in the fight yet
+        self.mongoose("STA_Phase01_A_HideOut", "STA_Phase03_B_FreeFight")
+        self.steamed()
+        self.assertTrue(self.e.run["steamed"])
+        self.die()
+        self.g.state(self.g.mind, "STA_init")
+        self.retry()
+        self.mongoose("STA_Phase01_A_HideOut", "STA_Phase03_B_FreeFight")
+        self.assertEqual(self.stat("mongoose_no_steam"), 0)
+        self.finish_level("Bateau01")
+        self.assertEqual(self.stat("mongoose_no_steam"), 1)
+
+    def test_keep_your_cool_needs_the_whole_fight(self):
+        self.g.state(self.g.mind, "STA_Phase03_B_FreeFight")           # the app started in the middle of it
+        self.finish_level("SSH102b")
+        self.step(5)
+        self.finish_level("Bateau01")
+        self.assertEqual(self.stat("mongoose_no_steam"), 0)
+
+    def test_steamed_and_beaten(self):
+        self.finish_level("SSH102b")
+        self.step(5)
+        self.mongoose("STA_Phase01_A_HideOut")
+        self.steamed()
+        self.finish_level("Bateau01")
+        self.assertEqual(self.stat("mongoose_no_steam"), 0)
 
     def test_five_pills_from_a_checkpoint(self):
         self.finish_level("SSH102b")

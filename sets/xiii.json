@@ -477,6 +477,51 @@
       "verified": false,
       "label": "live: no_heal_streak_max"
     },
+    "jump_kos": {
+      "src": "memory",
+      "xiii": {
+        "stat": "jump_kos"
+      },
+      "type": "u32",
+      "verified": true,
+      "label": "live: jump_kos"
+    },
+    "fbi_projector": {
+      "src": "memory",
+      "xiii": {
+        "stat": "fbi_projector"
+      },
+      "type": "u32",
+      "verified": true,
+      "label": "live: fbi_projector"
+    },
+    "fbi_gadgets": {
+      "src": "memory",
+      "xiii": {
+        "stat": "fbi_gadgets"
+      },
+      "type": "u32",
+      "verified": true,
+      "label": "live: fbi_gadgets"
+    },
+    "mongoose_dazed_max": {
+      "src": "memory",
+      "xiii": {
+        "stat": "mongoose_dazed_max"
+      },
+      "type": "u32",
+      "verified": true,
+      "label": "live: mongoose_dazed_max"
+    },
+    "mongoose_no_steam": {
+      "src": "memory",
+      "xiii": {
+        "stat": "mongoose_no_steam"
+      },
+      "type": "u32",
+      "verified": true,
+      "label": "live: mongoose_no_steam"
+    },
     "unseen_stabs": {
       "src": "memory",
       "xiii": {
@@ -1929,6 +1974,86 @@
       ]
     },
     {
+      "id": "heads_up",
+      "title": "Heads Up",
+      "tier": "silver",
+      "description": "Knock someone out by landing on his head.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "jump_kos",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "jump_kos"
+      ],
+      "icon": "icons/xiii/heads_up.png",
+      "tags": [
+        "secret",
+        "skill"
+      ]
+    },
+    {
+      "id": "movie_night",
+      "title": "Movie Night",
+      "tier": "silver",
+      "description": "Turn on the projector at FBI headquarters.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "fbi_projector",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "fbi_projector"
+      ],
+      "icon": "icons/xiii/movie_night.png",
+      "tags": [
+        "secret",
+        "missable"
+      ]
+    },
+    {
+      "id": "tech_support",
+      "title": "Tech Support",
+      "tier": "gold",
+      "description": "Use all 4 computers, the telex and the projector at FBI headquarters.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "fbi_gadgets",
+        "op": ">=",
+        "value": 6
+      },
+      "needs": [
+        "fbi_gadgets"
+      ],
+      "icon": "icons/xiii/tech_support.png",
+      "tags": [
+        "secret",
+        "missable"
+      ]
+    },
+    {
+      "id": "let_off_some_steam",
+      "title": "Let Off Some Steam",
+      "tier": "gold",
+      "description": "Daze the Mongoose with the missiles' steam 3 times in one fight.",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "mongoose_dazed_max",
+        "op": ">=",
+        "value": 3
+      },
+      "needs": [
+        "mongoose_dazed_max"
+      ],
+      "icon": "icons/xiii/let_off_some_steam.png",
+      "tags": [
+        "secret",
+        "skill"
+      ]
+    },
+    {
       "id": "iron_will",
       "title": "Iron Will",
       "tier": "diamond",
@@ -2009,6 +2134,27 @@
       "tags": [
         "skill",
         "restriction"
+      ],
+      "group": "challenges"
+    },
+    {
+      "id": "keep_your_cool",
+      "title": "Keep Your Cool",
+      "tier": "gold",
+      "description": "Beat the Mongoose without getting caught in the missiles' steam yourself (counted from your last death or load).",
+      "origin": "Prism Achievers original",
+      "condition": {
+        "field": "mongoose_no_steam",
+        "op": ">=",
+        "value": 1
+      },
+      "needs": [
+        "mongoose_no_steam"
+      ],
+      "icon": "icons/xiii/keep_your_cool.png",
+      "tags": [
+        "skill",
+        "no_hit"
       ],
       "group": "challenges"
     },

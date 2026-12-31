@@ -17,6 +17,7 @@ Stats (all for this game session; the set's counters add sessions up where it ne
     grenade_multi_max, rocket_multi_max, doors_unlocked, armour_found, full_armour, hook_chain_max,
     improvised_kos, drowned, untouched_levels, pacifist_levels, documents_found, skills_learned,
     finish_him, last_word, unseen_levels; "docs:<map>": documents picked up there (most in one attempt),
+    jump_kos, fbi_projector, fbi_gadgets, mongoose_dazed_max, mongoose_no_steam,
     spring_break (every prop in the beach house broken), punching_bag (the FBI gym's bag knocked down),
     deaths, credits (the ending credits reached from the last level), level (the map being played now)
 Levels finished, by map name (read() with "done:<map>" / "secs:<map>"): a level counts as finished when the
@@ -47,6 +48,7 @@ PROPS = {
     "static_mesh": ("Actor", "StaticMesh"), "broken_mesh": ("BreakableMover", "BreakedStaticMesh"),
     "holding": ("Pawn", "bPrisonner"),
     "gunship_health": ("HelicoDeco", "Health"),
+    "speed_limit": ("Pawn", "SpeedFactorLimit"), "key_num": ("Mover", "KeyNum"),
     "location": ("Actor", "Location"), "clock": ("LevelInfo", "TimeSeconds"),
 }
 NEEDED = ("health", "killer", "hit_type", "bone", "weapon", "inventory", "charge")
@@ -98,10 +100,18 @@ STATS = ("difficulty", "kills", "headshots_level_max", "fist_ko_streak_max", "un
          "guns_used",                # different weapons someone was killed with, ever
          "far_knife",                # the furthest kill with a thrown knife, in metres
          "no_heal_streak_max",       # levels finished in a row on Realistic or XXX without healing
-         "mongoose_few_heals")       # the Mongoose's level finished healing at most MONGOOSE_HEALS times in one attempt
+         "mongoose_few_heals",       # the Mongoose's level finished healing at most MONGOOSE_HEALS times in one attempt
+         "jump_kos",                 # someone knocked out by landing on his head
+         "fbi_projector",            # the projector in the FBI's briefing room turned on
+         "fbi_gadgets",              # different computers and machines used at FBI headquarters
+         "mongoose_dazed_max",       # times the Mongoose was dazed by the missiles' steam in one attempt
+         "mongoose_no_steam")        # the Mongoose beaten without XIII getting caught in it himself, in one attempt
 ASYLUM, CLAN_MEETING, SPADS_CAMP = "prock01a", "sanc02a", "spads02a"
 MONGOOSE = "ssh102b"             # the last level: the fight with the Mongoose (his death is scripted, not a kill)
 FULL_HEALTH = 150                # on every difficulty; the game shows it as 100
+MONGOOSE_MIND = "MangousteSSH1Controller"
+FIGHT_AHEAD = {"STA_init", "STA_Phase00"}     # what he's doing before the fight; "STA_Phase01_..." to 03 during it
+STEAMED = 0.75                   # steam halves how fast XIII can walk; nothing else touches that limit
 MONGOOSE_HEALS = 5               # medkits used in the attempt that beats him, counted from the last death or load
 FIRST_LEVEL = "plage00"          # a new game starts here: a new playthrough
 BROKEN = 1.5                     # an object breaks or leaves the hand as it hits: it still did it this much later
@@ -127,6 +137,9 @@ GYM = "amos01"                   # FBI headquarters: the punching bag (mesh "AMs
 DOCUMENTS = ("xiiidocuments",)
 SKILLS = ("breathskill", "sniperskill", "stunningskill", "sixsenseskill", "dualweaponskill", "firstaidskill",
           "silentwalkskill", "picklockskill")
+PROJECTOR = "xiiimover11"         # FBI headquarters' machines, by their names in the map
+GADGETS = {PROJECTOR, "xiiimover8", "xiiimovervartime1", "xiiimovervartime2", "xiiimovervartime3", "xiiimovervartime5"}
+ON_HEAD, HEAD_WIDE = 75.0, 120.0     # XIII this far above him and no further to the side: he landed on him
 MELEE = {"DTFisted", "DTStunned", "DTSureStunned", "DTH2HBlade", "DTCouDCross"}
 FULL_CYLINDER = 6
 REVOLVER_DAMAGE = 60     # a round takes 100 off a man, less from an arm or a leg
@@ -202,6 +215,9 @@ class Engine:
         self._scene: dict[str, list[int]] = {}  # this level's doors, sharks, gunship
         self._doors: dict[int, str] = {}        # each door's state last time
         self._gunship: dict[int, int] = {}
+        self._used: set[str] = set()            # the FBI's machines used so far
+        self._dazed = False                     # the Mongoose, last time
+        self._path: list[tuple] = []            # where XIII was in the last two looks
         self._who: dict[int, str] = {}          # each enemy's own name, taken while it's alive
         self._fanning = False                   # the revolver's alternate fire held down: look more often
         self._burst = None                      # revolver alt-fire run: [shots, hits, clean]
@@ -292,6 +308,9 @@ class Engine:
         c = self._u32(obj + self.objs.layout["obj_class"])
         return self.class_name.get(c) or self.objs.name(self._u32(c + self.objs.layout["obj_name"]))
 
+    def _name(self, obj) -> str:
+        return self.objs.name(self._u32(obj + self.objs.layout["obj_name"])).lower()
+
     def _top(self, obj) -> str:
         """The package an object lives in: for actors, the map's name."""
         o = self.objs.layout.get("obj_outer")
@@ -369,6 +388,7 @@ class Engine:
         self.run = {"level": level, "started": time.monotonic(), "damaged": False, "kills": 0, "headshots": 0,
                     "spotted": False, "deaths": 0, "medkits_used": 0, "hardest": None, "easiest": None,
                     "weapons": set(), "body_shots": 0, "downs": 0, "attempt_heals": 0,
+                    "fight": False, "dazed": 0, "steamed": False,       # the Mongoose, in this attempt
                     "whole": None,          # played from the level's start? (None: not known yet)
                     "clock": 0.0,           # the game's own clock when last seen on this map...
                     "before": 0.0}          # ...and what earlier lives took: a checkpoint starts it at 0 again
@@ -407,8 +427,11 @@ class Engine:
                 self._challenges(self.run)
             else:
                 self._clean_levels = self._no_heals = 0      # who knows what happened before the checkpoint
-            if prev == MONGOOSE and self.run["attempt_heals"] <= MONGOOSE_HEALS:
-                self.stats["mongoose_few_heals"] = 1         # any difficulty, and from a checkpoint too: one attempt
+            if prev == MONGOOSE:                             # any difficulty, and from a checkpoint too: one attempt
+                if self.run["attempt_heals"] <= MONGOOSE_HEALS:
+                    self.stats["mongoose_few_heals"] = 1
+                if self.run["fight"] and not self.run["steamed"]:
+                    self.stats["mongoose_no_steam"] = 1
         if prev in LEVELS and (not finished or level in NOT_LEVELS):
             self._clean_levels = self._no_heals = 0  # left unfinished, or back to the menu: the run of levels is over
         if level == FIRST_LEVEL and (prev is None or prev in NOT_LEVELS):
@@ -476,11 +499,16 @@ class Engine:
             wanted["Shark"] = "sharks"
         elif level == BEACH_HOUSE:
             wanted["HelicoDeco"] = "gunship"
-        cls_at, scene = self.objs.layout["obj_class"], {"doors": [], "sharks": [], "gunship": []}
+        elif level == GYM:
+            wanted.update(XIIIMover="gadgets", XIIIMoverVarTime="gadgets")
+        elif level == MONGOOSE:
+            wanted[MONGOOSE_MIND] = "mongoose"
+        cls_at, scene = self.objs.layout["obj_class"], {k: [] for k in ("doors", "sharks", "gunship", "gadgets", "mongoose")}
         for a, h in heads.items():
             what = wanted.get(self.class_name.get(int.from_bytes(h[cls_at:cls_at + 4], "little"), ""))
             if what and self._top(a) == level:
-                scene[what].append(a)
+                if what != "gadgets" or self._name(a) in GADGETS:
+                    scene[what].append(a)
         if set(scene["doors"]) != set(self._scene.get("doors", [])):
             self._doors = {}                         # another map, or this one loaded again
         self._scene = scene
@@ -491,6 +519,9 @@ class Engine:
         if "location" not in off:
             return
         here = self._at(player)
+        self._path = [*self._path[-1:], here]
+        self._machines()
+        self._steam(player)
         for d in self._scene.get("doors", []):
             state = self._state(d)
             was, self._doors[d] = self._doors.get(d), state
@@ -509,6 +540,33 @@ class Engine:
         if level == PEN and "physics" in off and self.proc.read(player + off["physics"], 1)[0] == PHYS_WALKING \
                 and math.dist(here[:2], CACHE[:2]) < CACHE_REACH[0] and abs(here[2] - CACHE[2]) < CACHE_REACH[1]:
             self.stats["arms_cache"] = 1
+
+    def _machines(self):
+        """FBI headquarters: the computers, the telex and the projector. Pressed, each one moves to its second position
+        (a computer goes back to its first when it's pressed again)."""
+        for a in self._scene.get("gadgets", []) if "key_num" in self.off else ():
+            if self.proc.read(a + self.off["key_num"], 1)[0] == 1:
+                self._used.add(self._name(a))
+        self._max("fbi_gadgets", len(self._used))
+        if PROJECTOR in self._used:
+            self.stats["fbi_projector"] = 1
+
+    def _steam(self, player):
+        """The last fight: a missile that's shot lets out steam. It dazes the Mongoose when he's next to it (not in the
+        fight's last part), and slows XIII down and turns everything red when he is."""
+        run = self.run
+        for mind in self._scene.get("mongoose", [])[:1]:
+            doing = self._state(mind)
+            if doing in FIGHT_AHEAD:
+                run["fight"] = True                  # seen from its start
+            dazed = "Vapor" in doing
+            if dazed and not self._dazed:
+                run["dazed"] += 1
+                self._max("mongoose_dazed_max", run["dazed"])
+            self._dazed = dazed
+            if "speed_limit" in self.off and doing.startswith("STA_Phase0") and \
+                    struct.unpack("<f", self.proc.read(player + self.off["speed_limit"], 4))[0] < STEAMED:
+                run["steamed"] = True
 
     # -- breakable props ---------------------------------------------------------------------------
     def _props(self, heads, level):
@@ -612,7 +670,8 @@ class Engine:
             self._inv = None                     # a new body (respawn, new map): take its inventory as is
             if player:
                 self._new_life(player)
-                self.run["attempt_heals"] = 0    # a new attempt: heals count again from here
+                self.run.update(attempt_heals=0, fight=False, dazed=0, steamed=False)    # a new attempt: from here again
+                self._path, self._dazed = [], False
                 self._docs_attempt = 0
         if not player:
             return
@@ -857,6 +916,13 @@ class Engine:
         ammo = self._u32(wp + off["ammo_type"])
         return bool(ammo) and self._i32(ammo + off["ammo_amount"]) == 0
 
+    def _landed_on(self, victim, dmg) -> bool:
+        """Knocked out by XIII coming down on his head: he was right above him, now or a look ago."""
+        if dmg != "DTSureStunned" or "location" not in self.off:
+            return False
+        v = self._at(victim)
+        return any(at[2] - v[2] > ON_HEAD and math.dist(at[:2], v[:2]) < HEAD_WIDE for at in self._path)
+
     def _taken_down(self, victim, dmg, w, unseen, killed, stabbed):
         """What counts the same, knocked out or killed."""
         self.run["downs"] += 1
@@ -878,12 +944,17 @@ class Engine:
     def _down(self, victim, player, dmg, now, again=False):
         """XIII took someone down: knocked out or killed. (again: knocked out before, and killed now.)"""
         w = self._weapon(player, now) if player else ""
+        landed = bool(player) and self._landed_on(victim, dmg)
+        if landed:
+            w = "feet"                               # whatever he was holding had nothing to do with it
+            self._bump("jump_kos")
         bone = self.objs.name(self._u32(victim + self.off["bone"]))
         unseen, killed = victim not in self._alerted, dmg not in HARMLESS
         stabbed = w == "tknife" and dmg in KNIFED and self._apart(player, victim) < ARMS_LENGTH
         head = killed and (bone in HEAD_BONES or dmg == "DTHeadShot")
         self._note(kind="kill" if killed else "ko", weapon=w, damage=dmg, bone=bone, unseen=unseen)
-        self.run["weapons"].add(w)
+        if not landed:
+            self.run["weapons"].add(w)
         if not again:
             self._taken_down(victim, dmg, w, unseen, killed, stabbed)
         elif killed:
