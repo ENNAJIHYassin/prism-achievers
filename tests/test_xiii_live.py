@@ -929,6 +929,8 @@ class Live(unittest.TestCase):
         self.e._top = top
         self.assertEqual((self.e.run["fight"], self.e.run["attempt_heals"]), (True, 9))
         self.assertTrue(self.e._dazed)                                 # the same puff of steam isn't a second one
+        self.step()
+        self.assertEqual(self.stat("mongoose_dazed_max"), 1)
         self.finish_level("Bateau01")
         self.assertEqual((self.stat("mongoose_no_steam"), self.stat("mongoose_few_heals")), (1, 0))
 
