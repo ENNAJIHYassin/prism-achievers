@@ -351,6 +351,17 @@ class Live(unittest.TestCase):
         self.step()
         self.assertEqual((self.e.run["downs"], self.stat("kills")), (1, 1))
 
+    def test_shooting_a_knocked_out_man_ends_the_run_of_fists(self):
+        self.g.w(self.g.player + 0x280, "<I", self.g.fists)
+        self.step()
+        self.g.w(self.g.soldiers[0] + 0x350, "<I", self.g.addr["DTStunned"])
+        self.step()
+        self.assertEqual(self.e._fist_streak, 1)
+        self.g.w(self.g.player + 0x280, "<I", self.g.wep)
+        self.g.kill(0)
+        self.step()
+        self.assertEqual(self.e._fist_streak, 0)
+
     def test_a_level_from_a_checkpoint_breaks_a_streak(self):
         self.step(2)
         self.step(5)
@@ -783,6 +794,11 @@ class Live(unittest.TestCase):
         self.step(5)
         # An empty look between a shot and its hit, which then comes together with the next one's.
         self.assertEqual(self.fan(*[(1, 100, .15)] * 3, (1, 0, .02), (0, 0, .02), (1, 200, .12), (1, 100, .15)), 1)
+        self.setUp()                                                   # a slow look: each hit comes with the next shot
+        self.step(2)
+        self.step(5)
+        self.assertEqual(self.fan(*[(1, 100, .15)] * 3, (1, 0, .02), (0, 0, .02), (1, 100, .12), (0, 100, .02),
+                                  (1, 100, .13)), 1)
 
     def test_leaving_a_level_unfinished_breaks_a_streak(self):
         self.step(2)

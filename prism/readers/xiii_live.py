@@ -793,7 +793,7 @@ class Engine:
         # took off him tells how many. A shot that a look HIT_SHOWS later still hasn't landed is a miss.
         landed = min(max(hits, hurt // REVOLVER_DAMAGE), len(run[4]))
         run[1] += landed
-        run[4] = [t for t in run[4][:len(run[4]) - landed] if now - t < HIT_SHOWS]
+        run[4] = [t for t in run[4][landed:] if now - t < HIT_SHOWS]         # the oldest shot's hit comes first
         if shots:
             run[3] = now
             run[2] = run[2] and alt
@@ -886,6 +886,8 @@ class Engine:
         self.run["weapons"].add(w)
         if not again:
             self._taken_down(victim, dmg, w, unseen, killed, stabbed)
+        elif killed:
+            self._fist_streak = 0                    # shot after all: not a run of fists any more
         if not killed:
             return
         self._bump("kills")
