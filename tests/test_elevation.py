@@ -35,7 +35,7 @@ class QuitRequest(unittest.TestCase):
                 done.set()
             app.serve_quit_requests(lock, quit_app)
             self.assertEqual(app.request_quit(timeout=5), 0)
-            self.assertTrue(done.is_set())
+            self.assertTrue(done.wait(5))                              # (set just after the port is freed)
             self.assertEqual(app.request_quit(timeout=1), 0)          # nothing running: nothing to do
 
     def test_other_connections_are_ignored(self):

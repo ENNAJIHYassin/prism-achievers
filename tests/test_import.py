@@ -2,6 +2,7 @@
 """Imported progress: what's already done when the tracker first gets a game's data unlocks Casual."""
 import json
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -86,6 +87,8 @@ class Import(unittest.TestCase):
         self.assertTrue(self.unlocks["live"].get("casual"))
 
     def test_another_save_opened_after_a_new_game_doesnt_either(self):
+        seen = threading.Event()
+
         class Live:
             enabled, attached, mem_fields, other_version = True, False, {}, False
             looks = [(1, 5), (1, 5), (2, 0), (2, 0), (3, 5), (3, 5), (3, 5)]    # (which save is open, its kills)
@@ -99,6 +102,8 @@ class Import(unittest.TestCase):
             def read_fields(self):
                 self.session, kills = self.looks[min(self.n, len(self.looks) - 1)]
                 self.n += 1
+                if self.n > len(self.looks):
+                    seen.set()
                 return {"kills": kills}
 
             def detach(self, *a):
@@ -107,8 +112,14 @@ class Import(unittest.TestCase):
         self.g["process"] = {"names": ["imp.exe"]}
         with mock.patch.object(tracker, "LiveGame", Live), mock.patch.object(tracker, "POLL_SECONDS", 0.02), \
                 mock.patch("builtins.print"):
-            tracker.run_tracker(self.g, None, notify_user=False, uploader=mock.Mock(), max_seconds=0.5)
+            tracker.run_tracker(self.g, None, notify_user=False, uploader=mock.Mock(), stop=seen)
+        self.assertTrue(seen.is_set())                                          # the third save was looked at
         self.assertTrue(tracker.load_unlocks("imp")["live"].get("casual"))
+
+    def test_a_sum_is_where_its_parts_are(self):
+        self.g["fields"].update(files={"src": "sum", "of": ["done"]}, both={"src": "sum", "of": ["files", "kills"]})
+        where = lambda f: tracker.channel_of({"condition": {"field": f, "op": ">=", "value": 1}}, self.g)   # noqa: E731
+        self.assertEqual([where("files"), where("both")], ["saves", "memory"])
 
     def test_master_follows_the_set(self):
         ready = {"saves": 100.0, "memory": 100.0}
@@ -242,7 +253,6 @@ class ClosesWhileAttaching(unittest.TestCase):
     saying "Tracking: Undertale"."""
 
     def test_the_run_ends(self):
-        import threading
 
         class Flicker:
             enabled, session, mem_fields = True, 1, {}
@@ -328,7 +338,6 @@ class RecordsTheTrail(unittest.TestCase):
     """Proof of play in the tracker: trail points while the game runs, one at each unlock, with proof."""
 
     def test_points_and_proof(self):
-        import threading
 
         class Live:
             enabled, attached, mem_fields = True, False, {}

@@ -1072,9 +1072,12 @@ def channel_of(ach: dict, game: dict) -> str:
         elif isinstance(c, list):
             for x in c:
                 yield from leaves(x)
-    for name in (ach.get("needs") or list(leaves(ach.get("condition")))):
+    names = list(ach.get("needs") or leaves(ach.get("condition")))
+    for name in names:                                       # (grows: a sum is where the values it adds up are)
         f = game["fields"].get(name) or {}
-        if f.get("src") in ("memory", "sum") or (f.get("src") == "counter" and not f.get("source")):
+        if f.get("src") == "sum":
+            names += [n for n in f["of"] if n not in names]
+        elif f.get("src") == "memory" or (f.get("src") == "counter" and not f.get("source")):
             return "memory"
     return "saves"
 
