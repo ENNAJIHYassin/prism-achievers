@@ -43,6 +43,7 @@ class AppTests(unittest.TestCase):
         out = subprocess.run([sys.executable, str(ROOT / "prism" / "__main__.py"), "--version"], capture_output=True, text=True)
         self.assertEqual(out.stdout.strip(), app.APP_VERSION)
 
+    @unittest.skipUnless(sys.platform.startswith("linux"), "the demo game is found by its script's name, a Linux feature")
     def test_tracks_a_game_from_start_to_close(self):
         with tempfile.TemporaryDirectory() as d:
             env = dict(os.environ, ACHIEVEMENT_TRACKER_DEV="1", XDG_DATA_HOME=d, PYTHONUTF8="1",
