@@ -310,6 +310,24 @@ class FairCounts(unittest.TestCase):
         self.assertEqual(self.tick(True, deaths=2, run=2)["deaths"], 6)
         self.assertEqual(self.c["deaths"], 29)
 
+    def test_the_same_thing_seen_in_two_places(self):
+        # DDLC's deletions: the running game shows one before the file does.
+        self.g["fields"].update(live={"src": "memory"}, file={"src": "p", "key": "at"},
+                                deletions={"src": "counter", "from": ["live", "file"], "mode": "distinct"})
+        self.prev = None
+
+        def tick(fair, live, file):
+            tracker.update_fair_counts(self.g, self.c, {"live": live}, None, {"p": {"at": file}}, fair)
+            tracker.update_counters(self.g, self.c, {"live": live}, None, {"p": {"at": file}})
+            return (self.c.get(tracker.FAIR) or self.c)["deletions"]
+        self.assertEqual(tick(True, 100, 100), 1)
+        tick(False, 200, 100)
+        self.assertEqual(tick(True, 200, 200), 1)
+        self.assertEqual(tick(True, None, 200), 1)                     # the game closed
+        self.assertEqual(tick(True, 300, 200), 2)                      # one more, without cheats
+        self.assertEqual(tick(True, 300, 300), 2)
+        self.assertEqual(self.c["deletions"], 3)
+
     def test_a_place_seen_in_casual_counts_once_visited_again(self):
         self.tick(True, place="a")
         self.tick(False, place="b")

@@ -219,6 +219,24 @@ class Live(unittest.TestCase):
         self.step()
         self.assertEqual(self.e.cheats(), ["cheats switched on", "flying"])
 
+    def test_collections_with_cheats_or_in_casual_mode_are_kept_apart(self):
+        e = self.e
+        e._collect("guns", "m60")
+        e.set_fair(False)
+        e._collect("guns", "bazooka")
+        self.assertEqual(self.stat("guns_used"), 2)
+        e.set_fair(True)
+        self.assertEqual(self.stat("guns_used"), 1)
+        e._cheated("cheats switched on")
+        e._collect("guns", "kalash")
+        self.assertEqual(self.stat("guns_used"), 3)
+        again = xiii_live.Engine(self.g, start_thread=False, store=self.store)     # the next run, without cheats
+        self.assertEqual(again.read({"stat": "guns_used"}), 1)
+        again._collect("guns", "kalash")
+        self.assertEqual(again.read({"stat": "guns_used"}), 2)
+        again.set_fair(False)
+        self.assertEqual(again.read({"stat": "guns_used"}), 3)
+
     def test_kills_by_name(self):
         self.step(2)
         self.assertEqual(self.stat("difficulty"), 2)

@@ -109,6 +109,8 @@ STATS = ("difficulty", "kills", "headshots_level_max", "fist_ko_streak_max", "un
          "fbi_gadgets",              # different computers and machines used at FBI headquarters
          "mongoose_dazed_max",       # times the Mongoose was dazed by the missiles' steam in one attempt
          "mongoose_no_steam")        # the Mongoose beaten without XIII getting caught in it himself, in one attempt
+COLLECTIONS = {"crossbow": "crossbow_headshots", "objects": "improvised_kinds", "guns": "guns_used"}
+CASUAL = "_casual"
 ASYLUM, CLAN_MEETING, SPADS_CAMP = "prock01a", "sanc02a", "spads02a"
 MONGOOSE = "ssh102b"             # the last level: the fight with the Mongoose (his death is scripted, not a kill)
 FULL_HEALTH = 150                # on every difficulty; the game shows it as 100
@@ -169,11 +171,11 @@ class Engine:
         """store: a small file for what lasts a whole playthrough (unique enemies), across game sessions."""
         self.proc = proc
         self.store = store
+        self._fair = True                     # not in Casual mode (the tracker says)
+        self._cheats: list[str] = []          # cheats seen in this run of the game
         self.playthrough = self._load_playthrough()
         self.stats = {k: 0 for k in STATS}
-        self.stats["crossbow_headshots"] = len(self.playthrough["crossbow"])
-        self.stats["improvised_kinds"] = len(self.playthrough["objects"])
-        self.stats["guns_used"] = len(self.playthrough["guns"])
+        self._count_collections()
         self.events: list[dict] = []          # recent, for debugging (kept short)
         self.errors: list[str] = []           # each different error once (the tracker prints them to app.log)
         self.done: dict[str, int] = {}        # maps finished this session
@@ -184,7 +186,6 @@ class Engine:
         self.docs: dict[str, int] = {}
         self._docs_attempt = 0
         self.secs: dict[str, float] = {}      # map -> seconds the finishing life took
-        self._cheats: list[str] = []          # cheats seen in this run of the game
         self._start = None                    # where the level begins, and the object with its clock
         self._clock_of = None
         self._lock = threading.Lock()
@@ -238,7 +239,7 @@ class Engine:
             data = json.loads(self.store.read_text(encoding="utf-8")) if self.store else {}
         except (OSError, ValueError):
             data = {}
-        return {k: set(data.get(k, [])) for k in ("crossbow", "objects", "guns")}
+        return {k: set(data.get(k, [])) for what in COLLECTIONS for k in (what, what + CASUAL)}
 
     def _save_playthrough(self):
         if not self.store:
@@ -251,9 +252,22 @@ class Engine:
             pass
 
     def _new_playthrough(self):
-        self.playthrough["crossbow"] = set()         # the other collections are for good
-        self.stats["crossbow_headshots"] = 0
+        for k in ("crossbow", "crossbow" + CASUAL):  # the other collections are for good
+            self.playthrough[k] = set()
+        self._count_collections()
         self._save_playthrough()
+
+    def _count_collections(self):
+        """What was collected in Casual mode or with cheats only counts there."""
+        casual = bool(self._cheats) or not self._fair
+        for what, stat in COLLECTIONS.items():
+            self.stats[stat] = len(self.playthrough[what] | (self.playthrough[what + CASUAL] if casual else set()))
+
+    def set_fair(self, fair: bool):
+        if fair != self._fair:
+            with self._lock:
+                self._fair = fair
+                self._count_collections()
 
     # -- setup -----------------------------------------------------------------------------------
     def _learn(self):
@@ -762,6 +776,7 @@ class Engine:
     def _cheated(self, what: str):
         if what not in self._cheats:
             self._cheats.append(what)
+            self._count_collections()
 
     def _flag(self, obj, name) -> bool:
         return bool(obj and name in self.off and self._u32(obj + self.off[name]) & self.mask.get(name, 0))
@@ -893,12 +908,18 @@ class Engine:
     def _apart(self, a, b) -> float:
         return math.dist(self._at(a), self._at(b)) if "location" in self.off else 0.0
 
-    def _collect(self, what: str, stat: str, kind: str | None):
-        """One more different kind of something, kept for good."""
-        if kind and kind not in self.playthrough[what]:
-            self.playthrough[what].add(kind)
-            self.stats[stat] = len(self.playthrough[what])
-            self._save_playthrough()
+    def _collect(self, what: str, item: str | None):
+        """One more different kind of something, kept for good. In Casual mode or with cheats it's kept apart, until
+        it's done again without."""
+        fair, casual = self.playthrough[what], self.playthrough[what + CASUAL]
+        is_fair = self._fair and not self._cheats
+        if not item or item in fair or (item in casual and not is_fair):
+            return
+        (fair if is_fair else casual).add(item)
+        if is_fair:
+            casual.discard(item)
+        self._count_collections()
+        self._save_playthrough()
 
     def _situational(self, victim, player, w, dmg, bone):
         """What XIII was doing when he got the kill: hanging from the hook, on a zip line, two guns..."""
@@ -912,10 +933,7 @@ class Engine:
             # Each enemy once per playthrough: reloading and killing the same guard again adds nothing.
             # Enemies placed in a level keep their name every time it loads.
             key = f"{self.run['level']}:{self._who.get(victim) or victim}"
-            if key not in self.playthrough["crossbow"]:
-                self.playthrough["crossbow"].add(key)
-                self.stats["crossbow_headshots"] = len(self.playthrough["crossbow"])
-                self._save_playthrough()
+            self._collect("crossbow", key)
         if w == "fusilsnipe" and self._armed.get(victim, "").startswith("fusilsnipe"):
             self.stats["counter_sniper"] = 1
         if self._flag(player, "holding"):
@@ -954,7 +972,7 @@ class Engine:
         self._max("fist_ko_streak_max", self._fist_streak)
         if w.startswith("deco"):
             self._bump("improvised_kos")
-            self._collect("objects", "improvised_kinds", OBJECTS.get(w))
+            self._collect("objects", OBJECTS.get(w))
             if w == "decowball":
                 self._bump("cue_ball_kos")
             self._object = ("", 0.0)                 # one object, one man
@@ -990,7 +1008,7 @@ class Engine:
         if unseen and stabbed:
             self._bump("unseen_stabs")
         self._situational(victim, player, w, dmg, bone)
-        self._collect("guns", "guns_used", {"DTGrenaded": "grenade", "DTRocketed": "bazooka"}.get(dmg) or GUNS.get(w))
+        self._collect("guns", {"DTGrenaded": "grenade", "DTRocketed": "bazooka"}.get(dmg) or GUNS.get(w))
         self._sniper_streak = self._sniper_streak + 1 if w == "fusilsnipe" else 0
         self._max("sniper_streak_max", self._sniper_streak)
         if w == "magnum":

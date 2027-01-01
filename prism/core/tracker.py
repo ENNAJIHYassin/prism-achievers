@@ -957,11 +957,12 @@ def update_fair_counts(game: dict, counters: dict, mem: dict | None, prev: dict 
     those count for a Verified unlock. Kept from the first time it makes a difference. Before update_counters.
 
     A best or a collection is read from a value that stays (documents picked up in this run of the game). What
-    Casual play put there is held back ("+held") until the value is another one: lower for a best."""
+    Casual play put there is held back ("+held"): a best until it's lower again, and what was collected until
+    nothing shows it any more (two places can show the same thing, one later than the other)."""
     mem, saves, fair = mem or {}, saves or {}, counters.get(FAIR)
     specs = {n: f for n, f in game["fields"].items() if f.get("src") == "counter"}
-    stay = {src: f["mode"] for f in specs.values() if f.get("mode") in ("max", "distinct")
-            for src in ([f["from"]] if isinstance(f["from"], str) else f["from"])}
+    best = {n: f["from"] for n, f in specs.items() if f.get("mode") == "max"}
+    kinds = {n: f["from"] for n, f in specs.items() if f.get("mode") == "distinct"}
 
     def shown(src):
         spec = game["fields"].get(src) or {}
@@ -973,18 +974,26 @@ def update_fair_counts(game: dict, counters: dict, mem: dict | None, prev: dict 
     if fair_now:
         if fair is None:
             return False
-        held, dropped = fair.get(HELD) or {}, False
-        for src in list(held):
-            v = shown(src)
-            if v is not None and (v < held[src] if stay.get(src) == "max" else v != held[src]):
-                del held[src]
-                dropped = True
-        mem = {k: None if k in held else v for k, v in mem.items()} or None
-        for src in held:
+        held, hide = fair.get(HELD) or {}, set()
+        was = json.dumps(held)
+        for n in list(held):
+            if n in best:
+                v = shown(best[n])
+                if v is not None and v < held[n]:
+                    del held[n]
+                else:
+                    hide.add(best[n])
+            else:
+                now = [shown(src) for src in kinds.get(n, ())]
+                if None not in now:
+                    held[n] = [v for v in held[n] if v in now]
+                hide |= {src for src, v in zip(kinds.get(n, ()), now) if v in held[n]}
+        mem = {k: None if k in hide else v for k, v in mem.items()} or None
+        for src in hide:
             spec = game["fields"].get(src) or {}
             if isinstance(saves.get(spec.get("src")), dict):
                 saves = {**saves, spec["src"]: {**saves[spec["src"]], spec["key"]: None}}
-        return update_counters(game, fair, mem, prev, saves) or dropped
+        return update_counters(game, fair, mem, prev, saves) or json.dumps(held) != was
     if not specs:
         return False
     changed = fair is None
@@ -993,14 +1002,14 @@ def update_fair_counts(game: dict, counters: dict, mem: dict | None, prev: dict 
                                  if (v := counters.get(k)) is not None}
     was = json.dumps(fair)
     held = fair.setdefault(HELD, {})
-    for src, mode in stay.items():
+    for n, src in best.items():
         v = shown(src)
-        if v is None:
-            continue
-        if mode == "distinct" or v > ((prev or {}).get(src) or 0):
-            held[src] = v
-        elif v < held.get(src, v):
-            del held[src]
+        if v is not None and v > ((prev or {}).get(src) or 0):
+            held[n] = v
+        elif v is not None and v < held.get(n, v):
+            del held[n]
+    for n, srcs in kinds.items():
+        held[n] = list(dict.fromkeys(held.get(n, []) + [v for v in map(shown, srcs) if v is not None]))
     for name, f in specs.items():
         if "source" in f:                     # a session's count so far: what comes later counts from here
             data = saves.get(f["source"]) or {}
@@ -1625,7 +1634,11 @@ def _track(live: LiveGame, game: dict, save_override, notify_user, child, max_se
                     show_tracking(game, unlocks)
             proc_closed = proc_seen and not pid
             proc_seen = proc_seen or bool(pid)
-        # Live memory.
+        # Live memory. What the XIII reader collects itself (different weapons, objects) it keeps apart too.
+        from prism.core import modes
+        verified_mode = not modes.is_casual(data_dir(), game["id"])
+        if getattr(live, "xiii", None) is not None:
+            live.xiii.set_fair(verified_mode)
         mem = None
         if live.enabled:
             try:
@@ -1658,8 +1671,6 @@ def _track(live: LiveGame, game: dict, save_override, notify_user, child, max_se
             channel_ready["memory"] = None
             _SEEN_UNMET.pop(game["id"], None)
             prev_mem = None
-        from prism.core import modes
-        verified_mode = not modes.is_casual(data_dir(), game["id"])
         changed = update_fair_counts(game, counters, mem, prev_mem, saves, verified_mode and not cheating.seen)
         changed = update_counters(game, counters, mem, prev_mem, saves) or changed
         if cheating.seen and not told_cheats and verified_mode:
