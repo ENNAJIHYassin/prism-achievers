@@ -392,6 +392,12 @@ class Renpy:
         """Looked up each time (one dict probe): a full restart of the game can rebuild the store."""
         return self.py.module_dict("store")
 
+    def config(self, name: str):
+        """One of the game's own settings (renpy.config)."""
+        c = self.py.module_dict("renpy.config")
+        v = self.py.dict_get(c, name) if c else None
+        return self.py.value(v) if v else None
+
     def var(self, name: str, depth: int = 2):
         """A store variable's value (None if unset or not a plain value)."""
         s = self.store()

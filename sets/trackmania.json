@@ -13,6 +13,7 @@
     ],
     "pointer_size": 4
   },
+  "cheats": {"modules": ["TMInterface.dll"]},
   "groups": [
     {
       "id": "base",

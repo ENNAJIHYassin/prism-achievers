@@ -119,6 +119,26 @@ def process_alive(pid: int) -> bool:
         return False
 
 
+def process_started(pid: int) -> int | None:
+    """When a process started, in the system's own units: with its number, it tells one run of a game from the
+    next. None if it can't be told."""
+    if sys.platform == "win32":
+        h = _k32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
+        if not h:
+            return None
+        try:
+            times = [wintypes.FILETIME() for _ in range(4)]          # created, exited, kernel, user
+            if not _k32.GetProcessTimes(h, *(ctypes.byref(t) for t in times)):
+                return None
+            return times[0].dwHighDateTime << 32 | times[0].dwLowDateTime
+        finally:
+            _k32.CloseHandle(h)
+    try:
+        return int(Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[-1].split()[19])
+    except (OSError, ValueError, IndexError):
+        return None
+
+
 def open_process(pid: int, pointer_size: int, for_scanning: bool = False):
     """for_scanning adds the right to list memory regions (used only by the hunt tool)."""
     if sys.platform == "win32":
@@ -362,6 +382,7 @@ if sys.platform == "win32":
     _k32.ReadProcessMemory.argtypes = [wintypes.HANDLE, ctypes.c_void_p, ctypes.c_void_p,
                                        ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t)]
     _k32.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+    _k32.GetProcessTimes.argtypes = [wintypes.HANDLE] + [ctypes.POINTER(wintypes.FILETIME)] * 4
     _k32.CloseHandle.argtypes = [wintypes.HANDLE]
     PROCESS_QUERY_INFORMATION = 0x0400
     MEM_COMMIT = 0x1000

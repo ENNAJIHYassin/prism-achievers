@@ -19,6 +19,7 @@ The poem music (bgm/4.ogg) is 122.65 s long: past that it loops.
 """
 from __future__ import annotations
 
+import struct
 import time
 
 from prism.core import memreader
@@ -114,6 +115,19 @@ class Engine:
     def close(self):
         if self._own:
             self._own.close()
+
+    def cheats(self) -> list[str]:
+        """Ren'Py's console and developer menu, which are off unless the game's files were changed."""
+        if not self.rp or not self.ok:
+            return []
+        out = []
+        for what, name in (("console", "console"), ("developer mode", "developer")):
+            try:
+                if self.rp.config(name) is True:
+                    out.append(f"Ren'Py {what}")
+            except (OSError, struct.error, ValueError):
+                pass                              # in the middle of a change: next time
+        return out
 
     def read(self, name: str):
         now = time.monotonic()

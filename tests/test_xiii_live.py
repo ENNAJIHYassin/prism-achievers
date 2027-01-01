@@ -19,7 +19,8 @@ PROPS = [("Pawn", "Health", "IntProperty", 0x2b4), ("Pawn", "PawnKiller", "Objec
          ("Hook", "HookPoint", "StructProperty", 0xe0), ("Actor", "Physics", "ByteProperty", 0x38),
          ("Weapon", "AmmoType", "ObjectProperty", 0x310), ("Ammunition", "AmmoAmount", "IntProperty", 0x40),
          ("Actor", "Location", "StructProperty", 0xb0), ("LevelInfo", "TimeSeconds", "FloatProperty", 0x1f8),
-         ("Pawn", "SpeedFactorLimit", "FloatProperty", 0x2f0), ("Mover", "KeyNum", "ByteProperty", 0x1e0)]
+         ("Pawn", "SpeedFactorLimit", "FloatProperty", 0x2f0), ("Mover", "KeyNum", "ByteProperty", 0x1e0),
+         ("LevelInfo", "bAllowCheat", "BoolProperty", 0x200), ("PlayerController", "bCheatFlying", "BoolProperty", 0x224)]
 MACHINES = ["XIIIMover8", "XIIIMover11", "XIIIMoverVarTime1", "XIIIMoverVarTime2", "XIIIMoverVarTime3", "XIIIMoverVarTime5",
             "XIIIMover3"]                                               # (the last one is a drawer)
 SKILLS = ["BreathSkill", "SniperSkill", "StunningSkill", "SixSenseSkill", "DualWeaponSkill", "FirstAidSkill",
@@ -138,6 +139,8 @@ class FakeXIII(T.FakeUnreal):
         self.w(self.player + 0x38, "<B", 1)                           # walking
         self.w(addr["bPrisonner"] + 0x64, "<I", 0x400)                  # which bit each one is
         self.w(addr["bHooked"] + 0x64, "<I", 0x20)
+        self.w(addr["bAllowCheat"] + 0x64, "<I", 0x8)
+        self.w(addr["bCheatFlying"] + 0x64, "<I", 0x10)
         for m in self.movers:
             self.w(m + 0xc0, "<I", self.mesh["MeshOk"])
             self.w(m + 0x1f0, "<I", self.mesh["MeshKC"])               # what it looks like broken
@@ -203,6 +206,65 @@ class Live(unittest.TestCase):
 
     def stat(self, k):
         return self.e.read({"stat": k})
+
+    def test_cheats_only_where_a_level_allows_them(self):
+        self.step(2)
+        self.step(2)
+        self.assertEqual(self.e.cheats(), [])
+        self.g.w(self.g.clock + 0x200, "<I", 0x8)
+        self.step(2)
+        self.assertEqual(self.e.cheats(), ["cheats switched on"])
+        self.g.w(self.g.clock + 0x200, "<I", 0)
+        self.g.w(self.g.pc + 0x224, "<I", 0x10)
+        self.step()
+        self.assertEqual(self.e.cheats(), ["cheats switched on", "flying"])
+
+    def test_collections_with_cheats_or_in_casual_mode_are_kept_apart(self):
+        e = self.e
+        e._collect("guns", "m60")
+        e.set_fair(False)
+        e._collect("guns", "bazooka")
+        self.assertEqual(self.stat("guns_used"), 2)
+        e.set_fair(True)
+        self.assertEqual(self.stat("guns_used"), 1)
+        e._cheated("cheats switched on")
+        e._collect("guns", "kalash")
+        self.assertEqual(self.stat("guns_used"), 3)
+        again = xiii_live.Engine(self.g, start_thread=False, store=self.store)     # the next run, without cheats
+        self.assertEqual(again.read({"stat": "guns_used"}), 1)
+        again._collect("guns", "kalash")
+        self.assertEqual(again.read({"stat": "guns_used"}), 2)
+        casual = xiii_live.Engine(self.g, start_thread=False, store=self.store, fair=False)
+        self.assertEqual(casual.read({"stat": "guns_used"}), 3)
+        again.set_fair(False)
+        self.assertEqual(again.read({"stat": "guns_used"}), 3)
+
+    def test_a_kill_seen_together_with_flying_isnt_fair(self):
+        self.step(2)
+        self.step(5)
+        self.g.w(self.g.pc + 0x224, "<I", 0x10)
+        self.g.kill(0)
+        self.step()
+        self.assertEqual(self.stat("kills"), 1)
+        self.assertEqual(self.e.playthrough["guns"], set())
+        self.assertTrue(self.e.playthrough["guns_casual"])
+
+    def test_a_body_that_became_something_else_isnt_flying(self):
+        self.g.w(self.g.ctrls[0] + 0x224, "<I", 0x10)                  # the same place in a soldier's mind: other data
+        self.e._look_for_flying(self.g.soldiers[0])
+        self.g.w(self.g.player + 0x1f0, "<I", self.g.ctrls[0])
+        self.e._look_for_flying(self.g.player)
+        self.assertEqual(self.e.cheats(), [])
+        self.g.w(self.g.player + 0x1f0, "<I", self.g.pc)
+        self.g.w(self.g.pc + 0x224, "<I", 0x10)
+        self.e._look_for_flying(self.g.player)
+        self.assertEqual(self.e.cheats(), ["flying"])
+
+    def test_a_cheat_from_before_the_app_was_started_again(self):
+        e = xiii_live.Engine(self.g, start_thread=False, store=self.store, cheats=["flying"])
+        e._collect("guns", "m60")
+        self.assertEqual(e.cheats(), ["flying"])
+        self.assertEqual(e.playthrough["guns"], set())
 
     def test_kills_by_name(self):
         self.step(2)

@@ -3,7 +3,8 @@
    - A byte pattern like the runner's room-loading code, with the room variable's address at +7,
      so the tracker's signature scan finds the room number exactly as it does in Undertale.
    - Gold and 8 inventory slots stored like GameMaker values: 16-byte records holding a double.
-   Commands on stdin: "room N", "gold N", "item SLOT ID". Writes the gold/items address to a file. */
+   Commands on stdin: "room N", "gold N", "item SLOT ID", "load ROOM GOLD" (both at once, as loading a save
+   does). Writes the gold/items address to a file. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,6 +25,7 @@ int main(int argc, char **argv) {
         if (!strncmp(line, "room ", 5)) room = atoi(line + 5);
         else if (!strncmp(line, "gold ", 5)) vars[0].v = atof(line + 5);
         else if (!strncmp(line, "item ", 5)) { int s, id; sscanf(line + 5, "%d %d", &s, &id); vars[1 + s].v = id; }
+        else if (!strncmp(line, "load ", 5)) { int r, g; sscanf(line + 5, "%d %d", &r, &g); room = r; vars[0].v = g; }
         else if (!strncmp(line, "quit", 4)) break;
         printf("ok\n"); fflush(stdout);
     }

@@ -50,6 +50,9 @@ PROPS = {
     "gunship_health": ("HelicoDeco", "Health"),
     "speed_limit": ("Pawn", "SpeedFactorLimit"), "key_num": ("Mover", "KeyNum"),
     "location": ("Actor", "Location"), "clock": ("LevelInfo", "TimeSeconds"),
+    # Cheats only work in a level that allows them, and none of the game's do. (Not Controller.bGodMode: the game
+    # turns that on by itself, in a level's opening flash, on the cable car and behind a mounted gun.)
+    "cheats": ("LevelInfo", "bAllowCheat"), "flying": ("PlayerController", "bCheatFlying"),
 }
 NEEDED = ("health", "killer", "hit_type", "bone", "weapon", "inventory", "charge")
 OFFSET_AT = 0x34        # UProperty.Offset in this build
@@ -106,6 +109,8 @@ STATS = ("difficulty", "kills", "headshots_level_max", "fist_ko_streak_max", "un
          "fbi_gadgets",              # different computers and machines used at FBI headquarters
          "mongoose_dazed_max",       # times the Mongoose was dazed by the missiles' steam in one attempt
          "mongoose_no_steam")        # the Mongoose beaten without XIII getting caught in it himself, in one attempt
+COLLECTIONS = {"crossbow": "crossbow_headshots", "objects": "improvised_kinds", "guns": "guns_used"}
+CASUAL = "_casual"
 ASYLUM, CLAN_MEETING, SPADS_CAMP = "prock01a", "sanc02a", "spads02a"
 MONGOOSE = "ssh102b"             # the last level: the fight with the Mongoose (his death is scripted, not a kill)
 FULL_HEALTH = 150                # on every difficulty; the game shows it as 100
@@ -162,15 +167,17 @@ NO_ENEMIES = {"plage00", "bateau01"}
 
 
 class Engine:
-    def __init__(self, proc, start_thread: bool = True, store: Path | None = None):
-        """store: a small file for what lasts a whole playthrough (unique enemies), across game sessions."""
+    def __init__(self, proc, start_thread: bool = True, store: Path | None = None, fair: bool = True,
+                 cheats: list[str] | tuple = ()):
+        """store: a small file for what lasts a whole playthrough (unique enemies), across game sessions.
+        fair: not in Casual mode (set_fair changes it later). cheats: seen earlier in this run of the game."""
         self.proc = proc
         self.store = store
+        self._fair = fair
+        self._cheats: list[str] = list(cheats)     # seen in this run of the game
         self.playthrough = self._load_playthrough()
         self.stats = {k: 0 for k in STATS}
-        self.stats["crossbow_headshots"] = len(self.playthrough["crossbow"])
-        self.stats["improvised_kinds"] = len(self.playthrough["objects"])
-        self.stats["guns_used"] = len(self.playthrough["guns"])
+        self._count_collections()
         self.events: list[dict] = []          # recent, for debugging (kept short)
         self.errors: list[str] = []           # each different error once (the tracker prints them to app.log)
         self.done: dict[str, int] = {}        # maps finished this session
@@ -234,7 +241,7 @@ class Engine:
             data = json.loads(self.store.read_text(encoding="utf-8")) if self.store else {}
         except (OSError, ValueError):
             data = {}
-        return {k: set(data.get(k, [])) for k in ("crossbow", "objects", "guns")}
+        return {k: set(data.get(k, [])) for what in COLLECTIONS for k in (what, what + CASUAL)}
 
     def _save_playthrough(self):
         if not self.store:
@@ -247,9 +254,22 @@ class Engine:
             pass
 
     def _new_playthrough(self):
-        self.playthrough["crossbow"] = set()         # the other collections are for good
-        self.stats["crossbow_headshots"] = 0
+        for k in ("crossbow", "crossbow" + CASUAL):  # the other collections are for good
+            self.playthrough[k] = set()
+        self._count_collections()
         self._save_playthrough()
+
+    def _count_collections(self):
+        """What was collected in Casual mode or with cheats only counts there."""
+        casual = bool(self._cheats) or not self._fair
+        for what, stat in COLLECTIONS.items():
+            self.stats[stat] = len(self.playthrough[what] | (self.playthrough[what + CASUAL] if casual else set()))
+
+    def set_fair(self, fair: bool):
+        if fair != self._fair:
+            with self._lock:
+                self._fair = fair
+                self._count_collections()
 
     # -- setup -----------------------------------------------------------------------------------
     def _learn(self):
@@ -469,8 +489,11 @@ class Engine:
             kind = self.class_name.get(int.from_bytes(h[cls_at:cls_at + 4], "little"), "")
             if kind == "PlayerStart" and "location" in self.off and self._top(a) == level:
                 self._start = self._at(a)
-            elif kind == "LevelInfo" and "clock" in self.off and self._top(a) == level:
-                self._clock_of = a
+            elif kind == "LevelInfo" and self._top(a) == level:
+                if "clock" in self.off:
+                    self._clock_of = a
+                if self._flag(a, "cheats"):
+                    self._cheated("cheats switched on")
 
     def _new_life(self, player):
         """XIII has a new body: the level begins, or he's back at its start or at a checkpoint. A level started over
@@ -627,8 +650,20 @@ class Engine:
                 continue
 
     # -- one look at the game --------------------------------------------------------------------
+    def _look_for_flying(self, player):
+        if not player or "controller" not in self.off:
+            return
+        try:                                     # (his body from the level before may be something else by now)
+            mind = self._u32(player + self.off["controller"]) if self._cls(player) == "XIIIPlayerPawn" else 0
+            if mind and self._is_a(self._u32(mind + self.objs.layout["obj_class"]), "PlayerController") \
+                    and self._flag(mind, "flying"):
+                self._cheated("flying")
+        except OSError:
+            pass
+
     def step(self, now: float):
         off = self.off
+        self._look_for_flying(self._player)      # before a level's end, or anything else, is noted
         if now - self._last_scan > RESCAN and not self._fanning:
             self._last_scan = now
             cls_at = self.objs.layout["obj_class"]
@@ -661,6 +696,7 @@ class Engine:
             except OSError:
                 continue
         with self._lock:
+            self._look_for_flying(player)
             self._look_at_player(player, now)
             self._look_at_pawns(player, now)
 
@@ -746,6 +782,14 @@ class Engine:
                     self._hook_chain += 1
                     self._max("hook_chain_max", self._hook_chain)
                 self._last_hook = point
+
+    def cheats(self) -> list[str]:
+        return list(self._cheats)
+
+    def _cheated(self, what: str):
+        if what not in self._cheats:
+            self._cheats.append(what)
+            self._count_collections()
 
     def _flag(self, obj, name) -> bool:
         return bool(obj and name in self.off and self._u32(obj + self.off[name]) & self.mask.get(name, 0))
@@ -877,12 +921,18 @@ class Engine:
     def _apart(self, a, b) -> float:
         return math.dist(self._at(a), self._at(b)) if "location" in self.off else 0.0
 
-    def _collect(self, what: str, stat: str, kind: str | None):
-        """One more different kind of something, kept for good."""
-        if kind and kind not in self.playthrough[what]:
-            self.playthrough[what].add(kind)
-            self.stats[stat] = len(self.playthrough[what])
-            self._save_playthrough()
+    def _collect(self, what: str, item: str | None):
+        """One more different kind of something, kept for good. In Casual mode or with cheats it's kept apart, until
+        it's done again without."""
+        fair, casual = self.playthrough[what], self.playthrough[what + CASUAL]
+        is_fair = self._fair and not self._cheats
+        if not item or item in fair or (item in casual and not is_fair):
+            return
+        (fair if is_fair else casual).add(item)
+        if is_fair:
+            casual.discard(item)
+        self._count_collections()
+        self._save_playthrough()
 
     def _situational(self, victim, player, w, dmg, bone):
         """What XIII was doing when he got the kill: hanging from the hook, on a zip line, two guns..."""
@@ -896,10 +946,7 @@ class Engine:
             # Each enemy once per playthrough: reloading and killing the same guard again adds nothing.
             # Enemies placed in a level keep their name every time it loads.
             key = f"{self.run['level']}:{self._who.get(victim) or victim}"
-            if key not in self.playthrough["crossbow"]:
-                self.playthrough["crossbow"].add(key)
-                self.stats["crossbow_headshots"] = len(self.playthrough["crossbow"])
-                self._save_playthrough()
+            self._collect("crossbow", key)
         if w == "fusilsnipe" and self._armed.get(victim, "").startswith("fusilsnipe"):
             self.stats["counter_sniper"] = 1
         if self._flag(player, "holding"):
@@ -938,7 +985,7 @@ class Engine:
         self._max("fist_ko_streak_max", self._fist_streak)
         if w.startswith("deco"):
             self._bump("improvised_kos")
-            self._collect("objects", "improvised_kinds", OBJECTS.get(w))
+            self._collect("objects", OBJECTS.get(w))
             if w == "decowball":
                 self._bump("cue_ball_kos")
             self._object = ("", 0.0)                 # one object, one man
@@ -974,7 +1021,7 @@ class Engine:
         if unseen and stabbed:
             self._bump("unseen_stabs")
         self._situational(victim, player, w, dmg, bone)
-        self._collect("guns", "guns_used", {"DTGrenaded": "grenade", "DTRocketed": "bazooka"}.get(dmg) or GUNS.get(w))
+        self._collect("guns", {"DTGrenaded": "grenade", "DTRocketed": "bazooka"}.get(dmg) or GUNS.get(w))
         self._sniper_streak = self._sniper_streak + 1 if w == "fusilsnipe" else 0
         self._max("sniper_streak_max", self._sniper_streak)
         if w == "magnum":
