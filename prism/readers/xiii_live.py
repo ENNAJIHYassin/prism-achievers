@@ -167,11 +167,12 @@ NO_ENEMIES = {"plage00", "bateau01"}
 
 
 class Engine:
-    def __init__(self, proc, start_thread: bool = True, store: Path | None = None):
-        """store: a small file for what lasts a whole playthrough (unique enemies), across game sessions."""
+    def __init__(self, proc, start_thread: bool = True, store: Path | None = None, fair: bool = True):
+        """store: a small file for what lasts a whole playthrough (unique enemies), across game sessions.
+        fair: not in Casual mode (set_fair changes it later)."""
         self.proc = proc
         self.store = store
-        self._fair = True                     # not in Casual mode (the tracker says)
+        self._fair = fair
         self._cheats: list[str] = []          # cheats seen in this run of the game
         self.playthrough = self._load_playthrough()
         self.stats = {k: 0 for k in STATS}
@@ -682,10 +683,10 @@ class Engine:
             except OSError:
                 continue
         with self._lock:
-            self._look_at_player(player, now)
-            self._look_at_pawns(player, now)
             if player and "controller" in off and self._flag(self._u32(player + off["controller"]), "flying"):
                 self._cheated("flying")
+            self._look_at_player(player, now)
+            self._look_at_pawns(player, now)
 
     def _look_at_player(self, player, now):
         off = self.off

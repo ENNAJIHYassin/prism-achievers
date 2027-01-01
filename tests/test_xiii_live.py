@@ -234,8 +234,20 @@ class Live(unittest.TestCase):
         self.assertEqual(again.read({"stat": "guns_used"}), 1)
         again._collect("guns", "kalash")
         self.assertEqual(again.read({"stat": "guns_used"}), 2)
+        casual = xiii_live.Engine(self.g, start_thread=False, store=self.store, fair=False)
+        self.assertEqual(casual.read({"stat": "guns_used"}), 3)
         again.set_fair(False)
         self.assertEqual(again.read({"stat": "guns_used"}), 3)
+
+    def test_a_kill_seen_together_with_flying_isnt_fair(self):
+        self.step(2)
+        self.step(5)
+        self.g.w(self.g.pc + 0x224, "<I", 0x10)
+        self.g.kill(0)
+        self.step()
+        self.assertEqual(self.stat("kills"), 1)
+        self.assertEqual(self.e.playthrough["guns"], set())
+        self.assertTrue(self.e.playthrough["guns_casual"])
 
     def test_kills_by_name(self):
         self.step(2)

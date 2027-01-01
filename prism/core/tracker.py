@@ -484,7 +484,9 @@ class LiveGame:
             return
         if self.game.get("engine") == "xiii":
             from prism.readers import xiii_live
-            self.xiii = xiii_live.Engine(self.proc, store=playthrough_path(self.game["id"]))
+            from prism.core import modes
+            self.xiii = xiii_live.Engine(self.proc, store=playthrough_path(self.game["id"]),
+                                         fair=not modes.is_casual(data_dir(), self.game["id"]))
             print("  XIII: reading kills, pickups and difficulty live." if self.xiii.ok else
                   f"  (XIII's objects couldn't be read: {self.xiii.error}; the log still counts)", flush=True)
         if self.game.get("engine") == "oblivion":
