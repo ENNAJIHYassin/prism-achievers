@@ -1374,7 +1374,11 @@ def check_and_unlock(game: dict, st: State, notify_user: bool = True, unlocks: d
                 armed.discard(ach["id"])      # done again live: Verified now (see redone_live)
             else:
                 if not evaluate(ach["condition"], st):
-                    armed.add(ach["id"])      # not met right now: a fresh unlock will count
+                    # Not met right now: a fresh unlock will count. But only once there's something to read: at
+                    # the title screen nothing is met, and loading the same old save isn't doing it again.
+                    ready = st.channel_ready
+                    if not isinstance(ready, dict) or ready.get(channel_of(ach, game)) is not None:
+                        armed.add(ach["id"])
                     continue
                 if not fairly(ach, st):
                     continue                  # part of what it counts was done in Casual mode or with cheats
@@ -1679,6 +1683,7 @@ def _track(live: LiveGame, game: dict, save_override, notify_user, child, max_se
             mem_session = live.session
             channel_ready["memory"] = None
             _SEEN_UNMET.pop(game["id"], None)
+            _ARMED.pop(game["id"], None)      # another save was open then: what this one holds isn't new either
             prev_mem = None
         changed = update_fair_counts(game, counters, mem, prev_mem, saves, verified_mode and not cheating.seen)
         changed = update_counters(game, counters, mem, prev_mem, saves) or changed

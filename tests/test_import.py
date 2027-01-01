@@ -77,6 +77,39 @@ class Import(unittest.TestCase):
         self.assertNotIn("casual", self.unlocks["live"])
         self.assertIn("casual_before", self.unlocks["live"])
 
+    def test_the_title_screen_doesnt_make_an_old_save_count_again(self):
+        # Nothing is met at a title screen: loading the same save after it isn't doing it again.
+        ready = {"saves": 100.0, "memory": 100.0}
+        self.tick(100.0, {"file": {"done": 0}}, {"kills": 5}, ready)           # imported
+        self.tick(200.0, {"file": {"done": 0}}, {"kills": None}, {"saves": 100.0, "memory": None})
+        self.tick(300.0, {"file": {"done": 0}}, {"kills": 5}, {"saves": 100.0, "memory": 300.0})
+        self.assertTrue(self.unlocks["live"].get("casual"))
+
+    def test_another_save_opened_after_a_new_game_doesnt_either(self):
+        class Live:
+            enabled, attached, mem_fields, other_version = True, False, {}, False
+            looks = [(1, 5), (1, 5), (2, 0), (2, 0), (3, 5), (3, 5), (3, 5)]    # (which save is open, its kills)
+
+            def __init__(self, *a, **k):
+                self.session, self.n = 1, 0
+
+            def try_attach(self):
+                self.attached = True
+
+            def read_fields(self):
+                self.session, kills = self.looks[min(self.n, len(self.looks) - 1)]
+                self.n += 1
+                return {"kills": kills}
+
+            def detach(self, *a):
+                pass
+
+        self.g["process"] = {"names": ["imp.exe"]}
+        with mock.patch.object(tracker, "LiveGame", Live), mock.patch.object(tracker, "POLL_SECONDS", 0.02), \
+                mock.patch("builtins.print"):
+            tracker.run_tracker(self.g, None, notify_user=False, uploader=mock.Mock(), max_seconds=0.5)
+        self.assertTrue(tracker.load_unlocks("imp")["live"].get("casual"))
+
     def test_master_follows_the_set(self):
         ready = {"saves": 100.0, "memory": 100.0}
         self.tick(100.0, {"file": {"done": 1}}, {"kills": 0}, ready)           # "old" imported
