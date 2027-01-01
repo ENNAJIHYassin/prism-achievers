@@ -86,6 +86,24 @@ class Import(unittest.TestCase):
         self.tick(300.0, {"file": {"done": 0}}, {"kills": 5}, {"saves": 100.0, "memory": 300.0})
         self.assertTrue(self.unlocks["live"].get("casual"))
 
+    def test_nor_does_a_menu_where_the_values_are_gone_for_a_moment(self):
+        for engine in ({}, {"xiii": {"stat": "kills"}}):
+            with self.subTest(engine=engine):
+                self.g["fields"]["kills"].update(engine)
+                self.unlocks.clear()
+                ready = {"saves": 100.0, "memory": 100.0}                       # the same session all along
+                for now, kills in ((100.0, 5), (200.0, None), (300.0, 5)):
+                    self.tick(now, {"file": {"done": 0}}, {"kills": kills}, ready)
+                self.assertTrue(self.unlocks["live"].get("casual"))
+
+    def test_an_old_save_loaded_from_the_menu_was_done_before(self):
+        # Something is readable at the menu, but not the kills: that isn't "no kills yet".
+        self.g["fields"]["room"] = {"src": "memory"}
+        ready = {"saves": 100.0, "memory": 100.0}
+        self.tick(100.0, {"file": {"done": 0}}, {"room": 1, "kills": None}, ready)
+        self.tick(101.0, {"file": {"done": 0}}, {"room": 2, "kills": 5}, ready)
+        self.assertTrue(self.unlocks["live"].get("imported"))
+
     def test_another_save_opened_after_a_new_game_doesnt_either(self):
         seen = threading.Event()
 
