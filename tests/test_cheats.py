@@ -50,6 +50,29 @@ class Watch(unittest.TestCase):
         w.look(Proc(2), None, r)
         self.assertEqual(w.seen, [])
 
+    def test_kept_when_only_the_app_is_started_again(self):
+        store = Path(tempfile.mkdtemp()) / "x.cheats.json"
+        started = {1: 500}
+        with mock.patch.object(memreader, "process_started", side_effect=started.get):
+            cheats.Watch({}, store).look(Proc(1), Reader("god mode"))
+            again = cheats.Watch({}, store)
+            self.assertEqual(again.look(Proc(1), Reader()), [])
+            self.assertEqual(again.seen, ["god mode"])
+            started[1] = 900                                           # another run that got the same number
+            again = cheats.Watch({}, store)
+            again.look(Proc(1), Reader())
+            self.assertEqual(again.seen, [])
+            store.write_text("[broken")
+            again = cheats.Watch({}, store)
+            again.look(Proc(1), Reader())
+            self.assertEqual(again.seen, [])
+
+    def test_when_a_process_started(self):
+        import os
+        self.assertEqual(memreader.process_started(os.getpid()), memreader.process_started(os.getpid()))
+        self.assertIsNotNone(memreader.process_started(os.getpid()))
+        self.assertIsNone(memreader.process_started(2 ** 22 + 5))
+
     def test_a_read_that_fails_isnt_a_cheat(self):
         w = cheats.Watch({})
         self.assertEqual(w.look(Proc(), Reader("loading"), Reader("flying")), ["flying"])

@@ -393,7 +393,7 @@ class LiveGame:
         # loaded in game. The run loop treats what the first reads of a session show as imported.
         self.session = 0
         self._in_game = False
-        self.cheats = cheats.Watch(game)
+        self.cheats = cheats.Watch(game, cheats_path(game["id"]))
         self.mem_fields = {n: f for n, f in game["fields"].items() if f["src"] == "memory"}
         # Layout checks that involve a single field double as a range filter for that field.
         self._ranges = {rule["fields"][0]: rule["expr"]
@@ -485,8 +485,10 @@ class LiveGame:
         if self.game.get("engine") == "xiii":
             from prism.readers import xiii_live
             from prism.core import modes
+            self.cheats.start(self.proc.pid)
             self.xiii = xiii_live.Engine(self.proc, store=playthrough_path(self.game["id"]),
-                                         fair=not modes.is_casual(data_dir(), self.game["id"]))
+                                         fair=not modes.is_casual(data_dir(), self.game["id"]),
+                                         cheats=self.cheats.seen)
             print("  XIII: reading kills, pickups and difficulty live." if self.xiii.ok else
                   f"  (XIII's objects couldn't be read: {self.xiii.error}; the log still counts)", flush=True)
         if self.game.get("engine") == "oblivion":
@@ -865,6 +867,11 @@ def progress(cond: dict | None, st: State) -> str:
 def playthrough_path(game_id: str) -> Path:
     """What a game's own reader remembers for a whole playthrough (XIII's different enemies)."""
     return data_dir() / f"{game_id}.playthrough.json"
+
+
+def cheats_path(game_id: str) -> Path:
+    """The cheats seen in the run of the game they were last seen in (cheats.py)."""
+    return data_dir() / f"{game_id}.cheats.json"
 
 
 def counters_path(game_id: str) -> Path:
@@ -1610,7 +1617,7 @@ def _track(live: LiveGame, game: dict, save_override, notify_user, child, max_se
     # Save-file games (no memory reading): notice the game's process to know it's running and closed.
     proc_seen, proc_check, proc_closed = False, 0.0, False
     # The game's own cheats (a stand-in for LiveGame in the tests may not have them).
-    cheating, told_cheats = getattr(live, "cheats", None) or cheats.Watch(game), False
+    cheating, told_cheats = getattr(live, "cheats", None) or cheats.Watch(game, cheats_path(game["id"])), False
     watch_proc = not live.enabled and bool(game.get("process")) and (until_closed or bool(cheating.modules))
     last_trail = -1e9
     channel_ready = {"saves": None, "memory": None}

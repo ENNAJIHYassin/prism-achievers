@@ -167,13 +167,14 @@ NO_ENEMIES = {"plage00", "bateau01"}
 
 
 class Engine:
-    def __init__(self, proc, start_thread: bool = True, store: Path | None = None, fair: bool = True):
+    def __init__(self, proc, start_thread: bool = True, store: Path | None = None, fair: bool = True,
+                 cheats: list[str] | tuple = ()):
         """store: a small file for what lasts a whole playthrough (unique enemies), across game sessions.
-        fair: not in Casual mode (set_fair changes it later)."""
+        fair: not in Casual mode (set_fair changes it later). cheats: seen earlier in this run of the game."""
         self.proc = proc
         self.store = store
         self._fair = fair
-        self._cheats: list[str] = []          # cheats seen in this run of the game
+        self._cheats: list[str] = list(cheats)     # seen in this run of the game
         self.playthrough = self._load_playthrough()
         self.stats = {k: 0 for k in STATS}
         self._count_collections()
@@ -649,8 +650,16 @@ class Engine:
                 continue
 
     # -- one look at the game --------------------------------------------------------------------
+    def _look_for_flying(self, player):
+        try:
+            if player and "controller" in self.off and self._flag(self._u32(player + self.off["controller"]), "flying"):
+                self._cheated("flying")
+        except OSError:
+            pass                                 # a body from the level before
+
     def step(self, now: float):
         off = self.off
+        self._look_for_flying(self._player)      # before a level's end, or anything else, is noted
         if now - self._last_scan > RESCAN and not self._fanning:
             self._last_scan = now
             cls_at = self.objs.layout["obj_class"]
@@ -683,8 +692,7 @@ class Engine:
             except OSError:
                 continue
         with self._lock:
-            if player and "controller" in off and self._flag(self._u32(player + off["controller"]), "flying"):
-                self._cheated("flying")
+            self._look_for_flying(player)
             self._look_at_player(player, now)
             self._look_at_pawns(player, now)
 
