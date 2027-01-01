@@ -249,6 +249,17 @@ class Live(unittest.TestCase):
         self.assertEqual(self.e.playthrough["guns"], set())
         self.assertTrue(self.e.playthrough["guns_casual"])
 
+    def test_a_body_that_became_something_else_isnt_flying(self):
+        self.g.w(self.g.ctrls[0] + 0x224, "<I", 0x10)                  # the same place in a soldier's mind: other data
+        self.e._look_for_flying(self.g.soldiers[0])
+        self.g.w(self.g.player + 0x1f0, "<I", self.g.ctrls[0])
+        self.e._look_for_flying(self.g.player)
+        self.assertEqual(self.e.cheats(), [])
+        self.g.w(self.g.player + 0x1f0, "<I", self.g.pc)
+        self.g.w(self.g.pc + 0x224, "<I", 0x10)
+        self.e._look_for_flying(self.g.player)
+        self.assertEqual(self.e.cheats(), ["flying"])
+
     def test_a_cheat_from_before_the_app_was_started_again(self):
         e = xiii_live.Engine(self.g, start_thread=False, store=self.store, cheats=["flying"])
         e._collect("guns", "m60")

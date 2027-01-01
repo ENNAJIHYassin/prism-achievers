@@ -651,11 +651,15 @@ class Engine:
 
     # -- one look at the game --------------------------------------------------------------------
     def _look_for_flying(self, player):
-        try:
-            if player and "controller" in self.off and self._flag(self._u32(player + self.off["controller"]), "flying"):
+        if not player or "controller" not in self.off:
+            return
+        try:                                     # (his body from the level before may be something else by now)
+            mind = self._u32(player + self.off["controller"]) if self._cls(player) == "XIIIPlayerPawn" else 0
+            if mind and self._is_a(self._u32(mind + self.objs.layout["obj_class"]), "PlayerController") \
+                    and self._flag(mind, "flying"):
                 self._cheated("flying")
         except OSError:
-            pass                                 # a body from the level before
+            pass
 
     def step(self, now: float):
         off = self.off
