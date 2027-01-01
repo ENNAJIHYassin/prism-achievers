@@ -358,6 +358,10 @@ def _check_guards(game: dict, bad: list[str]) -> None:
     confirm = game.get("confirm_files")
     if confirm and not (isinstance(confirm, dict) and _is_number(confirm.get("hold", 15))):
         bad.append("\"confirm_files\" isn't written properly")
+    tools = game.get("cheats")
+    if tools and not (isinstance(tools, dict) and isinstance(tools.get("modules"), list)
+                      and all(isinstance(m, str) for m in tools["modules"])):
+        bad.append("\"cheats\" isn't written properly")
     for a in game["achievements"]:
         for k in GUARDS if isinstance(a, dict) else ():
             g = a.get(k)

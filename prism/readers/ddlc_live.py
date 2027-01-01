@@ -115,6 +115,13 @@ class Engine:
         if self._own:
             self._own.close()
 
+    def cheats(self) -> list[str]:
+        """Ren'Py's console and developer menu, which are off unless the game's files were changed."""
+        if not self.rp or not self.ok:
+            return []
+        return [f"Ren'Py {what}" for what, name in (("console", "console"), ("developer mode", "developer"))
+                if self.rp.config(name) is True]
+
     def read(self, name: str):
         now = time.monotonic()
         if self.rp is None and now >= self._next_try:

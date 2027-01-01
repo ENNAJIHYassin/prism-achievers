@@ -44,6 +44,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+from prism.core import cheats
 from prism.core import memreader
 from prism.core import order
 from prism.core import safe_expr
@@ -392,6 +393,7 @@ class LiveGame:
         # loaded in game. The run loop treats what the first reads of a session show as imported.
         self.session = 0
         self._in_game = False
+        self.cheats = cheats.Watch(game)
         self.mem_fields = {n: f for n, f in game["fields"].items() if f["src"] == "memory"}
         # Layout checks that involve a single field double as a range filter for that field.
         self._ranges = {rule["fields"][0]: rule["expr"]
@@ -543,6 +545,12 @@ class LiveGame:
             return None
         if getattr(self, "other_version", False):
             return dict.fromkeys(self.mem_fields)
+        if getattr(self, "cheats", None):
+            try:
+                self.cheats.look(self.proc, *(getattr(self, r, None) for r in ("xiii", "oblivion", "ddlc")))
+            except memreader.ProcessGone:
+                self.detach()
+                return None
         values = {}
         xiii = getattr(self, "xiii", None)
         if xiii is not None:              # the XIII engine's own errors, each once (it never raises)
@@ -736,6 +744,7 @@ class State:
         # met within IMPORT_SECONDS of that was done before the tracker was watching (see is_import).
         self.channel_ready: dict | None = None
         self.now: float | None = None
+        self.cheats: list[str] = []      # the game's own cheats used in this run (cheats.py)
 
     def get(self, field_name: str, previous: bool = False):
         spec = self.game["fields"][field_name]
@@ -943,6 +952,26 @@ def update_counters(game: dict, counters: dict, mem: dict | None, prev: dict | N
     return changed
 
 
+FAIR = "+fair"
+
+
+def update_fair_counts(game: dict, counters: dict, mem: dict | None, prev: dict | None, saves: dict | None,
+                       fair_now: bool) -> bool:
+    """The running totals again, without what was added in Casual mode or with cheats (counters["+fair"]): only
+    those count for a Verified unlock. Kept from the first time it makes a difference. Before update_counters."""
+    fair = counters.get(FAIR)
+    if fair_now:
+        return fair is not None and update_counters(game, fair, mem, prev, saves)
+    if fair is None:
+        names = [n for n, f in game["fields"].items() if f.get("src") == "counter"]
+        if not names:
+            return False
+        counters[FAIR] = {k: list(v) if isinstance(v, list) else v for n in names for k in (n, f"{n}@")
+                          if (v := counters.get(k)) is not None}
+        return True
+    return False
+
+
 def unlocks_path(game_id: str) -> Path:
     return data_dir() / f"{game_id}.unlocks.json"
 
@@ -997,13 +1026,23 @@ def channel_of(ach: dict, game: dict) -> str:
 LIVE_SUFFIX = "+live"
 
 
-class LiveState(State):
-    """The same check with every number seen grow while tracking in place of its full value:
-    counts from a save made before tracking stay out (see redone_live)."""
+class FairState(State):
+    """The same check without what was counted in Casual mode or with cheats (see update_fair_counts)."""
 
     def __init__(self, st: State):
         super().__init__(st.game, st.saves, st.memory, st.prev_memory)
         self.unlocked, self.counters = st.unlocked, st.counters
+
+    def get(self, field_name: str, previous: bool = False):
+        fair = self.counters.get(FAIR)
+        if fair is not None and self.game["fields"][field_name]["src"] == "counter":
+            return fair.get(field_name, 0)
+        return super().get(field_name, previous)
+
+
+class LiveState(FairState):
+    """The same check with every number seen grow while tracking in place of its full value:
+    counts from a save made before tracking stay out (see redone_live)."""
 
     def get(self, field_name: str, previous: bool = False):
         spec = self.game["fields"][field_name]
@@ -1241,13 +1280,14 @@ def trail_point(game: dict, st: "State") -> dict:
 
 
 def check_and_unlock(game: dict, st: State, notify_user: bool = True, unlocks: dict | None = None) -> list[dict]:
-    """Unlocks what's newly met. Casual mode (modes.py) marks new unlocks Casual; in Verified mode a
-    Casual unlock (the player's choice or the website's) can be earned again as Verified."""
+    """Unlocks what's newly met. Casual mode (modes.py) marks new unlocks Casual, and so does a cheat used in
+    this run of the game (cheats.py); otherwise a Casual unlock can be earned again as Verified."""
     from prism.core import modes
     if unlocks is None:
         unlocks = load_unlocks(game["id"])
     casual_now = modes.is_casual(data_dir(), game["id"])
     downgraded = modes.server_casual(data_dir(), game["id"])
+    cheated = st.cheats if isinstance(getattr(st, "cheats", None), list) else []
     armed = _ARMED.setdefault(game["id"], set())
     newly, imported = [], []
     st.unlocked = set(unlocks)
@@ -1261,7 +1301,11 @@ def check_and_unlock(game: dict, st: State, notify_user: bool = True, unlocks: d
             # older website still lists it.
             by_website = ach["id"] in downgraded and not entry.get("casual")
             was_casual = entry.get("casual") or by_website
-            if casual_now or not was_casual:
+            if not was_casual:
+                continue
+            if casual_now or cheated:
+                if evaluate(ach["condition"], st):
+                    armed.discard(ach["id"])  # met with cheats: once they're gone it has to be unmet again first
                 continue
             if order.missing(ach["id"], need, unlocks):
                 continue                      # Verified only in order: what comes before it first
@@ -1285,16 +1329,22 @@ def check_and_unlock(game: dict, st: State, notify_user: bool = True, unlocks: d
         # Out of order (something that comes before it isn't unlocked): Casual, like progress the app didn't see.
         early = order.missing(ach["id"], need, unlocks) if entry is None else []
         # Somewhere it can't happen in the game (the save file was edited by hand?): Casual too.
-        elsewhere = misplaced(ach, st, game) if entry is None and not importing and not casual_now else None
+        elsewhere = misplaced(ach, st, game) if entry is None and not importing and not casual_now and not cheated \
+            else None
         if elsewhere == HOLD:
             continue                          # met, but the live value it goes with may not be read yet
+        # Part of what it counts was done in Casual mode or with cheats.
+        mixed = entry is None and not casual_now and not cheated and isinstance(st.counters, dict) \
+            and FAIR in st.counters and not evaluate(ach["condition"], FairState(st))
         unlocks[ach["id"]] = {
             "unlocked_at": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
             "unverified_rule": uses_unverified(ach["condition"], game),
-            **({"casual": True} if casual_now or importing or early or elsewhere else {}),
+            **({"casual": True} if casual_now or importing or early or elsewhere or cheated or mixed else {}),
             **({"imported": True} if importing else {}),
             **({"out_of_order": early} if early else {}),
             **({"wrong_place": elsewhere} if elsewhere else {}),
+            **({"cheats": list(cheated)} if cheated and not importing else {}),
+            **({"casual_progress": True} if mixed else {}),
             **({"proof": proof_of(ach, st, game)} if game.get("trail") else {}),
             **({"casual_before": entry["unlocked_at"]} if entry is not None else {}),
         }
@@ -1305,8 +1355,10 @@ def check_and_unlock(game: dict, st: State, notify_user: bool = True, unlocks: d
         for ach in newly:
             early = unlocks.get(ach["id"], {}).get("out_of_order")
             elsewhere = unlocks.get(ach["id"], {}).get("wrong_place")
-            announce(game, ach, notify_user, casual=casual_now or bool(early) or bool(elsewhere),
+            announce(game, ach, notify_user, casual=bool(unlocks.get(ach["id"], {}).get("casual")),
                      again=ach["id"] in unlocks and "casual_before" in unlocks[ach["id"]])
+            if cheated:
+                print(f"  (Casual: a cheat was used in this run of the game: {', '.join(cheated)})", flush=True)
             if elsewhere:
                 print(f"  (Casual: the game didn't do this here ({elsewhere}): the save file changed on its own?"
                       " Earn it in the game to make it Verified)", flush=True)
@@ -1503,6 +1555,8 @@ def _track(live: LiveGame, game: dict, save_override, notify_user, child, max_se
     # Save-file games (no memory reading): notice the game's process to know it's running and closed.
     watch_proc = until_closed and not live.enabled and bool(game.get("process"))
     proc_seen, proc_check = False, 0.0
+    # The game's own cheats (a stand-in for LiveGame in the tests may not have them).
+    cheating, told_cheats = getattr(live, "cheats", None) or cheats.Watch(game), False
     last_trail = -1e9
     channel_ready = {"saves": None, "memory": None}
     if live.enabled:
@@ -1551,9 +1605,18 @@ def _track(live: LiveGame, game: dict, save_override, notify_user, child, max_se
             channel_ready["memory"] = None
             _SEEN_UNMET.pop(game["id"], None)
             prev_mem = None
-        changed = update_counters(game, counters, mem, prev_mem, saves)
         from prism.core import modes
-        if (not live.enabled or live.attached) and not modes.is_casual(data_dir(), game["id"]):
+        verified_mode = not modes.is_casual(data_dir(), game["id"])
+        changed = update_fair_counts(game, counters, mem, prev_mem, saves, verified_mode and not cheating.seen)
+        changed = update_counters(game, counters, mem, prev_mem, saves) or changed
+        if cheating.seen and not told_cheats and verified_mode:
+            print(f"[{datetime.now():%H:%M:%S}] A cheat was used: {', '.join(cheating.seen)}. What's unlocked from "
+                  "here is Casual, until the game is started again without it.", flush=True)
+            if notify_user and NOTIFY:
+                NOTIFY(f"{game['name']}: a cheat was used, so what you unlock from now on is Casual. "
+                       "Restart the game without cheats to earn Verified achievements.")
+        told_cheats = bool(cheating.seen)
+        if (not live.enabled or live.attached) and verified_mode and not cheating.seen:
             # Growth counts once a channel is past its import window: what a session shows in its
             # first seconds is a loaded save arriving, not play (seen in Fallout: a load zeroes the
             # kills, then reads the save's back in, which looked like a rat killed live).
@@ -1573,6 +1636,7 @@ def _track(live: LiveGame, game: dict, save_override, notify_user, child, max_se
         st.counters = counters
         st.channel_ready, st.now = channel_ready, tick
         st.session = mem_session
+        st.cheats = list(cheating.seen)
         # Proof of play: what the game shows, once a minute and at every unlock, for the website. Games
         # read from their files only (TrackMania): while their process runs.
         trail_on = bool(game.get("trail")) and ((live.attached and channel_ready["memory"] is not None)
@@ -1599,7 +1663,10 @@ def _track(live: LiveGame, game: dict, save_override, notify_user, child, max_se
             return
         if watch_proc and tick - proc_check >= PROCESS_SCAN_SECONDS:
             proc_check = tick
-            running = bool(memreader.find_process(game["process"]["names"]))
+            pid = memreader.find_process(game["process"]["names"])
+            running = bool(pid)
+            if pid:
+                cheating.look_at(pid)
             if running and not proc_seen:
                 proc_seen = True
                 if notify_user:

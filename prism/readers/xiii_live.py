@@ -50,6 +50,9 @@ PROPS = {
     "gunship_health": ("HelicoDeco", "Health"),
     "speed_limit": ("Pawn", "SpeedFactorLimit"), "key_num": ("Mover", "KeyNum"),
     "location": ("Actor", "Location"), "clock": ("LevelInfo", "TimeSeconds"),
+    # Cheats only work in a level that allows them, and none of the game's do. (Not Controller.bGodMode: the game
+    # turns that on by itself, in a level's opening flash, on the cable car and behind a mounted gun.)
+    "cheats": ("LevelInfo", "bAllowCheat"), "flying": ("PlayerController", "bCheatFlying"),
 }
 NEEDED = ("health", "killer", "hit_type", "bone", "weapon", "inventory", "charge")
 OFFSET_AT = 0x34        # UProperty.Offset in this build
@@ -181,6 +184,7 @@ class Engine:
         self.docs: dict[str, int] = {}
         self._docs_attempt = 0
         self.secs: dict[str, float] = {}      # map -> seconds the finishing life took
+        self._cheats: list[str] = []          # cheats seen in this run of the game
         self._start = None                    # where the level begins, and the object with its clock
         self._clock_of = None
         self._lock = threading.Lock()
@@ -469,8 +473,11 @@ class Engine:
             kind = self.class_name.get(int.from_bytes(h[cls_at:cls_at + 4], "little"), "")
             if kind == "PlayerStart" and "location" in self.off and self._top(a) == level:
                 self._start = self._at(a)
-            elif kind == "LevelInfo" and "clock" in self.off and self._top(a) == level:
-                self._clock_of = a
+            elif kind == "LevelInfo" and self._top(a) == level:
+                if "clock" in self.off:
+                    self._clock_of = a
+                if self._flag(a, "cheats"):
+                    self._cheated("cheats switched on")
 
     def _new_life(self, player):
         """XIII has a new body: the level begins, or he's back at its start or at a checkpoint. A level started over
@@ -663,6 +670,8 @@ class Engine:
         with self._lock:
             self._look_at_player(player, now)
             self._look_at_pawns(player, now)
+            if player and "controller" in off and self._flag(self._u32(player + off["controller"]), "flying"):
+                self._cheated("flying")
 
     def _look_at_player(self, player, now):
         off = self.off
@@ -746,6 +755,13 @@ class Engine:
                     self._hook_chain += 1
                     self._max("hook_chain_max", self._hook_chain)
                 self._last_hook = point
+
+    def cheats(self) -> list[str]:
+        return list(self._cheats)
+
+    def _cheated(self, what: str):
+        if what not in self._cheats:
+            self._cheats.append(what)
 
     def _flag(self, obj, name) -> bool:
         return bool(obj and name in self.off and self._u32(obj + self.off[name]) & self.mask.get(name, 0))

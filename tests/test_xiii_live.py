@@ -19,7 +19,8 @@ PROPS = [("Pawn", "Health", "IntProperty", 0x2b4), ("Pawn", "PawnKiller", "Objec
          ("Hook", "HookPoint", "StructProperty", 0xe0), ("Actor", "Physics", "ByteProperty", 0x38),
          ("Weapon", "AmmoType", "ObjectProperty", 0x310), ("Ammunition", "AmmoAmount", "IntProperty", 0x40),
          ("Actor", "Location", "StructProperty", 0xb0), ("LevelInfo", "TimeSeconds", "FloatProperty", 0x1f8),
-         ("Pawn", "SpeedFactorLimit", "FloatProperty", 0x2f0), ("Mover", "KeyNum", "ByteProperty", 0x1e0)]
+         ("Pawn", "SpeedFactorLimit", "FloatProperty", 0x2f0), ("Mover", "KeyNum", "ByteProperty", 0x1e0),
+         ("LevelInfo", "bAllowCheat", "BoolProperty", 0x200), ("PlayerController", "bCheatFlying", "BoolProperty", 0x224)]
 MACHINES = ["XIIIMover8", "XIIIMover11", "XIIIMoverVarTime1", "XIIIMoverVarTime2", "XIIIMoverVarTime3", "XIIIMoverVarTime5",
             "XIIIMover3"]                                               # (the last one is a drawer)
 SKILLS = ["BreathSkill", "SniperSkill", "StunningSkill", "SixSenseSkill", "DualWeaponSkill", "FirstAidSkill",
@@ -138,6 +139,8 @@ class FakeXIII(T.FakeUnreal):
         self.w(self.player + 0x38, "<B", 1)                           # walking
         self.w(addr["bPrisonner"] + 0x64, "<I", 0x400)                  # which bit each one is
         self.w(addr["bHooked"] + 0x64, "<I", 0x20)
+        self.w(addr["bAllowCheat"] + 0x64, "<I", 0x8)
+        self.w(addr["bCheatFlying"] + 0x64, "<I", 0x10)
         for m in self.movers:
             self.w(m + 0xc0, "<I", self.mesh["MeshOk"])
             self.w(m + 0x1f0, "<I", self.mesh["MeshKC"])               # what it looks like broken
@@ -203,6 +206,18 @@ class Live(unittest.TestCase):
 
     def stat(self, k):
         return self.e.read({"stat": k})
+
+    def test_cheats_only_where_a_level_allows_them(self):
+        self.step(2)
+        self.step(2)
+        self.assertEqual(self.e.cheats(), [])
+        self.g.w(self.g.clock + 0x200, "<I", 0x8)
+        self.step(2)
+        self.assertEqual(self.e.cheats(), ["cheats switched on"])
+        self.g.w(self.g.clock + 0x200, "<I", 0)
+        self.g.w(self.g.pc + 0x224, "<I", 0x10)
+        self.step()
+        self.assertEqual(self.e.cheats(), ["cheats switched on", "flying"])
 
     def test_kills_by_name(self):
         self.step(2)

@@ -17,12 +17,21 @@ against Oblivion.exe itself:
 Before reading anything it checks the bytes of LookupFormByID, so another build is never misread:
 the set then falls back to save files.
 
+Cheats (see cheats() and prism/core/cheats.py), from a reconstruction of the game's own source
+(github.com/SurDno/tes4decomp-public):
+  god mode     a byte at 0x00B3BB06, which IsGodMode (0x0065D820) returns
+  console      the object at 0x00B3A6FC; what was typed is its list at +0x14, newest first:
+               list = {vtable, head, tail, count}, node = {next, previous, char* text, ...}.
+               The line being edited has a | where its cursor is; so does a finished line further down.
+
 Plugins (Knights.esp, ...): a plugin's FormIDs carry its place in the player's load order as the top
 byte, and that differs from PC to PC. A set names one of the plugin's quests and its stage numbers (a
 "probe", taken from the plugin file when the set is made); the reader looks that quest up under each
 load-order slot once and keeps the slot whose quest has those stages. Nothing to configure.
 """
 from __future__ import annotations
+
+import re
 
 FORM_MAP = 0x00B0613C
 LOOKUP_FORM_BY_ID = 0x0046B250
@@ -33,6 +42,44 @@ PLAYER_BASE = 0x00000007
 QUEST_STAGES = 0x40
 NPC_FACTIONS = 0x24 + 0x18
 MAX_LIST = 4096           # never follow a broken list forever
+
+
+GOD_MODE, IS_GOD_MODE = 0x00B3BB06, 0x0065D820
+IS_GOD_MODE_CODE = bytes.fromhex("A0 06 BB B3 00 C3")          # mov al, [0x00B3BB06]; ret
+CONSOLE, CONSOLE_LINES = 0x00B3A6FC, 0x14
+MAX_LINES, MAX_TEXT = 256, 64
+# Console commands that change the game: by how they begin, and the short or odd names. The rest only show
+# something, move the camera, hide the menus, save or quit, or don't exist (a typing mistake).
+_CHANGES = re.compile(
+    "set|mod|add|remove|place|move|position|force|advance|start|stop|complete|kill|resurrect|centeron|enable|disable"
+    "|equip|unequip|close|duplicate|dispel|reset|wake|create|delete|push")
+_ALSO = set(
+    "tgm togglegodmode tcl togglecollision tai toggleai tcai togglecombatai toggleactorsai tdetect toggledetection tscr "
+    "togglescripts tais toggleaischedules tmm togglemapmarkers coc coe cow psb playerspellbook caqs saq "
+    "advskill advlevel posworld poscell unlock lock activate cast drop dropme payfine payfinethief gotojail sexchange "
+    "scaonactor sifh csize spinse evp evaluatepackage vampirefeed rotate yield say sayto flee takecover trapupdate clearownership "
+    "togglehighprocess thighprocess togglelowprocess tlowprocess togglemiddlelowprocess tmlowprocess "
+    "togglemiddlehighprocess tmhighprocess playerpos repair bat "
+    "showmap showracemenu showclassmenu showbirthsignmenu showenchantment showspellmaking showlevelupmenu".split())
+# Begin like those, but only change how the game looks or sounds, or a comment in a file.
+_LOOKS = set(
+    "setcamerafov setinisetting setini setlightingpasses setfog setclipdist setimagespaceglow setskyparam sethdrparam setdebugtext "
+    "setgamma setstbbcolorconstants settreemipmapbias settargetrefraction settargetrefractionfire setweather forceweather setactoralpha "
+    "setactorrefraction modwatershader adddecal addfaceanimnote closefile resetmemcontexts stopmagicshadervisuals "
+    "stopmagiceffectvisuals startmasterfileseekdata".split())
+
+
+def console_cheat(line: str) -> str | None:
+    """The command in a line typed into the console, if it's one that changes the game: "player.additem f 100"
+    -> "additem"."""
+    text = line.replace("|", "").strip().lower()
+    if text.startswith("set trait"):                      # the menus' looks
+        return None
+    first = re.split(r"[\s,(]+", text, maxsplit=1)[0]
+    word = re.split(r"\.|->", first)[-1].strip("\"'")
+    if word in _LOOKS:
+        return None
+    return word if word in _ALSO or _CHANGES.match(word) else None
 
 
 PROBE_RETRY = 10.0        # seconds before looking for a plugin again that wasn't found
@@ -69,6 +116,42 @@ class Engine:
             return self.proc.read(LOOKUP_FORM_BY_ID, len(SIGNATURE)) == SIGNATURE
         except OSError:
             return False
+
+    def cheats(self) -> list[str]:
+        """God mode, and the console commands typed in this run that change the game."""
+        if not self.ok:
+            return []
+        out = []
+        if self.proc.read(IS_GOD_MODE, len(IS_GOD_MODE_CODE)) == IS_GOD_MODE_CODE and self.proc.read(GOD_MODE, 1) != b"\0":
+            out.append("god mode")
+        return out + [f"console: {c}" for c in dict.fromkeys(map(console_cheat, self.console_lines())) if c]
+
+    def console_lines(self) -> list[str]:
+        """What was typed into the console and run, newest first. The newest line is only run once it has lost
+        its cursor."""
+        console = self._u32(CONSOLE)
+        if not console:
+            return []
+        node, count = self._u32(console + CONSOLE_LINES + 4), self._u32(console + CONSOLE_LINES + 12)
+        out = []
+        for i in range(min(count, MAX_LINES)):
+            if not node:
+                break
+            text = self._u32(node + 8)
+            line = self._text(text) if text else ""
+            if line and (i or "|" not in line):
+                out.append(line)
+            node = self._u32(node)
+        return out
+
+    def _text(self, addr: int) -> str:
+        try:
+            raw = self.proc.read(addr, MAX_TEXT)
+        except OSError:                                  # right at the end of a block of memory
+            raw = b""
+            while len(raw) < MAX_TEXT and not raw.endswith(b"\0"):
+                raw += self.proc.read(addr + len(raw), 1)
+        return raw.split(b"\0")[0].decode("latin-1")
 
     def _u32(self, addr: int) -> int:
         return self.proc.read_value(addr, "u32")

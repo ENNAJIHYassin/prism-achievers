@@ -153,6 +153,8 @@ def build() -> dict:
         "set_origin": {"kind": "original"},   # the label on the site (set_origin.py)
         "steam_appid": 11020,
         "process": {"names": ["TmForever.exe"], "pointer_size": 4},
+        # The library TMInterface puts inside the game: it drives from a script, rewinds and slows time down.
+        "cheats": {"modules": ["TMInterface.dll"]},
         "groups": [{"id": "base", "name": "Base game", "kind": "base"},
                    {"id": "challenges", "name": "Challenges", "kind": "challenge"}],
         "notes": ("Prism Achievers' own set for TrackMania Nations Forever's 65-track solo campaign, which never had "
