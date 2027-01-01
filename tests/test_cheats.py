@@ -116,6 +116,25 @@ class Oblivion(unittest.TestCase):
         self.assertEqual(self.cheats("tgm"), ["console: tgm"])
         self.assertEqual(self.cheats("x|", "tgm|"), ["console: tgm"])   # the next line is being typed
 
+    def test_only_new_lines_are_read(self):
+        g = OblivionGame()
+        g.typed(*["help|"] * 200, "tcl|")
+        e, reads = L.Engine(g), []
+        self.assertEqual(e.cheats(), ["console: tcl"])
+        read = g.read
+        g.read = lambda a, n: reads.append(a) or read(a, n)
+        self.assertEqual(e.cheats(), ["console: tcl"])
+        self.assertLess(len(reads), 15)
+        g.typed("x|", "tgm|", *["help|"] * 200, "tcl|")
+        self.assertEqual(e.cheats(), ["console: tcl", "console: tgm"])
+
+    def test_god_mode_counts_even_if_the_history_cant_be_read(self):
+        g = OblivionGame()
+        g.god(True)
+        e = L.Engine(g)
+        with mock.patch.object(e, "console_lines", side_effect=OSError("gone")):
+            self.assertEqual(e.cheats(), ["god mode"])
+
     def test_what_counts(self):
         for line in ("tgm", "TCL", "coc ImperialCity", "set GameHour to 12", "player->setav luck 100", '"000ABC".kill',
                      "completequest MQ01", "caqs", "unlock", "player.ModPCS Blade 50", "movetoqt", "bat mine", "ShowMap Kvatch"):
@@ -136,6 +155,13 @@ class Ddlc(unittest.TestCase):
         self.assertEqual(e.cheats(), ["Ren'Py console"])
         settings["developer"] = True
         self.assertEqual(len(e.cheats()), 2)
+
+        def one_fails(name):
+            if name == "developer":
+                raise OSError("mid-change")
+            return True
+        rp.config = one_fails
+        self.assertEqual(e.cheats(), ["Ren'Py console"])
 
 
 def game():
@@ -229,13 +255,85 @@ class Unlocking(unittest.TestCase):
         self.tick(1)
         self.assertTrue(self.casual("ten"))
 
+    def test_met_again_isnt_enough_while_the_fair_count_is_short(self):
+        self.g["achievements"][1]["condition"] = {"all": [self.g["achievements"][1]["condition"],
+                                                          {"field": "kills", "op": ">=", "value": 1}]}
+        self.tick(20, ["god mode"])
+        self.new_run()                                                 # not met: no kill in this run yet
+        self.tick(1)                                                   # met again, with cheats behind most of it
+        self.assertTrue(self.casual("ten"))
+
     def test_nothing_extra_is_kept_for_a_fair_player(self):
         self.tick(20)
         self.assertNotIn(tracker.FAIR, self.counters)
         self.assertFalse(self.casual("ten"))
 
 
+class FairCounts(unittest.TestCase):
+    """The other kinds of totals: a best, a session's count in a file, a collection."""
+
+    def setUp(self):
+        self.g = {"fields": {
+            "docs": {"src": "memory"}, "place": {"src": "memory"},
+            "best": {"src": "counter", "from": "docs", "mode": "max"},
+            "places": {"src": "counter", "from": ["place"], "mode": "distinct"},
+            "deaths": {"src": "counter", "source": "log", "key": "deaths"}}}
+        self.c, self.prev = {}, None
+
+    def tick(self, fair, docs=None, place=None, deaths=None, run=1):
+        mem, saves = {"docs": docs, "place": place}, {"log": {"deaths": deaths, "session": run}}
+        tracker.update_fair_counts(self.g, self.c, mem, self.prev, saves, fair)
+        tracker.update_counters(self.g, self.c, mem, self.prev, saves)
+        self.prev = mem
+        return self.c.get(tracker.FAIR)
+
+    def test_a_best_with_casual_pickups_waits_for_a_new_run(self):
+        self.tick(True, docs=1)
+        self.tick(False, docs=1)
+        self.tick(False, docs=5)
+        self.assertEqual(self.tick(True, docs=5)["best"], 1)
+        self.assertEqual(self.tick(True, docs=6)["best"], 1)           # five of the six are Casual
+        self.assertEqual(self.c["best"], 6)
+        self.tick(True, docs=0)                                        # the game started again
+        self.assertEqual(self.tick(True, docs=3)["best"], 3)
+
+    def test_a_best_goes_on_if_nothing_was_picked_up_in_casual(self):
+        self.tick(True, docs=1)
+        self.tick(False, docs=1)
+        self.assertEqual(self.tick(True, docs=2)["best"], 2)
+
+    def test_deaths_in_casual_stay_out(self):
+        self.tick(True, deaths=3)
+        self.tick(False, deaths=26)
+        self.assertEqual(self.tick(True, deaths=26)["deaths"], 3)
+        self.assertEqual(self.tick(True, deaths=27)["deaths"], 4)
+        self.assertEqual(self.tick(True, deaths=2, run=2)["deaths"], 6)
+        self.assertEqual(self.c["deaths"], 29)
+
+    def test_a_place_seen_in_casual_counts_once_visited_again(self):
+        self.tick(True, place="a")
+        self.tick(False, place="b")
+        self.assertEqual(self.tick(True, place="b")["places"], 1)
+        self.assertEqual(self.tick(True, place="c")["places"], 2)
+        self.assertEqual(self.tick(True, place="b")["places"], 3)
+
+
 class TheLoop(unittest.TestCase):
+    def test_a_game_read_from_its_files(self):
+        # TrackMania: the tool is found before the first unlock, also when started by hand (not until_closed).
+        g = {**game(), "fields": {"kills": {"src": "file", "key": "kills"}}, "process": {"names": ["cheaty.exe"]},
+             "cheats": {"modules": ["tool.dll"]}}
+        g["achievements"] = [a for a in g["achievements"] if a["id"] == "one"]
+        root, n = Path(tempfile.mkdtemp()), iter(range(99))
+        with mock.patch.object(tracker, "data_dir", return_value=root), mock.patch.object(tracker, "POLL_SECONDS", 0.01), \
+                mock.patch.object(tracker, "IMPORT_SECONDS", 0), mock.patch("builtins.print"), \
+                mock.patch.object(tracker, "update_live_counts", return_value=False), \
+                mock.patch.object(tracker.State, "get", lambda st, name, previous=False: int(next(n) > 3)), \
+                mock.patch.object(memreader, "find_process", return_value=7), \
+                mock.patch.object(memreader, "open_process", return_value=Proc(7, ["cheaty.exe", "Tool.dll"])):
+            tracker.run_tracker(g, None, notify_user=False, max_seconds=0.3, uploader=mock.Mock())
+            self.assertEqual(tracker.load_unlocks("cheaty")["one"]["cheats"], ["tool.dll"])
+
     def test_one_notice_and_casual_unlocks(self):
         g = {**game(), "process": {"names": ["cheaty.exe"], "pointer_size": 4}}
 

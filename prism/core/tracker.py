@@ -545,12 +545,6 @@ class LiveGame:
             return None
         if getattr(self, "other_version", False):
             return dict.fromkeys(self.mem_fields)
-        if getattr(self, "cheats", None):
-            try:
-                self.cheats.look(self.proc, *(getattr(self, r, None) for r in ("xiii", "oblivion", "ddlc")))
-            except memreader.ProcessGone:
-                self.detach()
-                return None
         values = {}
         xiii = getattr(self, "xiii", None)
         if xiii is not None:              # the XIII engine's own errors, each once (it never raises)
@@ -587,6 +581,8 @@ class LiveGame:
                         values[name] = None
                 else:
                     values[name] = self._read_field(f, name)
+            if getattr(self, "cheats", None):    # after the values, so nothing done with a cheat comes before it
+                self.cheats.look(self.proc, *(getattr(self, r, None) for r in ("xiii", "oblivion", "ddlc")))
         except memreader.ProcessGone:
             self.detach()
             return None
@@ -952,24 +948,66 @@ def update_counters(game: dict, counters: dict, mem: dict | None, prev: dict | N
     return changed
 
 
-FAIR = "+fair"
+FAIR, HELD = "+fair", "+held"
 
 
 def update_fair_counts(game: dict, counters: dict, mem: dict | None, prev: dict | None, saves: dict | None,
                        fair_now: bool) -> bool:
     """The running totals again, without what was added in Casual mode or with cheats (counters["+fair"]): only
-    those count for a Verified unlock. Kept from the first time it makes a difference. Before update_counters."""
-    fair = counters.get(FAIR)
+    those count for a Verified unlock. Kept from the first time it makes a difference. Before update_counters.
+
+    A best or a collection is read from a value that stays (documents picked up in this run of the game). What
+    Casual play put there is held back ("+held") until the value is another one: lower for a best."""
+    mem, saves, fair = mem or {}, saves or {}, counters.get(FAIR)
+    specs = {n: f for n, f in game["fields"].items() if f.get("src") == "counter"}
+    stay = {src: f["mode"] for f in specs.values() if f.get("mode") in ("max", "distinct")
+            for src in ([f["from"]] if isinstance(f["from"], str) else f["from"])}
+
+    def shown(src):
+        spec = game["fields"].get(src) or {}
+        if spec.get("src") == "memory":
+            return mem.get(src)
+        data = saves.get(spec.get("src"))
+        return data.get(spec.get("key")) if isinstance(data, dict) else None
+
     if fair_now:
-        return fair is not None and update_counters(game, fair, mem, prev, saves)
-    if fair is None:
-        names = [n for n, f in game["fields"].items() if f.get("src") == "counter"]
-        if not names:
+        if fair is None:
             return False
-        counters[FAIR] = {k: list(v) if isinstance(v, list) else v for n in names for k in (n, f"{n}@")
-                          if (v := counters.get(k)) is not None}
-        return True
-    return False
+        held, dropped = fair.get(HELD) or {}, False
+        for src in list(held):
+            v = shown(src)
+            if v is not None and (v < held[src] if stay.get(src) == "max" else v != held[src]):
+                del held[src]
+                dropped = True
+        mem = {k: None if k in held else v for k, v in mem.items()} or None
+        for src in held:
+            spec = game["fields"].get(src) or {}
+            if isinstance(saves.get(spec.get("src")), dict):
+                saves = {**saves, spec["src"]: {**saves[spec["src"]], spec["key"]: None}}
+        return update_counters(game, fair, mem, prev, saves) or dropped
+    if not specs:
+        return False
+    changed = fair is None
+    if fair is None:
+        fair = counters[FAIR] = {k: list(v) if isinstance(v, list) else v for n in specs for k in (n, f"{n}@")
+                                 if (v := counters.get(k)) is not None}
+    was = json.dumps(fair)
+    held = fair.setdefault(HELD, {})
+    for src, mode in stay.items():
+        v = shown(src)
+        if v is None:
+            continue
+        if mode == "distinct" or v > ((prev or {}).get(src) or 0):
+            held[src] = v
+        elif v < held.get(src, v):
+            del held[src]
+    for name, f in specs.items():
+        if "source" in f:                     # a session's count so far: what comes later counts from here
+            data = saves.get(f["source"]) or {}
+            value, session = data.get(f["key"]), data.get(f.get("session", "session"))
+            if isinstance(value, (int, float)) and session is not None:
+                fair[f"{name}@"] = [session, value]
+    return changed or json.dumps(fair) != was
 
 
 def unlocks_path(game_id: str) -> Path:
@@ -1038,6 +1076,11 @@ class FairState(State):
         if fair is not None and self.game["fields"][field_name]["src"] == "counter":
             return fair.get(field_name, 0)
         return super().get(field_name, previous)
+
+
+def fairly(ach: dict, st: State) -> bool:
+    """Still met without what was counted in Casual mode or with cheats."""
+    return not isinstance(st.counters, dict) or FAIR not in st.counters or evaluate(ach["condition"], FairState(st))
 
 
 class LiveState(FairState):
@@ -1315,6 +1358,8 @@ def check_and_unlock(game: dict, st: State, notify_user: bool = True, unlocks: d
                 if not evaluate(ach["condition"], st):
                     armed.add(ach["id"])      # not met right now: a fresh unlock will count
                     continue
+                if not fairly(ach, st):
+                    continue                  # part of what it counts was done in Casual mode or with cheats
                 if ach["id"] not in armed:
                     continue                  # still met from the Casual play: doesn't count again
                 armed.discard(ach["id"])
@@ -1334,8 +1379,7 @@ def check_and_unlock(game: dict, st: State, notify_user: bool = True, unlocks: d
         if elsewhere == HOLD:
             continue                          # met, but the live value it goes with may not be read yet
         # Part of what it counts was done in Casual mode or with cheats.
-        mixed = entry is None and not casual_now and not cheated and isinstance(st.counters, dict) \
-            and FAIR in st.counters and not evaluate(ach["condition"], FairState(st))
+        mixed = entry is None and not casual_now and not cheated and not fairly(ach, st)
         unlocks[ach["id"]] = {
             "unlocked_at": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
             "unverified_rule": uses_unverified(ach["condition"], game),
@@ -1553,10 +1597,10 @@ def _track(live: LiveGame, game: dict, save_override, notify_user, child, max_se
     started = time.monotonic()
     _LIVE_SINCE[game["id"]] = time.time()      # replays written from now on are runs seen live (TrackMania)
     # Save-file games (no memory reading): notice the game's process to know it's running and closed.
-    watch_proc = until_closed and not live.enabled and bool(game.get("process"))
-    proc_seen, proc_check = False, 0.0
+    proc_seen, proc_check, proc_closed = False, 0.0, False
     # The game's own cheats (a stand-in for LiveGame in the tests may not have them).
     cheating, told_cheats = getattr(live, "cheats", None) or cheats.Watch(game), False
+    watch_proc = not live.enabled and bool(game.get("process")) and (until_closed or bool(cheating.modules))
     last_trail = -1e9
     channel_ready = {"saves": None, "memory": None}
     if live.enabled:
@@ -1572,6 +1616,15 @@ def _track(live: LiveGame, game: dict, save_override, notify_user, child, max_se
                     saves, save_sig = read_save_sources(game, d), sig
                 except OSError:
                     pass  # mid-write; next check picks it up
+        if watch_proc and tick - proc_check >= PROCESS_SCAN_SECONDS:
+            proc_check = tick
+            pid = memreader.find_process(game["process"]["names"])
+            if pid:
+                cheating.look_at(pid)
+                if not proc_seen and until_closed and notify_user:
+                    show_tracking(game, unlocks)
+            proc_closed = proc_seen and not pid
+            proc_seen = proc_seen or bool(pid)
         # Live memory.
         mem = None
         if live.enabled:
@@ -1661,19 +1714,9 @@ def _track(live: LiveGame, game: dict, save_override, notify_user, child, max_se
         if until_closed and was_attached and not live.attached:
             print(f"[{datetime.now():%H:%M:%S}] {game['name']} closed.", flush=True)
             return
-        if watch_proc and tick - proc_check >= PROCESS_SCAN_SECONDS:
-            proc_check = tick
-            pid = memreader.find_process(game["process"]["names"])
-            running = bool(pid)
-            if pid:
-                cheating.look_at(pid)
-            if running and not proc_seen:
-                proc_seen = True
-                if notify_user:
-                    show_tracking(game, unlocks)
-            elif proc_seen and not running:
-                print(f"[{datetime.now():%H:%M:%S}] {game['name']} closed.", flush=True)
-                return
+        if until_closed and proc_closed:
+            print(f"[{datetime.now():%H:%M:%S}] {game['name']} closed.", flush=True)
+            return
         # Stop when a game we launched has exited.
         if child is not None and child.poll() is not None:
             live.detach()

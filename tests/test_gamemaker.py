@@ -95,7 +95,7 @@ class LiveGameMakerTests(unittest.TestCase):
         def play():
             time.sleep(1.0); self.send("gold 40")            # spend 10G in a shop: Dognation 1-2 (2G, 6G)
             time.sleep(1.0); self.send("room 2")             # the mouse hole
-            time.sleep(1.0); self.send("room 3"); self.send("gold 5")   # loading elsewhere: not spending
+            time.sleep(1.0); self.send("load 3 5")   # loading elsewhere: not spending
         import threading
         t = threading.Thread(target=play); t.start()
         with mock.patch.object(tracker, "data_dir", return_value=data), \

@@ -32,6 +32,7 @@ load-order slot once and keeps the slot whose quest has those stages. Nothing to
 from __future__ import annotations
 
 import re
+import struct
 
 FORM_MAP = 0x00B0613C
 LOOKUP_FORM_BY_ID = 0x0046B250
@@ -110,6 +111,8 @@ class Engine:
         self._forms: dict[int, int | None] = {}
         self._slots: dict[str, int] = {"oblivion.esm": 0}
         self._missed: dict[str, float] = {}
+        self._typed: list[str] = []                      # console commands seen in this run that change the game
+        self._lines_read = 0
 
     def _check(self) -> bool:
         try:
@@ -124,17 +127,24 @@ class Engine:
         out = []
         if self.proc.read(IS_GOD_MODE, len(IS_GOD_MODE_CODE)) == IS_GOD_MODE_CODE and self.proc.read(GOD_MODE, 1) != b"\0":
             out.append("god mode")
-        return out + [f"console: {c}" for c in dict.fromkeys(map(console_cheat, self.console_lines())) if c]
+        try:
+            new = [c for c in map(console_cheat, self.console_lines()) if c]
+        except (OSError, struct.error):
+            new = []                                     # a line just being added: next time
+        self._typed += [c for c in dict.fromkeys(new) if c not in self._typed]
+        return out + [f"console: {c}" for c in self._typed]
 
     def console_lines(self) -> list[str]:
-        """What was typed into the console and run, newest first. The newest line is only run once it has lost
-        its cursor."""
+        """What was typed into the console and run since the last look, newest first. The newest line is only run
+        once it has lost its cursor; the ones below it never change again."""
         console = self._u32(CONSOLE)
         if not console:
             return []
         node, count = self._u32(console + CONSOLE_LINES + 4), self._u32(console + CONSOLE_LINES + 12)
+        if count <= self._lines_read:                    # a new list
+            self._lines_read = 0
         out = []
-        for i in range(min(count, MAX_LINES)):
+        for i in range(min(count - self._lines_read, MAX_LINES)):
             if not node:
                 break
             text = self._u32(node + 8)
@@ -142,6 +152,7 @@ class Engine:
             if line and (i or "|" not in line):
                 out.append(line)
             node = self._u32(node)
+        self._lines_read = max(0, count - 1)             # all but the newest
         return out
 
     def _text(self, addr: int) -> str:
