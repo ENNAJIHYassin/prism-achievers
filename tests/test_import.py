@@ -108,6 +108,24 @@ class Import(unittest.TestCase):
         self.tick(500.0, {"file": {"done": 0}}, {"kills": 5, "room": 1}, ready)
         self.assertFalse(self.unlocks["live"].get("casual"))
 
+    def test_a_value_that_is_only_there_on_its_own_map(self):
+        # Fallout's map variables read None everywhere else: that isn't "not done".
+        self.g["fields"]["kills"]["fallout1"] = {"map_var": ["JUNKKILL.MAP", 3]}
+        self.g["fields"]["level"] = {"src": "memory", "fallout1": {"pc_stat": "level"}}
+        ready = {"saves": 100.0, "memory": 100.0}
+
+        def play(*kills):
+            tracker._ARMED.clear()
+            tracker._SEEN_UNMET.clear()
+            self.unlocks.clear()
+            for i, k in enumerate(kills):
+                self.tick(100.0 + 100 * i, {"file": {"done": 0}}, {"kills": k, "level": 2}, ready)
+            return self.unlocks["live"].get("casual", False)
+        self.assertTrue(play(5, None, 5))                        # done before, left, came back
+        self.assertTrue(play(None, 5))                           # done before: seen for the first time on walking in
+        self.assertFalse(play(None, 0, 5))                       # done there, watched
+        self.assertFalse(play(0, None, 0, 5))
+
     def test_an_old_save_loaded_from_the_menu_was_done_before(self):
         # Something is readable at the menu, but not the kills: that isn't "no kills yet".
         self.g["fields"]["room"] = {"src": "memory"}

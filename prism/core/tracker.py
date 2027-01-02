@@ -1089,6 +1089,11 @@ def channel_of(ach: dict, game: dict) -> str:
     return "saves"
 
 
+def there_only(ach: dict, game: dict) -> list[str]:
+    """The values a rule reads that are only there in one place: a Fallout map's own variables, while you're on it."""
+    return [n for n in _values_of(ach, game) if "map_var" in ((game["fields"].get(n) or {}).get("fallout1") or {})]
+
+
 def in_sight(ach: dict, game: dict, st: "State") -> bool:
     """Whether "not met" says something right now. At a title screen nothing is met because there's nothing to
     read, and the same old save loaded after it isn't doing it again."""
@@ -1100,7 +1105,8 @@ def in_sight(ach: dict, game: dict, st: "State") -> bool:
     live = [n for n in _values_of(ach, game) if (game["fields"].get(n) or {}).get("src") == "memory"]
     if any(k in game["fields"][n] for n in live for k in ENGINE_KEYS):
         # Read by name: one that isn't there yet is a 0, and they all go together when a game is left.
-        return any(v is not None for v in st.memory.values())
+        return (any(v is not None for v in st.memory.values())
+                and all(st.memory.get(n) is not None for n in there_only(ach, game)))
     gone = [n for n in live if st.memory.get(n) is None]
     # Every value it reads, but for the ones only some versions of the game have.
     return not live or len(gone) < len(live) and all(game["fields"][n].get("only_versions") for n in gone)
@@ -1188,6 +1194,8 @@ def is_import(ach: dict, game: dict, st: "State", unlocks: dict | None = None) -
         return any((unlocks or {}).get(i, {}).get("casual") for i in base)
     if ach["id"] in _SEEN_UNMET.get(game["id"], ()):
         return False
+    if there_only(ach, game):
+        return True                           # never seen undone there: it already was when you walked in
     t = ready.get(channel_of(ach, game))
     return t is None or now - t < IMPORT_SECONDS
 
