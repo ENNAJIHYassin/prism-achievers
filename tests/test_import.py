@@ -2,6 +2,7 @@
 """Imported progress: what's already done when the tracker first gets a game's data unlocks Casual."""
 import json
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -76,6 +77,97 @@ class Import(unittest.TestCase):
         self.tick(300.0, {"file": {"done": 0}}, {"kills": 3}, ready)           # done again, watched
         self.assertNotIn("casual", self.unlocks["live"])
         self.assertIn("casual_before", self.unlocks["live"])
+
+    def test_the_title_screen_doesnt_make_an_old_save_count_again(self):
+        # Nothing is met at a title screen: loading the same save after it isn't doing it again.
+        ready = {"saves": 100.0, "memory": 100.0}
+        self.tick(100.0, {"file": {"done": 0}}, {"kills": 5}, ready)           # imported
+        self.tick(200.0, {"file": {"done": 0}}, {"kills": None}, {"saves": 100.0, "memory": None})
+        self.tick(300.0, {"file": {"done": 0}}, {"kills": 5}, {"saves": 100.0, "memory": 300.0})
+        self.assertTrue(self.unlocks["live"].get("casual"))
+
+    def test_nor_does_a_menu_where_the_values_are_gone_for_a_moment(self):
+        for engine in ({}, {"xiii": {"stat": "kills"}}):
+            with self.subTest(engine=engine):
+                self.g["fields"]["kills"].update(engine)
+                self.unlocks.clear()
+                ready = {"saves": 100.0, "memory": 100.0}                       # the same session all along
+                for now, kills in ((100.0, 5), (200.0, None), (300.0, 5)):
+                    self.tick(now, {"file": {"done": 0}}, {"kills": kills}, ready)
+                self.assertTrue(self.unlocks["live"].get("casual"))
+
+    def test_nor_when_only_one_of_its_values_is_gone(self):
+        self.g["fields"]["room"] = {"src": "memory"}
+        live = next(a for a in self.g["achievements"] if a["id"] == "live")
+        live["condition"] = {"all": [live["condition"], {"field": "room", "op": "==", "value": 1}]}
+        ready = {"saves": 100.0, "memory": 100.0}
+        for now, kills in ((100.0, 5), (200.0, None), (300.0, 5)):
+            self.tick(now, {"file": {"done": 0}}, {"kills": kills, "room": 1}, ready)
+        self.assertTrue(self.unlocks["live"].get("casual"))
+        self.tick(400.0, {"file": {"done": 0}}, {"kills": 0, "room": 1}, ready)        # a new game, really done
+        self.tick(500.0, {"file": {"done": 0}}, {"kills": 5, "room": 1}, ready)
+        self.assertFalse(self.unlocks["live"].get("casual"))
+
+    def test_a_value_that_is_only_there_on_its_own_map(self):
+        # Fallout's map variables read None everywhere else: that isn't "not done".
+        self.g["fields"]["kills"]["fallout1"] = {"map_var": ["JUNKKILL.MAP", 3]}
+        self.g["fields"]["level"] = {"src": "memory", "fallout1": {"pc_stat": "level"}}
+        ready = {"saves": 100.0, "memory": 100.0}
+
+        def play(*kills):
+            tracker._ARMED.clear()
+            tracker._SEEN_UNMET.clear()
+            self.unlocks.clear()
+            for i, k in enumerate(kills):
+                self.tick(100.0 + 100 * i, {"file": {"done": 0}}, {"kills": k, "level": 2}, ready)
+            return self.unlocks["live"].get("casual", False)
+        self.assertTrue(play(5, None, 5))                        # done before, left, came back
+        self.assertTrue(play(None, 5))                           # done before: seen for the first time on walking in
+        self.assertFalse(play(None, 0, 5))                       # done there, watched
+        self.assertFalse(play(0, None, 0, 5))
+
+    def test_an_old_save_loaded_from_the_menu_was_done_before(self):
+        # Something is readable at the menu, but not the kills: that isn't "no kills yet".
+        self.g["fields"]["room"] = {"src": "memory"}
+        ready = {"saves": 100.0, "memory": 100.0}
+        self.tick(100.0, {"file": {"done": 0}}, {"room": 1, "kills": None}, ready)
+        self.tick(101.0, {"file": {"done": 0}}, {"room": 2, "kills": 5}, ready)
+        self.assertTrue(self.unlocks["live"].get("imported"))
+
+    def test_another_save_opened_after_a_new_game_doesnt_either(self):
+        seen = threading.Event()
+
+        class Live:
+            enabled, attached, mem_fields, other_version = True, False, {}, False
+            looks = [(1, 5), (1, 5), (2, 0), (2, 0), (3, 5), (3, 5), (3, 5)]    # (which save is open, its kills)
+
+            def __init__(self, *a, **k):
+                self.session, self.n = 1, 0
+
+            def try_attach(self):
+                self.attached = True
+
+            def read_fields(self):
+                self.session, kills = self.looks[min(self.n, len(self.looks) - 1)]
+                self.n += 1
+                if self.n > len(self.looks):
+                    seen.set()
+                return {"kills": kills}
+
+            def detach(self, *a):
+                pass
+
+        self.g["process"] = {"names": ["imp.exe"]}
+        with mock.patch.object(tracker, "LiveGame", Live), mock.patch.object(tracker, "POLL_SECONDS", 0.02), \
+                mock.patch("builtins.print"):
+            tracker.run_tracker(self.g, None, notify_user=False, uploader=mock.Mock(), stop=seen)
+        self.assertTrue(seen.is_set())                                          # the third save was looked at
+        self.assertTrue(tracker.load_unlocks("imp")["live"].get("casual"))
+
+    def test_a_sum_is_where_its_parts_are(self):
+        self.g["fields"].update(files={"src": "sum", "of": ["done"]}, both={"src": "sum", "of": ["files", "kills"]})
+        where = lambda f: tracker.channel_of({"condition": {"field": f, "op": ">=", "value": 1}}, self.g)   # noqa: E731
+        self.assertEqual([where("files"), where("both")], ["saves", "memory"])
 
     def test_master_follows_the_set(self):
         ready = {"saves": 100.0, "memory": 100.0}
@@ -209,7 +301,6 @@ class ClosesWhileAttaching(unittest.TestCase):
     saying "Tracking: Undertale"."""
 
     def test_the_run_ends(self):
-        import threading
 
         class Flicker:
             enabled, session, mem_fields = True, 1, {}
@@ -295,7 +386,6 @@ class RecordsTheTrail(unittest.TestCase):
     """Proof of play in the tracker: trail points while the game runs, one at each unlock, with proof."""
 
     def test_points_and_proof(self):
-        import threading
 
         class Live:
             enabled, attached, mem_fields = True, False, {}

@@ -1060,8 +1060,8 @@ IMPORT_SECONDS = 3.0      # the first full read of the data (a few 0.5 s ticks),
 _SEEN_UNMET: dict[str, set[str]] = {}
 
 
-def channel_of(ach: dict, game: dict) -> str:
-    """'memory' if the rule reads anything live from the game, else 'saves' (files)."""
+def _values_of(ach: dict, game: dict) -> list[str]:
+    """The names of the values a rule reads, with the parts of its sums."""
     def leaves(c):
         if isinstance(c, dict):
             if "field" in c:
@@ -1072,11 +1072,44 @@ def channel_of(ach: dict, game: dict) -> str:
         elif isinstance(c, list):
             for x in c:
                 yield from leaves(x)
-    for name in (ach.get("needs") or list(leaves(ach.get("condition")))):
+    names = list(ach.get("needs") or leaves(ach.get("condition")))
+    for name in names:                                       # (grows while it's read)
         f = game["fields"].get(name) or {}
-        if f.get("src") in ("memory", "sum") or (f.get("src") == "counter" and not f.get("source")):
+        if f.get("src") == "sum":
+            names += [n for n in f["of"] if n not in names]
+    return names
+
+
+def channel_of(ach: dict, game: dict) -> str:
+    """'memory' if the rule reads anything live from the game, else 'saves' (files)."""
+    for name in _values_of(ach, game):
+        f = game["fields"].get(name) or {}
+        if f.get("src") == "memory" or (f.get("src") == "counter" and not f.get("source")):
             return "memory"
     return "saves"
+
+
+def there_only(ach: dict, game: dict) -> list[str]:
+    """The values a rule reads that are only there in one place: a Fallout map's own variables, while you're on it."""
+    return [n for n in _values_of(ach, game) if "map_var" in ((game["fields"].get(n) or {}).get("fallout1") or {})]
+
+
+def in_sight(ach: dict, game: dict, st: "State") -> bool:
+    """Whether "not met" says something right now. At a title screen nothing is met because there's nothing to
+    read, and the same old save loaded after it isn't doing it again."""
+    ready = st.channel_ready
+    if not isinstance(ready, dict):
+        return True                                          # no session info (tests, tools)
+    if ready.get(channel_of(ach, game)) is None:
+        return False
+    live = [n for n in _values_of(ach, game) if (game["fields"].get(n) or {}).get("src") == "memory"]
+    if any(k in game["fields"][n] for n in live for k in ENGINE_KEYS):
+        # Read by name: one that isn't there yet is a 0, and they all go together when a game is left.
+        return (any(v is not None for v in st.memory.values())
+                and all(st.memory.get(n) is not None for n in there_only(ach, game)))
+    gone = [n for n in live if st.memory.get(n) is None]
+    # Every value it reads, but for the ones only some versions of the game have.
+    return not live or len(gone) < len(live) and all(game["fields"][n].get("only_versions") for n in gone)
 
 
 LIVE_SUFFIX = "+live"
@@ -1161,6 +1194,8 @@ def is_import(ach: dict, game: dict, st: "State", unlocks: dict | None = None) -
         return any((unlocks or {}).get(i, {}).get("casual") for i in base)
     if ach["id"] in _SEEN_UNMET.get(game["id"], ()):
         return False
+    if there_only(ach, game):
+        return True                           # never seen undone there: it already was when you walked in
     t = ready.get(channel_of(ach, game))
     return t is None or now - t < IMPORT_SECONDS
 
@@ -1374,7 +1409,8 @@ def check_and_unlock(game: dict, st: State, notify_user: bool = True, unlocks: d
                 armed.discard(ach["id"])      # done again live: Verified now (see redone_live)
             else:
                 if not evaluate(ach["condition"], st):
-                    armed.add(ach["id"])      # not met right now: a fresh unlock will count
+                    if in_sight(ach, game, st):
+                        armed.add(ach["id"])  # not met right now: a fresh unlock will count
                     continue
                 if not fairly(ach, st):
                     continue                  # part of what it counts was done in Casual mode or with cheats
@@ -1382,8 +1418,7 @@ def check_and_unlock(game: dict, st: State, notify_user: bool = True, unlocks: d
                     continue                  # still met from the Casual play: doesn't count again
                 armed.discard(ach["id"])
         elif not evaluate(ach["condition"], st):
-            ready = st.channel_ready if isinstance(st.channel_ready, dict) else {}
-            if ready.get(channel_of(ach, game)) is not None:
+            if isinstance(st.channel_ready, dict) and in_sight(ach, game, st):
                 _SEEN_UNMET.setdefault(game["id"], set()).add(ach["id"])
             continue
         if entry is not None and misplaced(ach, st, game):
@@ -1679,6 +1714,7 @@ def _track(live: LiveGame, game: dict, save_override, notify_user, child, max_se
             mem_session = live.session
             channel_ready["memory"] = None
             _SEEN_UNMET.pop(game["id"], None)
+            _ARMED.pop(game["id"], None)      # another save was open then: what this one holds isn't new either
             prev_mem = None
         changed = update_fair_counts(game, counters, mem, prev_mem, saves, verified_mode and not cheating.seen)
         changed = update_counters(game, counters, mem, prev_mem, saves) or changed
