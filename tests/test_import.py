@@ -96,6 +96,18 @@ class Import(unittest.TestCase):
                     self.tick(now, {"file": {"done": 0}}, {"kills": kills}, ready)
                 self.assertTrue(self.unlocks["live"].get("casual"))
 
+    def test_nor_when_only_one_of_its_values_is_gone(self):
+        self.g["fields"]["room"] = {"src": "memory"}
+        live = next(a for a in self.g["achievements"] if a["id"] == "live")
+        live["condition"] = {"all": [live["condition"], {"field": "room", "op": "==", "value": 1}]}
+        ready = {"saves": 100.0, "memory": 100.0}
+        for now, kills in ((100.0, 5), (200.0, None), (300.0, 5)):
+            self.tick(now, {"file": {"done": 0}}, {"kills": kills, "room": 1}, ready)
+        self.assertTrue(self.unlocks["live"].get("casual"))
+        self.tick(400.0, {"file": {"done": 0}}, {"kills": 0, "room": 1}, ready)        # a new game, really done
+        self.tick(500.0, {"file": {"done": 0}}, {"kills": 5, "room": 1}, ready)
+        self.assertFalse(self.unlocks["live"].get("casual"))
+
     def test_an_old_save_loaded_from_the_menu_was_done_before(self):
         # Something is readable at the menu, but not the kills: that isn't "no kills yet".
         self.g["fields"]["room"] = {"src": "memory"}
